@@ -244,6 +244,8 @@
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
   const SUPPORT = 'bopsyapp@icloud.com';
   const DEMO = new URLSearchParams(location.search).has('demo');
+  // Bopsy Week and other events are off until about 1,000 users (same switch as EVENTS_ON in the app).
+  const EVENTS_ON = false;
   const VENUES = window.BOPSY_VENUES || {};
 
   const $app = document.getElementById('app');
@@ -501,7 +503,7 @@
   }
   async function viewOffers() {
     $app.innerHTML = header() + '<div class="loading"><div class="spin"></div></div>'; bindHeader();
-    try { [S.offers, S.events] = await Promise.all([api.offers(S.venue), api.events(S.venue)]); }
+    try { [S.offers, S.events] = await Promise.all([api.offers(S.venue), EVENTS_ON ? api.events(S.venue) : Promise.resolve([])]); }
     catch (e) { return fatal(e.message); }
     if (S.tab !== 'offers') return;
     const live = S.offers.filter((o) => new Date(o.ends_at) > Date.now());
