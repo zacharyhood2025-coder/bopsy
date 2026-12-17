@@ -205,7 +205,11 @@
   .links { margin-top: 28px; display: grid; gap: 10px; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  @media (min-width: 700px) { main { padding-top: calc(var(--top) + 40px); } }
+  @media (min-width: 700px) {
+    main { padding-top: calc(var(--top) + 64px); }
+    .signin { min-height: 0; }
+    .signin .grow { flex: none; height: 36px; }
+  }
 </style>
 </head>
 <body class="out">
@@ -364,7 +368,7 @@
             <button class="btn" style="margin-top:16px" id="send">Email me a code</button>
           </form>
           <p class="muted small" style="margin-top:18px">New to Bopsy? Write to <a href="mailto:${SUPPORT}?subject=Add%20my%20place%20to%20Bopsy">${SUPPORT}</a> and we'll set up your place. It's free.</p>
-          <p class="muted small" style="margin-top:10px">We use your email only to sign you in and to reach you about your place. Signing in keeps you signed in on this phone (no tracking or ads). <a href="../#privacy">Privacy</a></p>
+          <p class="muted small" style="margin-top:10px">We use your email only to sign you in and to reach you about your place. You stay signed in on this device. No tracking or ads. <a href="../#privacy">Privacy</a></p>
         ` : `
           <form id="f-code" novalidate>
             <p>We emailed <b>${esc(email)}</b>. Tap the sign-in link in it, or type the code if the email has one.</p>
