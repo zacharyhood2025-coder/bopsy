@@ -156,18 +156,20 @@
   nav.tabs button[aria-selected=true] { color: var(--violet); }
   nav.tabs button:active { background: var(--raised); }
 
-  /* New offer sheet: slides up over everything, Save stays above the keyboard area */
+  /* New offer sheet: slides up over everything. The form scrolls; Save sits in its own bar under it
+     (a fixed button inside a scrolling box drifts on iPhone Safari). */
   .sheet {
-    position: fixed; inset: 0; z-index: 20; background: var(--night); overflow-y: auto; -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain; animation: up .26s cubic-bezier(.2,.8,.2,1) both;
+    position: fixed; inset: 0; z-index: 20; background: var(--night); display: flex; flex-direction: column;
+    animation: up .26s cubic-bezier(.2,.8,.2,1) both;
   }
+  .sheet .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-  .sheet .in { max-width: 520px; margin: 0 auto; padding: calc(var(--top) + 14px) 20px calc(var(--bottom) + 110px); }
+  .sheet .in { max-width: 520px; margin: 0 auto; padding: calc(var(--top) + 14px) 20px 28px; }
   .sheet .head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
   .sheet .head button { color: var(--violet); font-weight: 600; min-height: 44px; padding: 0 4px; }
   .sheet .foot {
-    position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(var(--bottom) + 12px);
-    background: linear-gradient(transparent, var(--night) 28%);
+    flex: none; padding: 12px 20px calc(var(--bottom) + 12px); background: var(--night);
+    border-top: 1px solid var(--line);
   }
   .sheet .foot .in2 { max-width: 480px; margin: 0 auto; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -662,7 +664,8 @@
   function openSheet(html) {
     closeSheet();
     sheetEl = document.createElement('div'); sheetEl.className = 'sheet'; sheetEl.setAttribute('role', 'dialog'); sheetEl.setAttribute('aria-modal', 'true');
-    sheetEl.innerHTML = `<div class="in">${html}</div>`;
+    sheetEl.innerHTML = `<div class="scroll"><div class="in">${html}</div></div>`;
+    const foot = sheetEl.querySelector('.foot'); if (foot) sheetEl.appendChild(foot);
     document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden';
   }
   function closeSheet() { if (sheetEl) { sheetEl.remove(); sheetEl = null; document.body.style.overflow = ''; } }
