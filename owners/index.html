@@ -1033,7 +1033,7 @@
           <div class="field" style="margin-top:22px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">How should we check it's you?</span>
             <div class="pick" id="c-method">
               <button type="button" data-m="phone" aria-pressed="${c.method === 'phone'}" ${last4 ? '' : 'disabled'}>
-                <b>Call the restaurant</b><span>${last4 ? `We call your place's number, ending in ${last4}, and a recording reads a 6-digit code. Be by that phone.` : 'We don\'t have a phone number for this place.'}</span></button>
+                <b>Call the restaurant</b><span>${last4 ? `We call your place's number, ending in ${last4}, and a recording reads a short code. Be by that phone.` : 'We don\'t have a phone number for this place.'}</span></button>
               <button type="button" data-m="email" aria-pressed="${c.method === 'email'}" ${domain ? '' : 'disabled'}>
                 <b>Email a code</b><span>${domain ? `Only for emails ending in @${esc(domain)}, your website's own address.` : 'We don\'t have a website for this place.'}</span></button>
             </div></div>
@@ -1060,19 +1060,19 @@
       });
     } else if (c.step === 'code') {
       $app.innerHTML = `${back}<h1 class="sign small" style="margin-top:10px">claim your place</h1>
-        <p style="margin-top:16px">${c.method === 'phone' ? `We're calling <b>${esc(c.to)}</b> now. Answer it and write down the 6 digits.` : `We emailed a code to <b>${esc(c.to)}</b>.`}</p>
+        <p style="margin-top:16px">${c.method === 'phone' ? `We're calling <b>${esc(c.to)}</b> now. Answer it and write down the code.` : `We emailed a code to <b>${esc(c.to)}</b>.`}</p>
         <form id="c-code" novalidate>
           <label class="field"><span>Code</span>
-            <input type="text" id="c-c" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••"></label>
+            <input type="text" id="c-c" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="Code"></label>
           <p class="err" id="c-err"></p>
           <button class="btn" style="margin-top:16px" id="c-go">Check the code</button>
         </form>`;
       const i = document.getElementById('c-c'); i.focus();
-      i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); if (i.value.length === 6) document.getElementById('c-code').requestSubmit(); });
+      i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 8); if (c.method === 'email' && i.value.length === 6) document.getElementById('c-code').requestSubmit(); });
       document.getElementById('c-code').addEventListener('submit', async (e) => {
         e.preventDefault();
         const err = document.getElementById('c-err'); err.textContent = '';
-        if (i.value.length !== 6) { err.textContent = 'Type all 6 digits.'; return; }
+        if (i.value.length < (c.method === 'email' ? 6 : 4)) { err.textContent = 'Type the whole code.'; return; }
         const b = document.getElementById('c-go'); busy(b, true);
         try { await api.claim({ action: 'verify', claim_id: c.claimId, code: i.value }); renderClaim({ ...c, step: 'done' }); }
         catch (x) { busy(b, false); err.textContent = x.message; i.value = ''; }
