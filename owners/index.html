@@ -206,6 +206,33 @@
   a { color: var(--violet); }
   .links { margin-top: 28px; display: grid; gap: 10px; }
 
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .days .chip { padding: 0; min-height: 44px; border-radius: 12px; font-size: 14px; }
+  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .times label span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--muted); }
+  input[type=time] { color-scheme: dark; width: 100%; min-height: 54px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line);
+    background: var(--raised); font-size: 17px; -webkit-appearance: none; appearance: none; }
+  .hh-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .hh-head b { font-size: 17px; }
+  .linkbtn { color: var(--violet); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 2px; }
+  .linkbtn.red { color: var(--red-light); }
+  .search-list { margin-top: 12px; }
+  .search-list button { display: block; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; background: var(--raised);
+    border: 1.5px solid var(--line); margin-bottom: 8px; min-height: 60px; }
+  .search-list button b { display: block; font-size: 16px; }
+  .search-list button span { color: var(--muted); font-size: 14px; }
+  .pick { display: grid; gap: 10px; }
+  .pick button { text-align: left; padding: 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--raised); min-height: 64px; }
+  .pick button[aria-pressed=true] { border-color: var(--violet); background: var(--violet-dim); }
+  .pick button b { display: block; font-size: 16px; }
+  .pick button span { color: var(--muted); font-size: 14px; }
+  .pick button[disabled] { opacity: .45; }
+  .admin-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .admin-row:last-child { border-bottom: 0; }
+  .admin-row .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--violet-dim); color: var(--violet-light); }
+  .badge.gray { background: var(--raised2); color: var(--muted); }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   @media (min-width: 700px) {
     main { padding-top: calc(var(--top) + 64px); }
@@ -306,7 +333,34 @@
     end: (v, id) => rpc('owner_end_offer', { p_venue: v, p_id: id }),
     check: (v, code) => rpc('owner_check_code', { p_venue: v, p_code: code }).then((r) => r[0]),
     request: (v, m) => rpc('owner_request_change', { p_venue: v, p_message: m }),
+    listing: (v) => rpc('owner_listing', { p_venue: v }).then((r) => r[0] || null),
+    saveListing: (v, d) => rpc('owner_save_listing', { p_venue: v, p_data: d }),
+    amAdmin: () => rpc('am_admin'),
+    claim: (body) => fn('claim', body, false),
+    adminClaims: () => rpc('admin_claims'),
+    adminApprove: (id) => fn('admin-approve', { claim_id: id }, true),
+    adminReject: (id, note) => rpc('admin_reject', { p_claim: id, p_note: note || null }),
+    adminEdits: () => rpc('admin_edits'),
+    adminUndo: (id) => rpc('admin_undo_edit', { p_edit: id }),
+    adminOwners: () => rpc('admin_owners'),
+    adminRemove: (email, v) => rpc('admin_remove_owner', { p_email: email, p_venue: v }),
   };
+
+  // Server functions (claim checks and approvals). Signed-in calls send the owner's token.
+  async function fn(name, body, signedIn) {
+    let token = SUPABASE_KEY;
+    if (signedIn) { const { data } = await sb.auth.getSession(); token = data.session?.access_token || SUPABASE_KEY; }
+    let r;
+    try {
+      r = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+        method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch { throw new Error('No connection. Check your signal and try again.'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+    return j;
+  }
 
   function demoApi() {
     const now = Date.now();
@@ -339,6 +393,12 @@
         : code === 'PT2B' ? { ok: true, title: offers[0].title, used_at: new Date(now - 95 * 60e3).toISOString(), checked_before: new Date(now - 90 * 60e3).toISOString() }
         : { ok: false }),
       request: () => wait(),
+      listing: () => wait(null),
+      saveListing: () => wait(new Date().toISOString()),
+      amAdmin: () => wait(false),
+      claim: (b) => b.action === 'start'
+        ? wait({ claim_id: 'demo', sent: b.method, to: b.method === 'phone' ? 'the number ending in 2772' : b.email })
+        : (b.code === '123456' ? wait({ ok: true }) : Promise.reject(new Error('That code isn\'t right. In the demo, it\'s 123456.'))),
     };
   }
 
@@ -371,7 +431,11 @@
             <p class="err" id="err">${esc(err || '')}</p>
             <button class="btn" style="margin-top:16px" id="send">Email me a sign-in link</button>
           </form>
-          <p class="muted small" style="margin-top:18px"><b>Claim your place, free.</b> Your happy hour is probably already on Bopsy. Write to <a href="mailto:${SUPPORT}?subject=Claim%20my%20place%20on%20Bopsy">${SUPPORT}</a> with its name and we'll link it to your email.</p>
+          <div class="card" style="margin-top:22px">
+            <p><b>Run a restaurant or bar?</b></p>
+            <p class="muted small" style="margin-top:4px">Your happy hour is probably already on Bopsy. Claim it free to edit your times and deals and post offers.</p>
+            <button type="button" class="btn ghost slim" style="margin-top:12px" id="claim">Claim your place</button>
+          </div>
           <p class="muted small" style="margin-top:10px">We use your email only to sign you in and to reach you about your place. You stay signed in on this device. No tracking or ads. <a href="../#privacy">Privacy</a></p>
         ` : `
           <form id="f-code" novalidate>
@@ -398,14 +462,14 @@
         if (error) {
           busy(b, false);
           const m = /signups? not allowed|not found|user/i.test(error.message)
-            ? `That email isn't set up yet. Write to ${SUPPORT} and we'll add your place.`
+            ? 'That email isn\'t linked to a place yet. Tap Claim your place below.'
             : /rate|seconds|too many/i.test(error.message) ? 'Too many codes for now. Wait a minute and try again.' : cleanError(error.message);
           document.getElementById('err').textContent = m; return;
         }
         localStorage.setItem('bopsy-owner-email', v);
         renderSignIn('code', v);
       });
-      setTimeout(() => document.getElementById('email')?.focus(), 50);
+      document.getElementById('claim').onclick = () => renderClaim({ step: 'find' });
     } else {
       const input = document.getElementById('code');
       input.focus();
@@ -439,6 +503,8 @@
     try {
       S.venues = await api.venues();
     } catch (e) { return fatal(e.message); }
+    S.admin = await api.amAdmin().catch(() => false);
+    if (!S.venues.length && S.admin) { $tabs.hidden = true; return viewAdmin(); }
     if (!S.venues.length) {
       $app.innerHTML = `<h1 class="sign small">bopsy for owners</h1>
         <p style="margin-top:24px">You're signed in as <b>${esc(email)}</b>, but no place is linked to this email yet.</p>
@@ -485,6 +551,8 @@
   }
 
   function show(tab) {
+    if (tab === 'admin' && S.admin) { $tabs.hidden = true; history.replaceState(null, '', '#admin'); return viewAdmin(); }
+    $tabs.hidden = false;
     if (!['offers', 'check', 'numbers', 'listing'].includes(tab)) tab = 'offers';
     S.tab = tab; history.replaceState(null, '', '#' + tab);
     $tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
@@ -748,34 +816,329 @@
     bindHeader();
   }
 
-  // ---------- Your listing
-  function viewListing() {
-    $app.innerHTML = header() + `
-      <h2 class="title">your listing</h2>
-      <p class="muted">Bopsy shows your happy hour times, deals and prices from your own website and menu. Changed something? Tell us here and we'll update it.</p>
-      <form id="f-req" novalidate>
-        <label class="field"><span>What changed?</span>
-          <textarea id="req" maxlength="1000" placeholder="Happy hour is now 3pm to 6pm, Monday to Friday. $5 house margaritas are now $6."></textarea>
+  // ---------- Your listing: edit happy hours and deals. Saved edits show in the app within a few minutes.
+  const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const TAGS = [['food', 'Food'], ['cocktails', 'Cocktails'], ['wine', 'Wine'], ['beer', 'Beer']];
+  const toTime = (m) => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  const fromTime = (t) => { const [h, m] = String(t || '').split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+  const clockMin = (m) => { m = ((m % 1440) + 1440) % 1440; const d = new Date(); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return clock(d); };
+
+  // The editor works on a simple shape: each happy hour has its own days, times and (optionally) its own deals.
+  function toForm(l) {
+    const base = { headline: l.headline || '', items: (l.items || []).slice(), tags: (l.tags || []).slice() };
+    const hours = (l.windows || []).map((w) => ({
+      days: w.days.slice(), start: w.start, end: w.end, untilClose: !!w.untilClose,
+      own: !!(w.items && w.items.length), headline: w.headline || '', items: (w.items || []).slice(), tags: (w.tags || []).slice(),
+    }));
+    if (!hours.length) hours.push({ days: [1, 2, 3, 4, 5], start: 900, end: 1080, untilClose: false, own: false, headline: '', items: [], tags: [] });
+    return { ...base, hours };
+  }
+  function fromForm(f) {
+    return {
+      headline: f.headline.trim(), items: f.items.map((x) => x.trim()).filter(Boolean), tags: f.tags,
+      windows: f.hours.map((h) => {
+        const w = { days: h.days.slice().sort(), start: h.start, end: h.end <= h.start ? h.end + 1440 : h.end };
+        if (h.untilClose) w.untilClose = true;
+        if (h.own) {
+          w.headline = h.headline.trim(); w.items = h.items.map((x) => x.trim()).filter(Boolean);
+          if (h.tags.length) w.tags = h.tags;
+        }
+        return w;
+      }),
+    };
+  }
+
+  async function viewListing() {
+    $app.innerHTML = header() + '<div class="loading"><div class="spin"></div></div>'; bindHeader();
+    let edit = null;
+    try { edit = await api.listing(S.venue); } catch (e) { return fatal(e.message); }
+    if (S.tab !== 'listing') return;
+    const L = window.BOPSY_LISTINGS || {};
+    const bundled = L[S.venue] || (DEMO && L['pucketts-downtown']) || { headline: '', items: [], tags: [], windows: [] };
+    const f = toForm(edit ? edit.data : bundled);
+    const render = () => {
+      $app.innerHTML = header() + `
+        <h2 class="title">your happy hours</h2>
+        <p class="muted">This is what Bopsy shows for your place. Saved changes show in the app within a few minutes.</p>
+        ${edit ? `<p class="small" style="margin-top:8px;color:var(--violet-light)">Last changed ${esc(ago(new Date(edit.updated_at)))} by ${esc(edit.email)}</p>`
+          : `<p class="muted small" style="margin-top:8px">Right now it's what we read on your website.</p>`}
+        <form id="f-list" novalidate>
+          ${f.hours.map((h, i) => `
+            <div class="card" style="margin-top:16px" data-h="${i}">
+              <div class="hh-head"><b>${f.hours.length > 1 ? `Happy hour ${i + 1}` : 'Happy hour'}</b>
+                ${f.hours.length > 1 ? `<button type="button" class="linkbtn red" data-rm="${i}">Remove</button>` : ''}</div>
+              <div class="days" style="margin-top:12px" role="group" aria-label="Days">
+                ${DAYS.map((d, k) => `<button type="button" class="chip" data-day="${k}" aria-pressed="${h.days.includes(k)}" aria-label="${DAY_NAMES[k]}">${d}</button>`).join('')}
+              </div>
+              <div class="times" style="margin-top:14px">
+                <label><span>From</span><input type="time" data-start value="${toTime(h.start)}" step="900"></label>
+                <label><span>${h.untilClose ? 'Usually closes' : 'To'}</span><input type="time" data-end value="${toTime(h.end)}" step="900"></label>
+              </div>
+              <label class="switch" style="margin-top:12px"><span>Until close</span><input type="checkbox" data-close ${h.untilClose ? 'checked' : ''}></label>
+              ${i > 0 ? `<label class="switch" style="margin-top:10px"><span>Same deals as happy hour 1</span><input type="checkbox" data-same ${h.own ? '' : 'checked'}></label>` : ''}
+              ${i > 0 && h.own ? dealFields(h, `h${i}`) : ''}
+            </div>`).join('')}
+          <button type="button" class="btn ghost slim" style="margin-top:14px" id="add-hh">Add another happy hour</button>
+
+          <h2 class="title" style="font-size:22px">${f.hours.length > 1 ? 'deals for happy hour 1' : 'your deals'}</h2>
+          ${dealFields(f, 'main')}
+          <p class="rule">Show only prices and times you really serve. Bopsy shows them as you write them, to people 21 and over.</p>
+          <p class="err" id="l-err"></p>
+          <button class="btn" style="margin-top:14px" id="l-save">Save changes</button>
+        </form>
+
+        <h2 class="title" style="font-size:22px">anything else?</h2>
+        <form id="f-req" novalidate>
+          <label class="field"><span>Send Bopsy a note</span>
+            <textarea id="req" maxlength="1000" placeholder="New address, a wrong photo, closing for the holidays..."></textarea>
+          </label>
+          <p class="err" id="req-err"></p>
+          <button class="btn quiet" style="margin-top:12px" id="req-send">Send to Bopsy</button>
+        </form>
+        <div class="links">
+          ${S.admin ? '<button class="btn ghost slim" id="to-admin">Bopsy admin</button>' : ''}
+          <a class="btn ghost slim" href="mailto:${SUPPORT}?subject=${encodeURIComponent('Bopsy for owners')}">Email us</a>
+          <button class="btn quiet slim" id="out">Sign out</button>
+        </div>
+        <p class="muted small" style="margin-top:16px">Signed in as ${esc(S.email)}</p>`;
+      bindHeader(); bind();
+    };
+    function dealFields(o, key) {
+      return `
+        <label class="field"><span>Deals, one per line</span>
+          <textarea data-items="${key}" rows="5" placeholder="$5 house margaritas&#10;$2 off draft beer&#10;Half off wings">${esc(o.items.join('\n'))}</textarea>
+          <small>Write prices like you would on a menu.</small>
         </label>
-        <p class="err" id="req-err"></p>
-        <button class="btn" style="margin-top:14px" id="req-send">Send to Bopsy</button>
-      </form>
-      <div class="links">
-        <a class="btn ghost slim" href="mailto:${SUPPORT}?subject=${encodeURIComponent('Bopsy for owners')}">Email us</a>
-        <button class="btn quiet slim" id="out">Sign out</button>
-      </div>
-      <p class="muted small" style="margin-top:16px">Signed in as ${esc(S.email)}</p>`;
-    bindHeader();
-    document.getElementById('out').onclick = signOut;
-    document.getElementById('f-req').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const m = document.getElementById('req').value.trim();
-      const err = document.getElementById('req-err'); err.textContent = '';
-      if (m.length < 3) { err.textContent = 'Write what changed.'; return; }
-      const b = document.getElementById('req-send'); busy(b, true);
-      try { await api.request(S.venue, m); busy(b, false); document.getElementById('req').value = ''; toast('Sent. Thanks!'); }
-      catch (x) { busy(b, false); err.textContent = x.message; }
-    });
+        <label class="field"><span>The deal in one line</span>
+          <input type="text" data-headline="${key}" maxlength="80" value="${esc(o.headline)}" placeholder="$5 margaritas, half off wings">
+          <small>Shown first in every list in the app.</small>
+        </label>
+        <div class="field" style="margin-top:18px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Deals on</span>
+          <div class="chips">${TAGS.map(([t, l]) => `<button type="button" class="chip" data-tag="${key}:${t}" aria-pressed="${o.tags.includes(t)}">${l}</button>`).join('')}</div>
+        </div>`;
+    }
+    // Read everything typed back into f (so re-rendering never loses text).
+    function collect() {
+      $app.querySelectorAll('[data-h]').forEach((card) => {
+        const h = f.hours[+card.dataset.h];
+        h.start = fromTime(card.querySelector('[data-start]').value) ?? h.start;
+        h.end = fromTime(card.querySelector('[data-end]').value) ?? h.end;
+      });
+      const grab = (key, o) => {
+        const it = $app.querySelector(`[data-items="${key}"]`), hl = $app.querySelector(`[data-headline="${key}"]`);
+        if (it) o.items = it.value.split('\n');
+        if (hl) o.headline = hl.value;
+      };
+      grab('main', f);
+      f.hours.forEach((h, i) => grab(`h${i}`, h));
+    }
+    function bind() {
+      document.getElementById('out').onclick = signOut;
+      const ta = document.getElementById('to-admin'); if (ta) ta.onclick = () => show('admin');
+      $app.querySelectorAll('[data-h]').forEach((card) => {
+        const h = f.hours[+card.dataset.h];
+        card.querySelectorAll('[data-day]').forEach((b) => (b.onclick = () => {
+          const d = +b.dataset.day; h.days = h.days.includes(d) ? h.days.filter((x) => x !== d) : [...h.days, d];
+          b.setAttribute('aria-pressed', String(h.days.includes(d)));
+        }));
+        card.querySelector('[data-close]').onchange = (e) => { collect(); h.untilClose = e.target.checked; render(); };
+        const same = card.querySelector('[data-same]');
+        if (same) same.onchange = (e) => {
+          collect(); h.own = !e.target.checked;
+          if (h.own && !h.items.length) { h.items = f.items.slice(); h.headline = f.headline; h.tags = f.tags.slice(); }
+          render();
+        };
+        const rm = card.querySelector('[data-rm]');
+        if (rm) rm.onclick = () => { collect(); f.hours.splice(+rm.dataset.rm, 1); render(); };
+      });
+      $app.querySelectorAll('[data-tag]').forEach((b) => (b.onclick = () => {
+        const [key, t] = b.dataset.tag.split(':');
+        const o = key === 'main' ? f : f.hours[+key.slice(1)];
+        o.tags = o.tags.includes(t) ? o.tags.filter((x) => x !== t) : [...o.tags, t];
+        b.setAttribute('aria-pressed', String(o.tags.includes(t)));
+      }));
+      document.getElementById('add-hh').onclick = () => {
+        collect();
+        const last = f.hours[f.hours.length - 1];
+        f.hours.push({ days: [], start: last ? last.start : 900, end: last ? last.end : 1080, untilClose: false, own: false, headline: '', items: [], tags: [] });
+        render();
+        $app.querySelectorAll('[data-h]')[f.hours.length - 1]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      };
+      document.getElementById('f-list').addEventListener('submit', async (e) => {
+        e.preventDefault(); collect();
+        const err = document.getElementById('l-err'); err.textContent = '';
+        const d = fromForm(f);
+        const bad = d.windows.findIndex((w) => !w.days.length);
+        if (bad >= 0) { err.textContent = `Pick the days for ${f.hours.length > 1 ? `happy hour ${bad + 1}` : 'your happy hour'}.`; return; }
+        if (!d.items.length) { err.textContent = 'Add at least one deal.'; return; }
+        if (d.headline.length < 3) { err.textContent = 'Write the deal in one line.'; return; }
+        if (!d.tags.length) { err.textContent = 'Pick what the deals are on.'; return; }
+        const b = document.getElementById('l-save'); busy(b, true);
+        try {
+          const at = await api.saveListing(S.venue, d);
+          edit = { data: d, updated_at: at, email: S.email };
+          toast('Saved. It\'s in the app in a few minutes.'); render();
+        } catch (x) { busy(b, false); err.textContent = x.message; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      });
+      document.getElementById('f-req').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const m = document.getElementById('req').value.trim();
+        const err = document.getElementById('req-err'); err.textContent = '';
+        if (m.length < 3) { err.textContent = 'Write your note.'; return; }
+        const b = document.getElementById('req-send'); busy(b, true);
+        try { await api.request(S.venue, m); busy(b, false); document.getElementById('req').value = ''; toast('Sent. Thanks!'); }
+        catch (x) { busy(b, false); err.textContent = x.message; }
+      });
+    }
+    render();
+  }
+
+  // ---------- Claim your place: find it, say who you are, prove it by phone or work email, then Bopsy approves.
+  const ROLES = [['owner', 'Owner'], ['manager', 'Manager'], ['marketing', 'Marketing'], ['other', 'Other']];
+  function renderClaim(c) {
+    document.body.classList.add('out'); $tabs.hidden = true; window.scrollTo(0, 0);
+    const back = '<button type="button" class="linkbtn" id="c-back">Back</button>';
+    if (c.step === 'find') {
+      $app.innerHTML = `${back}<h1 class="sign small" style="margin-top:10px">claim your place</h1>
+        <p class="muted" style="margin-top:10px">Free. Takes about 2 minutes. We'll check you really work there, then you can edit your happy hours and deals.</p>
+        <label class="field"><span>Find your place</span>
+          <input type="text" id="c-q" placeholder="Name of your restaurant or bar" autocomplete="off" autocorrect="off" enterkeyhint="search">
+        </label>
+        <div class="search-list" id="c-list"></div>
+        <p class="muted small" style="margin-top:14px">Not on Bopsy yet? Write to <a href="mailto:${SUPPORT}?subject=Add%20my%20place%20to%20Bopsy">${SUPPORT}</a> with your website and we'll add your happy hour.</p>`;
+      const q = document.getElementById('c-q'), list = document.getElementById('c-list');
+      const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '');
+      const all = Object.entries(VENUES).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+      const draw = () => {
+        const t = norm(q.value.trim());
+        const hits = t.length < 2 ? [] : all.filter(([, v]) => norm(v[0]).includes(t)).slice(0, 8);
+        list.innerHTML = hits.map(([id, v]) => `<button type="button" data-id="${esc(id)}"><b>${esc(v[0])}</b><span>${esc([v[1], TOWNS[v[4]] || ''].filter(Boolean).join(', '))}</span></button>`).join('')
+          || (t.length >= 2 ? '<p class="muted small">No place by that name on Bopsy yet.</p>' : '');
+        list.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => renderClaim({ step: 'who', venue: b.dataset.id, method: VENUES[b.dataset.id][2] ? 'phone' : 'email' })));
+      };
+      q.addEventListener('input', draw); q.focus();
+    } else if (c.step === 'who') {
+      const v = VENUES[c.venue], last4 = v[2], domain = v[3];
+      $app.innerHTML = `${back}<h1 class="sign small" style="margin-top:10px">claim your place</h1>
+        <p class="place" style="margin-top:12px">${esc(v[0])}</p>
+        <p class="muted small">${esc([v[1], TOWNS[v[4]] || ''].filter(Boolean).join(', '))}</p>
+        <form id="c-form" novalidate>
+          <label class="field"><span>Your name</span><input type="text" id="c-name" autocomplete="name" maxlength="80" value="${esc(c.name || '')}"></label>
+          <div class="field" style="margin-top:20px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Your role</span>
+            <div class="chips" id="c-role">${ROLES.map(([k, l]) => `<button type="button" class="chip" data-r="${k}" aria-pressed="${c.role === k}">${l}</button>`).join('')}</div></div>
+          <label class="field"><span>Your work email</span>
+            <input type="email" id="c-email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.email || '')}" placeholder="${domain ? 'you@' + esc(domain) : 'you@yourplace.com'}">
+            <small>You'll sign in with this.</small></label>
+          <div class="field" style="margin-top:22px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">How should we check it's you?</span>
+            <div class="pick" id="c-method">
+              <button type="button" data-m="phone" aria-pressed="${c.method === 'phone'}" ${last4 ? '' : 'disabled'}>
+                <b>Call the restaurant</b><span>${last4 ? `We call your place's number, ending in ${last4}, and a recording reads a 6-digit code. Be by that phone.` : 'We don\'t have a phone number for this place.'}</span></button>
+              <button type="button" data-m="email" aria-pressed="${c.method === 'email'}" ${domain ? '' : 'disabled'}>
+                <b>Email a code</b><span>${domain ? `Only for emails ending in @${esc(domain)}, your website's own address.` : 'We don\'t have a website for this place.'}</span></button>
+            </div></div>
+          <p class="err" id="c-err"></p>
+          <button class="btn" style="margin-top:16px" id="c-go">${c.method === 'email' ? 'Email me the code' : 'Call the restaurant'}</button>
+          <p class="muted small" style="margin-top:12px">We use this only to check you and to reach you about your place.</p>
+        </form>`;
+      const keep = () => { c.name = document.getElementById('c-name').value; c.email = document.getElementById('c-email').value; };
+      document.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { c.role = b.dataset.r; document.querySelectorAll('[data-r]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+      document.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { keep(); c.method = b.dataset.m; renderClaim(c); }));
+      document.getElementById('c-form').addEventListener('submit', async (e) => {
+        e.preventDefault(); keep();
+        const err = document.getElementById('c-err'); err.textContent = '';
+        const email = c.email.trim().toLowerCase();
+        if (c.name.trim().length < 2) { err.textContent = 'Write your name.'; return; }
+        if (!c.role) { err.textContent = 'Pick your role.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Check the email address.'; return; }
+        if (c.method === 'email' && !(email.endsWith('@' + domain) || email.endsWith('.' + domain))) { err.textContent = `Use an email ending in @${domain}, or check by phone.`; return; }
+        const b = document.getElementById('c-go'); busy(b, true);
+        try {
+          const r = await api.claim({ action: 'start', venue_id: c.venue, name: c.name.trim(), role: c.role, email, method: c.method });
+          renderClaim({ ...c, email, step: 'code', claimId: r.claim_id, to: r.to });
+        } catch (x) { busy(b, false); err.textContent = x.message; }
+      });
+    } else if (c.step === 'code') {
+      $app.innerHTML = `${back}<h1 class="sign small" style="margin-top:10px">claim your place</h1>
+        <p style="margin-top:16px">${c.method === 'phone' ? `We're calling <b>${esc(c.to)}</b> now. Answer it and write down the 6 digits.` : `We emailed a code to <b>${esc(c.to)}</b>.`}</p>
+        <form id="c-code" novalidate>
+          <label class="field"><span>Code</span>
+            <input type="text" id="c-c" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••"></label>
+          <p class="err" id="c-err"></p>
+          <button class="btn" style="margin-top:16px" id="c-go">Check the code</button>
+        </form>`;
+      const i = document.getElementById('c-c'); i.focus();
+      i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); if (i.value.length === 6) document.getElementById('c-code').requestSubmit(); });
+      document.getElementById('c-code').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('c-err'); err.textContent = '';
+        if (i.value.length !== 6) { err.textContent = 'Type all 6 digits.'; return; }
+        const b = document.getElementById('c-go'); busy(b, true);
+        try { await api.claim({ action: 'verify', claim_id: c.claimId, code: i.value }); renderClaim({ ...c, step: 'done' }); }
+        catch (x) { busy(b, false); err.textContent = x.message; i.value = ''; }
+      });
+    } else {
+      $app.innerHTML = `<h1 class="sign small">you're checked</h1>
+        <div class="result good" style="margin-top:20px"><p class="big good">${esc(VENUES[c.venue][0])}</p>
+          <p>Bopsy takes a last look, then emails <b>${esc(c.email)}</b> when you're in.</p></div>
+        <p class="muted small" style="margin-top:16px">Then sign in on this page with that email to edit your happy hours and deals.</p>
+        <button class="btn quiet" style="margin-top:20px" id="c-home">Done</button>`;
+      document.getElementById('c-home').onclick = () => renderSignIn('email', c.email);
+      return;
+    }
+    document.getElementById('c-back').onclick = () => (c.step === 'find' ? renderSignIn('email', '') : renderClaim({ ...c, step: c.step === 'code' ? 'who' : 'find' }));
+  }
+  const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford' };
+
+  // ---------- Bopsy admin: approve claims, undo owner edits, remove owners. Only emails in public.admins.
+  async function viewAdmin() {
+    document.body.classList.remove('out'); window.scrollTo(0, 0);
+    $app.innerHTML = '<h1 class="sign small">bopsy admin</h1><div class="loading"><div class="spin"></div></div>';
+    let claims, edits, owners;
+    try { [claims, edits, owners] = await Promise.all([api.adminClaims(), api.adminEdits(), api.adminOwners()]); }
+    catch (e) { return fatal(e.message); }
+    const roleWord = (r) => (ROLES.find(([k]) => k === r) || [, r])[1];
+    const summary = (d) => `${d.windows.map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline}`;
+    $app.innerHTML = `<div class="top"><h1 class="sign small">bopsy admin</h1>${S.venues.length ? '<button class="linkbtn" id="a-back">Back</button>' : '<button class="linkbtn" id="out">Sign out</button>'}</div>
+      <h2 class="title">claims</h2>
+      ${claims.length ? claims.map((c) => `<div class="admin-row">
+          <span class="badge ${c.status === 'verified' ? '' : 'gray'}">${c.status === 'verified' ? `Checked by ${c.method === 'phone' ? 'phone' : 'email'}` : 'Didn\'t finish the check'}</span>
+          <p style="margin-top:8px"><b>${esc(c.place)}</b></p>
+          <p class="meta">${esc(c.name)}, ${esc(roleWord(c.role))}, ${esc(c.email)}</p>
+          <p class="meta">${esc(ago(new Date(c.created_at)))}${c.phone ? `. Place phone ${esc(c.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3'))}` : ''}</p>
+          ${c.status === 'verified' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-ok="${c.id}">Approve</button><button class="btn quiet slim" data-no="${c.id}">Turn down</button></div>` : ''}
+        </div>`).join('') : '<p class="muted">No claims waiting.</p>'}
+      <h2 class="title">recent edits</h2>
+      ${edits.length ? edits.slice(0, 30).map((e) => `<div class="admin-row">
+          <p><b>${esc(e.place || e.venue_id)}</b> ${e.undone_at ? '<span class="badge gray">Undone</span>' : ''}</p>
+          <p class="meta">${esc(summary(e.data))}</p>
+          <p class="meta">${esc(e.email)}, ${esc(ago(new Date(e.created_at)))}</p>
+          ${e.undone_at ? '' : `<button class="linkbtn red" data-undo="${e.id}">Undo this edit</button>`}
+        </div>`).join('') : '<p class="muted">No owner edits yet.</p>'}
+      <h2 class="title">owners</h2>
+      ${owners.map((o) => `<div class="admin-row"><p><b>${esc(o.place || o.venue_id)}</b></p><p class="meta">${esc(o.email)}, since ${esc(new Date(o.added_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</p>
+        <button class="linkbtn red" data-rmo="${esc(o.email)}|${esc(o.venue_id)}">Remove access</button></div>`).join('') || '<p class="muted">None yet.</p>'}`;
+    const again = () => viewAdmin();
+    const b1 = document.getElementById('a-back'); if (b1) b1.onclick = () => show('listing');
+    const b2 = document.getElementById('out'); if (b2) b2.onclick = signOut;
+    $app.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = async () => {
+      busy(b, true);
+      try { const r = await api.adminApprove(b.dataset.ok); toast(r.emailed ? 'Approved and emailed' : 'Approved. Email them yourself.'); again(); }
+      catch (e) { busy(b, false); toast(e.message); }
+    }));
+    $app.querySelectorAll('[data-no]').forEach((b) => (b.onclick = async () => {
+      const note = prompt('Why? (only you see this)') ?? null; if (note === null) return;
+      busy(b, true); try { await api.adminReject(b.dataset.no, note); again(); } catch (e) { busy(b, false); toast(e.message); }
+    }));
+    $app.querySelectorAll('[data-undo]').forEach((b) => (b.onclick = async () => {
+      if (!confirm('Undo this edit? The app goes back to the one before it.')) return;
+      busy(b, true); try { await api.adminUndo(b.dataset.undo); again(); } catch (e) { busy(b, false); toast(e.message); }
+    }));
+    $app.querySelectorAll('[data-rmo]').forEach((b) => (b.onclick = async () => {
+      const [email, v] = b.dataset.rmo.split('|');
+      if (!confirm(`Remove ${email} from ${placeName(v)}? They can't change it anymore.`)) return;
+      busy(b, true); try { await api.adminRemove(email, v); again(); } catch (e) { busy(b, false); toast(e.message); }
+    }));
   }
 
   // ---------- boot
