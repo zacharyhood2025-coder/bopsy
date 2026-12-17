@@ -367,7 +367,8 @@
           <p class="muted small" style="margin-top:10px">We use your email only to sign you in and to reach you about your place. Signing in keeps you signed in on this phone (no tracking or ads). <a href="../#privacy">Privacy</a></p>
         ` : `
           <form id="f-code" novalidate>
-            <p>We sent a code to <b>${esc(email)}</b>.</p>
+            <p>We emailed <b>${esc(email)}</b>. Tap the sign-in link in it, or type the code if the email has one.</p>
+            <p class="muted small" style="margin-top:6px">Not there? Check spam. It can take a minute.</p>
             <label class="field"><span>Code</span>
               <input type="text" id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="••••••" required>
             </label>
@@ -385,7 +386,7 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { document.getElementById('err').textContent = 'Check the email address.'; return; }
         const b = document.getElementById('send'); busy(b, true);
         if (DEMO) { renderSignIn('code', v); return; }
-        const { error } = await sb.auth.signInWithOtp({ email: v, options: { shouldCreateUser: false } });
+        const { error } = await sb.auth.signInWithOtp({ email: v, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
         if (error) {
           busy(b, false);
           const m = /signups? not allowed|not found|user/i.test(error.message)
@@ -771,6 +772,13 @@
   // ---------- boot
   async function boot() {
     if (DEMO) { renderSignIn('email', 'you@yourplace.com'); return; }
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('error')) {
+      history.replaceState(null, '', location.pathname);
+      renderSignIn('email', localStorage.getItem('bopsy-owner-email') || '',
+        /expired|invalid/i.test(h.get('error_description') || '') ? 'That sign-in link is old or was used already. Get a new one.' : 'That link didn\'t work. Get a new one.');
+      return;
+    }
     const { data } = await sb.auth.getSession();
     if (data.session) start(data.session.user.email);
     else renderSignIn('email', localStorage.getItem('bopsy-owner-email') || '');
