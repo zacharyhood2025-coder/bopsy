@@ -1088,7 +1088,7 @@
     }
     document.getElementById('c-back').onclick = () => (c.step === 'find' ? renderSignIn('email', '') : renderClaim({ ...c, step: c.step === 'code' ? 'who' : 'find' }));
   }
-  const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford' };
+  const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford', milwaukee: 'Milwaukee' };
 
   // ---------- Bopsy admin: approve claims, undo owner edits, remove owners. Only emails in public.admins.
   async function viewAdmin() {
