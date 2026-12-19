@@ -248,6 +248,241 @@
   .seg button { flex: 1; min-height: 42px; border-radius: 11px; color: var(--muted); font-weight: 600; font-size: 15px; }
   .seg button[aria-selected=true] { background: var(--raised2); color: var(--text); }
   .seg .dot { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--violet); color: var(--night); font-size: 12px; font-weight: 700; margin-left: 4px; }
+  .seg.small { position: static; margin: 4px 0 16px; background: transparent; padding: 0; gap: 8px; }
+  .seg.small button { min-height: 36px; border-radius: 18px; background: var(--raised); font-size: 14px; }
+  .seg.small button[aria-selected=true] { background: var(--violet); color: var(--night); }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .kpi { background: var(--raised); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+  .kpi .sl { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .kpi .sn { font-family: Comfortaa, sans-serif; font-weight: 700; font-size: 34px; line-height: 1.15; margin-top: 4px; }
+  .kpi .sn.mid { font-size: 24px; }
+  .kpi .sh { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .chg { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .up { color: var(--violet-light); } .down { color: var(--red-light); }
+  .kpi.rides { margin-bottom: 10px; }
+  .rtop { display: flex; gap: 14px; justify-content: space-between; }
+  .rsplit { display: flex; gap: 18px; text-align: right; }
+  .rbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 14px; background: var(--raised2); }
+  .rbar .u { background: var(--text); } .rbar .l { background: var(--violet); }
+  .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; background: var(--raised); border-radius: 16px; padding: 12px; border: 1.5px solid var(--line); }
+  .chart .bar { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; }
+  .chart .v { display: block; background: var(--violet); border-radius: 3px; }
+  .chart-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .plist { background: var(--raised); border: 1.5px solid var(--line); border-radius: 18px; padding: 2px 16px; }
+  .prow { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .plist > div:last-child .prow, .plist > .prow:last-child { border-bottom: 0; }
+  .prow .pl b { display: block; font-size: 16px; } .prow .pl span { display: block; color: var(--muted); font-size: 12px; }
+  .prow .pn { text-align: right; } .prow .pn b { display: block; font-family: Comfortaa, sans-serif; font-size: 20px; } .prow .pn span { color: var(--muted); font-size: 11px; }
+  .prow .pm { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .todo { background: var(--raised); border: 1.5px solid var(--line); border-radius: 18px; padding: 2px 16px; }
+  .todo > * { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--text); text-align: left; }
+  .todo > *:last-child { border-bottom: 0; }
+  .todo button b { color: var(--night); background: var(--violet); border-radius: 12px; padding: 2px 10px; font-size: 14px; }
+  .todo button b::after { content: ''; }
+  .todo.flat b { color: var(--text); background: none; font-family: Comfortaa, sans-serif; }
+  .zips { margin-top: 10px; color: var(--muted); font-size: 14px; }
+  .zips summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--violet); font-weight: 600; }
+  .zips div { display: flex; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+  .small { font-size: 14px; }
+
+  /* Buttons: big thumbs, sink a little under the finger like the app */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px;
+    padding: 0 20px; border-radius: 16px; font-weight: 700; font-size: 17px;
+    background: var(--red); color: #1A0E0C; transition: transform .12s ease, opacity .12s;
+    touch-action: manipulation; user-select: none; text-decoration: none; -webkit-user-select: none;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: transparent; color: var(--violet); box-shadow: inset 0 0 0 2px var(--violet); }
+  .btn.quiet { background: var(--raised2); color: var(--text); }
+  .btn.slim { min-height: 44px; font-size: 15px; border-radius: 13px; }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+
+  label.field { display: block; margin-top: 20px; }
+  label.field > span { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+  label.field > small { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
+  input[type=email], input[type=text], input[type=number], input[type=datetime-local], textarea {
+    width: 100%; min-height: 54px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line);
+    background: var(--raised); font-size: 17px; outline: none; -webkit-appearance: none; appearance: none;
+  }
+  textarea { min-height: 120px; resize: vertical; line-height: 1.4; }
+  input:focus, textarea:focus { border-color: var(--violet); }
+  input::placeholder, textarea::placeholder { color: #6E5F5B; }
+  input[type=datetime-local] { color-scheme: dark; }
+
+  .err { color: var(--red-light); font-size: 15px; margin-top: 12px; min-height: 0; }
+  .ok { color: var(--violet-light); font-size: 15px; margin-top: 12px; }
+
+  /* Sign in */
+  .signin { min-height: calc(100dvh - var(--top) - var(--bottom) - 50px); display: flex; flex-direction: column; }
+  .signin .grow { flex: 1; }
+  .code-input { text-align: center; font: 700 30px/1 Sora, sans-serif !important; letter-spacing: 10px; padding-left: 26px !important; }
+
+  /* Signed in header */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .place { font-weight: 700; font-size: 22px; line-height: 1.2; margin-top: 2px; }
+  .place-pick { display: inline-flex; align-items: center; gap: 6px; color: var(--violet); font-weight: 600; font-size: 15px; min-height: 36px; }
+  .demo-note {
+    margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--violet-dim);
+    color: var(--violet-light); font-size: 14px;
+  }
+  h2.title { font: 700 26px/1.15 Comfortaa, sans-serif; letter-spacing: -.5px; margin: 26px 0 14px; color: var(--text); }
+
+  /* Offer cards */
+  .card { background: var(--raised); border-radius: 20px; padding: 18px; margin-bottom: 14px; border: 1.5px solid var(--line); }
+  .card.on { border-color: var(--violet); box-shadow: 0 0 0 1px rgba(184,140,255,.25), 0 0 26px rgba(184,140,255,.16); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: var(--muted); }
+  .tag.on { color: var(--violet); }
+  .tag.on::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+  .card h3 { margin: 8px 0 4px; font-size: 19px; line-height: 1.25; }
+  .card .terms { color: var(--muted); font-size: 14px; }
+  .meter { margin: 14px 0 4px; }
+  .meter .bar { height: 8px; border-radius: 8px; background: var(--raised2); overflow: hidden; }
+  .meter .fill { height: 100%; background: var(--violet); border-radius: 8px; }
+  .meter .nums { display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px; }
+  .card .actions { margin-top: 14px; }
+  .empty { text-align: left; padding: 22px 18px; border-radius: 20px; border: 1.5px dashed var(--line); color: var(--muted); }
+  .empty b { color: var(--text); display: block; font-size: 17px; margin-bottom: 4px; }
+
+  /* Check a pass */
+  .check-box { margin-top: 8px; }
+  .pass-input {
+    text-align: center; text-transform: uppercase; font: 700 44px/1 Sora, sans-serif !important;
+    letter-spacing: 18px; padding: 22px 0 22px 18px !important; min-height: 96px !important; border-radius: 20px !important;
+  }
+  .result { margin-top: 18px; border-radius: 20px; padding: 20px; }
+  .result.good { background: var(--violet-dim); border: 1.5px solid var(--violet); }
+  .result.bad { background: rgba(255,90,78,.10); border: 1.5px solid var(--red); }
+  .result.warn { background: rgba(255,192,188,.07); border: 1.5px solid var(--red-light); }
+  .result .big { font-weight: 700; font-size: 22px; line-height: 1.2; }
+  .result .big.good { color: var(--violet-light); }
+  .result .big.bad, .result .big.warn { color: var(--red-light); }
+  .result p { margin-top: 6px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .result { animation: pop .22s ease-out both; }
+
+  /* Numbers */
+  .stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 2px; border-bottom: 1px solid var(--line); }
+  .stat:last-of-type { border-bottom: 0; }
+  .stat .what { font-weight: 600; }
+  .stat .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .stat .n { font: 700 30px/1 Comfortaa, sans-serif; color: var(--text); text-align: right; }
+  .stat .n.lit { color: var(--violet-light); text-shadow: 0 0 12px rgba(184,140,255,.45); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+
+  /* Bottom tab bar, like the app */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    padding: 6px 10px calc(var(--bottom) + 6px); background: rgba(20,14,13,.92);
+    -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px);
+    border-top: 1px solid var(--line);
+  }
+  nav.tabs .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+  nav.tabs button {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center;
+    color: var(--muted); font-size: 11.5px; font-weight: 600; border-radius: 14px;
+  }
+  nav.tabs button svg { width: 25px; height: 25px; }
+  nav.tabs button[aria-selected=true] { color: var(--violet); }
+  nav.tabs button:active { background: var(--raised); }
+
+  /* New offer sheet: slides up over everything. The form scrolls; Save sits in its own bar under it
+     (a fixed button inside a scrolling box drifts on iPhone Safari). */
+  .sheet {
+    position: fixed; inset: 0; z-index: 20; background: var(--night); display: flex; flex-direction: column;
+    animation: up .26s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .sheet .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet .in { max-width: 520px; margin: 0 auto; padding: calc(var(--top) + 14px) 20px 28px; }
+  .sheet .head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .sheet .head button { color: var(--violet); font-weight: 600; min-height: 44px; padding: 0 4px; }
+  .sheet .foot {
+    flex: none; padding: 12px 20px calc(var(--bottom) + 12px); background: var(--night);
+    border-top: 1px solid var(--line);
+  }
+  .sheet .foot .in2 { max-width: 480px; margin: 0 auto; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--raised);
+    font-weight: 600; font-size: 15px; color: var(--text);
+  }
+  .chip[aria-pressed=true] { border-color: var(--violet); color: var(--violet-light); background: var(--violet-dim); }
+  .when { color: var(--violet-light); font-size: 14px; margin-top: 8px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper input { text-align: center; font-weight: 700; flex: 1; }
+  .stepper button { width: 54px; height: 54px; border-radius: 14px; background: var(--raised2); font-size: 24px; font-weight: 700; flex: none; }
+  .stepper button:active { transform: scale(.95); }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 54px; padding: 10px 16px;
+    border-radius: 14px; background: var(--raised); border: 1.5px solid var(--line); margin-top: 20px; }
+  .switch input { width: 51px; height: 31px; appearance: none; -webkit-appearance: none; border-radius: 16px; background: var(--raised2);
+    position: relative; flex: none; transition: background .2s; }
+  .switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; transition: transform .2s; }
+  .switch input:checked { background: var(--violet); }
+  .switch input:checked::after { transform: translateX(20px); }
+  .rule { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--raised); color: var(--muted); font-size: 13.5px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--bottom) + var(--bar) + 18px); transform: translateX(-50%); z-index: 30;
+    background: var(--violet); color: #1A1030; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
+    animation: toast .2s ease-out both;
+  }
+  @keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(0,0,0,.2); border-top-color: currentColor; animation: r .7s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  .loading { padding: 40px 0; display: flex; justify-content: center; color: var(--violet); }
+  .loading .spin { border-color: var(--raised2); border-top-color: var(--violet); }
+  a { color: var(--violet); }
+  .links { margin-top: 28px; display: grid; gap: 10px; }
+
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .days .chip { padding: 0; min-height: 44px; border-radius: 12px; font-size: 14px; }
+  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .times label span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--muted); }
+  input[type=time] { color-scheme: dark; width: 100%; min-height: 54px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line);
+    background: var(--raised); font-size: 17px; -webkit-appearance: none; appearance: none; }
+  .hh-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .hh-head b { font-size: 17px; }
+  .linkbtn { color: var(--violet); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 2px; }
+  .linkbtn.red { color: var(--red-light); }
+  .search-list { margin-top: 12px; }
+  .search-list button { display: block; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; background: var(--raised);
+    border: 1.5px solid var(--line); margin-bottom: 8px; min-height: 60px; }
+  .search-list button b { display: block; font-size: 16px; }
+  .search-list button span { color: var(--muted); font-size: 14px; }
+  .pick { display: grid; gap: 10px; }
+  .pick button { text-align: left; padding: 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--raised); min-height: 64px; }
+  .pick button[aria-pressed=true] { border-color: var(--violet); background: var(--violet-dim); }
+  .pick button b { display: block; font-size: 16px; }
+  .pick button span { color: var(--muted); font-size: 14px; }
+  .pick button[disabled] { opacity: .45; }
+  .admin-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .admin-row:last-child { border-bottom: 0; }
+  .admin-row .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--violet-dim); color: var(--violet-light); }
+  .badge.gray { background: var(--raised2); color: var(--muted); }
+  .badge.red { background: rgba(255,90,78,.16); color: var(--red-light); }
+  .shot { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; background: var(--raised2); margin-top: 10px; }
+  .shot-now { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .shot-now img { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--raised2); flex: none; }
+  .admin-row .row.wrap { flex-wrap: wrap; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (min-width: 700px) {
+    main { padding-top: calc(var(--top) + 64px); }
+    .signin { min-height: 0; }
+    .signin .grow { flex: none; height: 36px; }
+  }
+
+  /* Admin page */
+  main { max-width: 760px; padding-bottom: calc(var(--bottom) + 40px); }
+  .seg { display: flex; gap: 6px; background: var(--raised); border-radius: 14px; padding: 4px; margin: 14px 0 8px; position: sticky; top: calc(var(--top) + 8px); z-index: 5; }
+  .seg button { flex: 1; min-height: 42px; border-radius: 11px; color: var(--muted); font-weight: 600; font-size: 15px; }
+  .seg button[aria-selected=true] { background: var(--raised2); color: var(--text); }
+  .seg .dot { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--violet); color: var(--night); font-size: 12px; font-weight: 700; margin-left: 4px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .tile { background: var(--raised); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; }
   .tile .tl { color: var(--muted); font-size: 14px; font-weight: 600; }
@@ -287,7 +522,7 @@
   const $app = document.getElementById('app');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const placeName = (id) => (VENUES[id] && VENUES[id][0]) || id;
-  const town = (c) => TOWNS[c] || c || 'Other';
+  const town = (c) => TOWNS[c] || (c && c !== 'other' ? c : 'Other');
   const n = (x) => Number(x || 0).toLocaleString('en-US');
   function clock(d) { let h = d.getHours(), m = d.getMinutes(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, '0')}${ap}` : `${h}${ap}`; }
   const clockMin = (m) => { m = ((m % 1440) + 1440) % 1440; const d = new Date(); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return clock(d); };
@@ -399,70 +634,103 @@
     }
   }
 
-  // ---------- numbers
-  function change(now, before) {
-    if (!before) return now ? '<span class="up">new this week</span>' : '<span class="muted">no change</span>';
-    const p = Math.round(((now - before) / before) * 100);
-    return p === 0 ? '<span class="muted">same as last week</span>' : `<span class="${p > 0 ? 'up' : 'down'}">${p > 0 ? '+' : ''}${p}% vs last week</span>`;
-  }
-  async function viewNumbers() {
-    let d;
-    try { d = await rpc('admin_numbers'); }
+  // ---------- numbers (v2, Zach Dec 19: "clean and simple"; Uber, Lyft and rides together each have their own number)
+  const PERIODS = [[1, 'Today'], [7, '7 days'], [0, 'All time']];
+  let period = Number(localStorage.getItem('bopsy-admin-period') ?? 7);
+  if (!PERIODS.some(([k]) => k === period)) period = 7;
+  const PKEY = { 1: 'today', 7: 'week', 0: 'all' };
+  async function numbers() {
+    try { return await rpc('admin_numbers', { p_days: period }); }
     catch (e) {
-      if (/admin_numbers|function|schema cache/i.test(e.message)) throw new Error('The numbers need one server update first. Ask Claude to push "admin_numbers".');
+      // The server before the Uber/Lyft split takes no period (places and towns are always the last 7 days).
+      if (/admin_numbers|function|schema cache/i.test(e.message)) { const d = await rpc('admin_numbers'); d.old = true; return d; }
       throw e;
     }
+  }
+  function vs(now, before) {
+    if (!before) return '';
+    const p = Math.round(((now - before) / before) * 100);
+    return p === 0 ? '<p class="chg muted">same as the week before</p>' : `<p class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% vs the week before</p>`;
+  }
+  async function viewNumbers() {
+    const d = await numbers();
     cache.counts = { photos: d.photos.waiting || 0, places: (d.owners.claims_waiting || 0) + (d.owners.messages || 0) };
+    const key = PKEY[period];
     const k = Object.fromEntries(d.kinds.map((x) => [x.kind, x]));
-    const sum = (key, kinds) => kinds.reduce((a, x) => a + Number((k[x] || {})[key] || 0), 0);
-    const trips = ['directions', 'uber', 'lyft'];
-    const max = Math.max(1, ...d.days.map((x) => x.views + x.trips));
+    const get = (kind, f = key) => Number((k[kind] || {})[f] || 0);
+    const uber = get('uber'), lyft = get('lyft'), rides = uber + lyft;
+    const used = period === 1 ? d.offers.used_today : period === 7 ? d.offers.used_week : d.offers.used_all;
+    const wk = period === 7;
+    const uberPct = rides ? Math.round((uber / rides) * 100) : 50;
     const dayLabel = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
-    const tile = (label, week, last, today, all) => `<div class="tile"><p class="tl">${label}</p><p class="tn">${n(week)}</p>
-        <p class="ts">${change(week, last)}</p><p class="ts muted">${n(today)} today · ${n(all)} in all</p></div>`;
+    const max = Math.max(1, ...d.days.map((x) => x.views));
+    const placesNote = d.old && period !== 7 ? '<p class="muted small">Places and towns show the last 7 days until the server update is on.</p>' : '';
+    const placeRow = (name, sub, p) => `<div class="prow"><div class="pl"><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>
+        <div class="pn"><b>${n(p.views)}</b><span>opens</span></div>
+        <p class="pm">${d.old ? `${n(p.rides)} rides` : `${n(p.uber)} Uber · ${n(p.lyft)} Lyft`} · ${n(p.directions)} directions</p></div>`;
     const places = d.places || [];
     const html = `
-      <p class="muted small" style="margin:6px 0 18px">Last 7 days, Nashville time. Counted from the app: every time someone opens a place, taps directions, or gets an Uber or Lyft. Bopsy doesn't track people, so downloads and active users are in
-        <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>.</p>
-      <div class="tiles">
-        ${tile('Place opens', sum('week', ['view']), sum('last_week', ['view']), sum('today', ['view']), sum('all', ['view']))}
-        ${tile('Trips (directions + rides)', sum('week', trips), sum('last_week', trips), sum('today', trips), sum('all', trips))}
-        ${tile('Directions', sum('week', ['directions']), sum('last_week', ['directions']), sum('today', ['directions']), sum('all', ['directions']))}
-        ${tile('Uber + Lyft', sum('week', ['uber', 'lyft']), sum('last_week', ['uber', 'lyft']), sum('today', ['uber', 'lyft']), sum('all', ['uber', 'lyft']))}
-        ${tile('Offers seen', sum('week', ['offer_view']), sum('last_week', ['offer_view']), sum('today', ['offer_view']), sum('all', ['offer_view']))}
-        <div class="tile"><p class="tl">Offers used</p><p class="tn">${n(d.offers.used_week)}</p><p class="ts muted">${n(d.offers.used_today)} today · ${n(d.offers.used_all)} in all</p><p class="ts muted">${n(d.offers.live)} live now</p></div>
+      <nav class="seg small" aria-label="Time">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
+
+      <div class="big">
+        <div class="kpi"><p class="sl">Place opens</p><p class="sn">${n(get('view'))}</p>${wk ? vs(get('view'), get('view', 'last_week')) : ''}<p class="sh">People opening a place's page</p></div>
+        <div class="kpi"><p class="sl">Directions</p><p class="sn">${n(get('directions'))}</p>${wk ? vs(get('directions'), get('directions', 'last_week')) : ''}<p class="sh">Taps on Get directions</p></div>
       </div>
 
-      <h2 class="title">last 30 days</h2>
-      <div class="chart" role="img" aria-label="Place opens and trips each day for the last 30 days">
-        ${d.days.map((x) => `<div class="bar" title="${esc(dayLabel(x.day))}: ${x.views} opens, ${x.trips} trips">
-          <span class="v" style="height:${(x.views / max) * 100}%"></span><span class="t" style="height:${(x.trips / max) * 100}%"></span></div>`).join('')}
+      <div class="kpi rides">
+        <div class="rtop">
+          <div><p class="sl">Rides</p><p class="sn">${n(rides)}</p>${wk ? vs(rides, get('uber', 'last_week') + get('lyft', 'last_week')) : ''}<p class="sh">Uber and Lyft together</p></div>
+          <div class="rsplit">
+            <div><p class="sl">Uber</p><p class="sn mid">${n(uber)}</p>${wk ? vs(uber, get('uber', 'last_week')) : ''}</div>
+            <div><p class="sl">Lyft</p><p class="sn mid">${n(lyft)}</p>${wk ? vs(lyft, get('lyft', 'last_week')) : ''}</div>
+          </div>
+        </div>
+        ${rides ? `<div class="rbar" aria-hidden="true"><span class="u" style="width:${uberPct}%"></span><span class="l" style="width:${100 - uberPct}%"></span></div>
+        <p class="sh">${uberPct}% Uber, ${100 - uberPct}% Lyft</p>` : ''}
       </div>
-      <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span class="key"><i class="v"></i>Opens <i class="t"></i>Trips</span><span>Today</span></div>
+
+      <div class="big">
+        <div class="kpi"><p class="sl">Offers used</p><p class="sn">${n(used)}</p>${wk ? vs(used, d.offers.used_last_week) : ''}<p class="sh">${n(d.offers.live)} offer${d.offers.live === 1 ? '' : 's'} live now</p></div>
+        <div class="kpi"><p class="sl">Offers seen</p><p class="sn">${n(get('offer_view'))}</p>${wk ? vs(get('offer_view'), get('offer_view', 'last_week')) : ''}<p class="sh">Offer cards opened</p></div>
+      </div>
+
+      <h2 class="title">every day</h2>
+      <div class="chart" role="img" aria-label="Place opens each day for the last 30 days">
+        ${d.days.map((x) => `<div class="bar" title="${esc(dayLabel(x.day))}: ${x.views} opens"><span class="v" style="height:${(x.views / max) * 100}%"></span></div>`).join('')}
+      </div>
+      <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>Place opens, last 30 days</span><span>Today</span></div>
+
+      <h2 class="title">top places</h2>
+      ${placesNote}
+      ${places.length ? `<div class="plist">${places.map((p, i) => `<div${i >= 10 ? ' class="more" hidden' : ''}>${placeRow(p.name || placeName(p.venue_id), [VENUES[p.venue_id] && VENUES[p.venue_id][1], town(p.city)].filter(Boolean).join(', '), p)}</div>`).join('')}</div>
+        ${places.length > 10 ? `<button class="linkbtn" id="allp">Show all ${places.length} places</button>` : ''}` : '<p class="muted">Nothing yet for this time.</p>'}
 
       <h2 class="title">towns</h2>
-      ${(d.cities || []).length ? `<table class="tbl"><thead><tr><th>Town</th><th>Opens</th><th>Trips</th></tr></thead><tbody>
-        ${d.cities.map((c) => `<tr><td>${esc(town(c.city))}</td><td>${n(c.views)}</td><td>${n(c.trips)}</td></tr>`).join('')}</tbody></table>`
-        : '<p class="muted">Nothing counted this week yet.</p>'}
+      ${(d.cities || []).length ? `<div class="plist">${d.cities.map((c) => placeRow(town(c.city), '', { ...c, rides: c.trips })).join('')}</div>` : '<p class="muted">Nothing yet for this time.</p>'}
 
-      <h2 class="title">places</h2>
-      ${places.length ? `<table class="tbl"><thead><tr><th>Place</th><th>Opens</th><th>Dir.</th><th>Rides</th></tr></thead><tbody id="prows">
-        ${places.map((p, i) => `<tr${i >= 25 ? ' class="more" hidden' : ''}><td><b>${esc(p.name || placeName(p.venue_id))}</b><span class="sub">${esc(town(p.city))}</span></td><td>${n(p.views)}</td><td>${n(p.directions)}</td><td>${n(p.rides)}</td></tr>`).join('')}
-        </tbody></table>${places.length > 25 ? `<button class="linkbtn" id="allp">Show all ${places.length}</button>` : ''}`
-        : '<p class="muted">Nothing counted this week yet.</p>'}
-
-      <h2 class="title">the rest</h2>
-      <div class="tiles">
-        <div class="tile"><p class="tl">Photos</p><p class="tn">${n(d.photos.live)}</p><p class="ts muted">live · ${n(d.photos.waiting)} waiting · ${n(d.photos.sent_week)} sent this week · ${n(d.photos.blocked)} blocked</p></div>
-        <div class="tile"><p class="tl">Restaurant owners</p><p class="tn">${n(d.owners.owners)}</p><p class="ts muted">${n(d.owners.claims_waiting)} claims waiting · ${n(d.owners.messages)} messages</p></div>
-        <div class="tile"><p class="tl">"Ask for my town"</p><p class="tn">${n(d.town_asks)}</p><p class="ts muted">asks from ${n(d.towns.length)} zip codes</p></div>
+      <h2 class="title">to do</h2>
+      <div class="todo">
+        <button data-go="photos"><span>Photos to check</span><b>${n(d.photos.waiting)}</b></button>
+        <button data-go="places"><span>Restaurant claims to approve</span><b>${n(d.owners.claims_waiting)}</b></button>
+        <button data-go="places"><span>Messages from restaurants</span><b>${n(d.owners.messages)}</b></button>
       </div>
-      ${d.towns.length ? `<table class="tbl" style="margin-top:6px"><thead><tr><th>Zip code</th><th>Asks</th><th>Last asked</th></tr></thead><tbody>
-        ${d.towns.map((t) => `<tr><td>${esc(t.zip)}</td><td>${n(t.asks)}</td><td>${esc(ago(new Date(t.last)))}</td></tr>`).join('')}</tbody></table>` : ''}`;
+
+      <h2 class="title">other</h2>
+      <div class="todo flat">
+        <div><span>Photos live in the app</span><b>${n(d.photos.live)}</b></div>
+        <div><span>Restaurants with access</span><b>${n(d.owners.owners)}</b></div>
+        <div><span>People who asked for their town</span><b>${n(d.town_asks)}</b></div>
+      </div>
+      ${d.towns.length ? `<details class="zips"><summary>Zip codes asking (${d.towns.length})</summary>${d.towns.map((t) => `<div><span>${esc(t.zip)}</span><b>${n(t.asks)}</b></div>`).join('')}</details>` : ''}
+
+      <p class="muted small" style="margin-top:28px">Counted from the app, Nashville time. Bopsy doesn't track people, so downloads and active users are in
+        <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>.</p>`;
     $app.innerHTML = frame(html, cache.counts);
     bindFrame();
+    $app.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.period); localStorage.setItem('bopsy-admin-period', String(period)); render(); }));
+    $app.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { tab = b.dataset.go; history.replaceState(null, '', '#' + tab); render(); }));
     const all = document.getElementById('allp');
-    if (all) all.onclick = () => { $app.querySelectorAll('tr.more').forEach((r) => (r.hidden = false)); all.remove(); };
+    if (all) all.onclick = () => { $app.querySelectorAll('.plist .more').forEach((r) => (r.hidden = false)); all.remove(); };
   }
 
   // ---------- photos
