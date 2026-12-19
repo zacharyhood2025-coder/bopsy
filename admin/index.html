@@ -68,7 +68,7 @@
   label.field { display: block; margin-top: 20px; }
   label.field > span { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
   label.field > small { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
-  input[type=email], input[type=text], input[type=number], input[type=datetime-local], textarea {
+  input[type=email], input[type=text], input[type=password], input:not([type]), input[type=number], input[type=datetime-local], textarea {
     width: 100%; min-height: 54px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line);
     background: var(--raised); font-size: 17px; outline: none; -webkit-appearance: none; appearance: none;
   }
@@ -343,7 +343,7 @@
   label.field { display: block; margin-top: 20px; }
   label.field > span { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
   label.field > small { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
-  input[type=email], input[type=text], input[type=number], input[type=datetime-local], textarea {
+  input[type=email], input[type=text], input[type=password], input:not([type]), input[type=number], input[type=datetime-local], textarea {
     width: 100%; min-height: 54px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line);
     background: var(--raised); font-size: 17px; outline: none; -webkit-appearance: none; appearance: none;
   }
@@ -600,7 +600,10 @@
   }
 
   // ---------- sign in
+  // Username + password (Zach, Dec 19). The admin-login function looks up the username's email on the server, so no
+  // email shows here, and it limits wrong guesses. The emailed link stays for the first time and a forgotten password.
   function renderSignIn(err, sent) {
+    if (!sent && !renderSignIn.email) return renderPassword(err);
     document.body.classList.add('out');
     const email = localStorage.getItem('bopsy-owner-email') || '';
     $app.innerHTML = `<section class="signin">
@@ -616,9 +619,11 @@
           </label>
           <p class="err" id="err">${esc(err || '')}</p>
           <button class="btn" style="margin-top:16px" id="send">Email me a sign-in link</button>
+          <button type="button" class="btn ghost slim" style="margin-top:12px" id="usepw">Use username and password</button>
         </form>`}
       </section>`;
     const again = document.getElementById('again'); if (again) { again.onclick = () => renderSignIn(); return; }
+    const back = document.getElementById('usepw'); if (back) back.onclick = () => { renderSignIn.email = false; renderPassword(); };
     document.getElementById('f').addEventListener('submit', async (e) => {
       e.preventDefault();
       const v = document.getElementById('email').value.trim().toLowerCase();
@@ -630,7 +635,77 @@
       renderSignIn(null, v);
     });
   }
-  async function signOut() { await sb.auth.signOut(); renderSignIn(); }
+  function renderPassword(err) {
+    document.body.classList.add('out');
+    $app.innerHTML = `<section class="signin">
+        <h1 class="sign">bopsy<br>admin</h1>
+        <p class="muted" style="margin-top:14px">For Bopsy's team only. Restaurants use the owners' page.</p>
+        <div class="grow"></div>
+        <form id="pf" novalidate>
+          <label class="field"><span>Username</span>
+            <input id="user" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+          </label>
+          <label class="field" style="margin-top:12px"><span>Password</span>
+            <input type="password" id="pw" autocomplete="current-password" required>
+          </label>
+          <p class="err" id="err">${esc(err || '')}</p>
+          <button class="btn" style="margin-top:16px" id="go">Sign in</button>
+          <button type="button" class="btn ghost slim" style="margin-top:12px" id="uselink">First time, or forgot your password? Email me a link</button>
+        </form>
+      </section>`;
+    document.getElementById('uselink').onclick = () => { renderSignIn.email = true; renderSignIn(); };
+    document.getElementById('pf').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('user').value.trim().toLowerCase();
+      const password = document.getElementById('pw').value;
+      if (!username || !password) { document.getElementById('err').textContent = 'Type your username and password.'; return; }
+      const b = document.getElementById('go'); busy(b, true);
+      try {
+        const r = await fetch(`${SUPABASE_URL}/functions/v1/admin-login`, {
+          method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.access_token) throw new Error(j.error || 'Something went wrong. Try again.');
+        const { error } = await sb.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token });
+        if (error) throw new Error('Something went wrong. Try again.');
+        start();
+      } catch (x) {
+        busy(b, false);
+        document.getElementById('err').textContent = x.message === 'Failed to fetch' ? 'No connection. Try again.' : x.message;
+      }
+    });
+  }
+  // Set your own password (signed in). At least 10 characters.
+  function renderSetPassword(msg) {
+    $app.innerHTML = `<div class="top"><h1 class="sign small">bopsy admin</h1><button class="linkbtn" id="back">Back</button></div>
+      <form id="sp" novalidate style="margin-top:24px">
+        <p>Set the password you'll use with your username. At least 10 characters.</p>
+        <label class="field" style="margin-top:14px"><span>New password</span>
+          <input type="password" id="np" autocomplete="new-password" minlength="10" required>
+        </label>
+        <label class="field" style="margin-top:12px"><span>Same again</span>
+          <input type="password" id="np2" autocomplete="new-password" minlength="10" required>
+        </label>
+        <p class="err" id="err">${esc(msg || '')}</p>
+        <button class="btn" style="margin-top:16px" id="save">Save password</button>
+      </form>`;
+    document.getElementById('back').onclick = () => render();
+    document.getElementById('sp').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const a = document.getElementById('np').value, c = document.getElementById('np2').value;
+      const err = document.getElementById('err');
+      if (a.length < 10) { err.textContent = 'Use at least 10 characters.'; return; }
+      if (a !== c) { err.textContent = 'The two don\'t match.'; return; }
+      const b = document.getElementById('save'); busy(b, true);
+      const { error } = await sb.auth.updateUser({ password: a });
+      busy(b, false);
+      if (error) { err.textContent = /weak|pwned|leaked|known/i.test(error.message) ? 'That password is too easy to guess. Try another.' : /same/i.test(error.message) ? 'That\'s already your password.' : 'Couldn\'t save it. Try again.'; return; }
+      err.style.color = 'var(--violet, #B88CFF)'; err.textContent = 'Saved. Sign in with your username and this password from now on.';
+      document.getElementById('np').value = ''; document.getElementById('np2').value = '';
+    });
+  }
+  async function signOut() { await sb.auth.signOut(); renderSignIn.email = false; renderSignIn(); }
 
   // ---------- the page
   const SECTIONS = [['live', 'Live'], ['numbers', 'Numbers'], ['photos', 'Photos'], ['places', 'Owners']];
@@ -650,12 +725,13 @@
   }
 
   function frame(inner, counts) {
-    return `<div class="top"><h1 class="sign small">bopsy admin</h1><button class="linkbtn" id="out">Sign out</button></div>
+    return `<div class="top"><h1 class="sign small">bopsy admin</h1><span><button class="linkbtn" id="setpw">Password</button> <button class="linkbtn" id="out">Sign out</button></span></div>
       <nav class="seg" aria-label="Sections">${SECTIONS.map(([k, label]) => `<button data-tab="${k}" aria-selected="${k === tab}">${label}${counts && counts[k] ? ` <span class="dot">${counts[k]}</span>` : ''}</button>`).join('')}</nav>
       ${inner}`;
   }
   function bindFrame() {
     document.getElementById('out').onclick = signOut;
+    document.getElementById('setpw').onclick = () => renderSetPassword();
     $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); render(); }));
   }
 
