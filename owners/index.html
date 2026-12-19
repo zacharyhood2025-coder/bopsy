@@ -232,6 +232,11 @@
   .admin-row .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--violet-dim); color: var(--violet-light); }
   .badge.gray { background: var(--raised2); color: var(--muted); }
+  .badge.red { background: rgba(255,90,78,.16); color: var(--red-light); }
+  .shot { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; background: var(--raised2); margin-top: 10px; }
+  .shot-now { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .shot-now img { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--raised2); flex: none; }
+  .admin-row .row.wrap { flex-wrap: wrap; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   @media (min-width: 700px) {
@@ -344,6 +349,9 @@
     adminUndo: (id) => rpc('admin_undo_edit', { p_edit: id }),
     adminOwners: () => rpc('admin_owners'),
     adminRemove: (email, v) => rpc('admin_remove_owner', { p_email: email, p_venue: v }),
+    // Place photos people send from the app (Dec 19). Off in the app until both owners say yes (USER_PHOTOS).
+    adminPhotos: () => fn('photo-admin', { action: 'list' }, true).then((r) => r.photos || []),
+    adminPhoto: (action, id) => fn('photo-admin', { action, photo_id: id }, true),
   };
 
   // Server functions (claim checks and approvals). Signed-in calls send the owner's token.
@@ -1094,12 +1102,31 @@
   async function viewAdmin() {
     document.body.classList.remove('out'); window.scrollTo(0, 0);
     $app.innerHTML = '<h1 class="sign small">bopsy admin</h1><div class="loading"><div class="spin"></div></div>';
-    let claims, edits, owners;
+    let claims, edits, owners, photos;
     try { [claims, edits, owners] = await Promise.all([api.adminClaims(), api.adminEdits(), api.adminOwners()]); }
     catch (e) { return fatal(e.message); }
+    // Photos come from their own function; if it isn't deployed yet the rest of the page still works.
+    let photosNote = '';
+    try { photos = api.adminPhotos ? await api.adminPhotos() : []; }
+    catch (e) { photos = []; photosNote = 'Photo checks aren\'t switched on yet.'; }
+    const REASONS = { place: 'Not this place', inappropriate: 'Inappropriate', spam: 'Spam', copyright: 'Someone else\'s photo' };
     const roleWord = (r) => (ROLES.find(([k]) => k === r) || [, r])[1];
     const summary = (d) => `${d.windows.map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline}`;
     $app.innerHTML = `<div class="top"><h1 class="sign small">bopsy admin</h1>${S.venues.length ? '<button class="linkbtn" id="a-back">Back</button>' : '<button class="linkbtn" id="out">Sign out</button>'}</div>
+      <h2 class="title">photos to check</h2>
+      ${photos.length ? photos.map((p) => `<div class="admin-row">
+          ${p.reports ? `<span class="badge red">Reported ${p.reports} time${p.reports === 1 ? '' : 's'}</span>` : '<span class="badge">New</span>'}
+          <p style="margin-top:8px"><b>${esc(p.place || placeName(p.venue_id))}</b></p>
+          <p class="meta">${esc(TOWNS[p.city] || p.city)}, sent ${esc(ago(new Date(p.created_at)))}, ${p.width} by ${p.height}</p>
+          ${p.reasons.length ? `<p class="meta">Reasons: ${esc(p.reasons.map((r) => REASONS[r] || r).join(', '))}</p>` : ''}
+          ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img class="shot" src="${esc(p.url)}" alt="Photo sent for ${esc(p.place || p.venue_id)}" loading="lazy"></a>` : '<p class="meta">Couldn\'t load the photo.</p>'}
+          ${p.live_url ? `<div class="shot-now"><img src="${esc(p.live_url)}" alt="" loading="lazy"><p class="meta">Its photo now. Keep replaces it.</p></div>` : '<p class="meta">This place has no photo yet. Keep makes this its photo.</p>'}
+          <div class="row wrap" style="margin-top:12px">
+            <button class="btn slim" data-pkeep="${p.id}">Keep</button>
+            <button class="btn quiet slim" data-pdel="${p.id}">Remove</button>
+            <button class="linkbtn red" data-pblock="${p.id}">Remove + block poster</button>
+          </div>
+        </div>`).join('') : `<p class="muted">${photosNote || 'No photos waiting.'}</p>`}
       <h2 class="title">claims</h2>
       ${claims.length ? claims.map((c) => `<div class="admin-row">
           <span class="badge ${c.status === 'verified' ? '' : 'gray'}">${c.status === 'verified' ? `Checked by ${c.method === 'phone' ? 'phone' : 'email'}` : 'Didn\'t finish the check'}</span>
@@ -1130,6 +1157,15 @@
       const note = prompt('Why? (only you see this)') ?? null; if (note === null) return;
       busy(b, true); try { await api.adminReject(b.dataset.no, note); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
+    const photoAct = (sel, action, ask, done) => $app.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
+      if (ask && !confirm(ask)) return;
+      busy(b, true);
+      try { await api.adminPhoto(action, b.getAttribute(sel)); toast(done); again(); }
+      catch (e) { busy(b, false); toast(e.message); }
+    }));
+    photoAct('data-pkeep', 'keep', null, 'Live in the app');
+    photoAct('data-pdel', 'remove', 'Remove this photo? It\'s deleted.', 'Removed');
+    photoAct('data-pblock', 'block', 'Remove it and block this person? Every photo they sent is deleted and they can\'t send more.', 'Removed and blocked');
     $app.querySelectorAll('[data-undo]').forEach((b) => (b.onclick = async () => {
       if (!confirm('Undo this edit? The app goes back to the one before it.')) return;
       busy(b, true); try { await api.adminUndo(b.dataset.undo); again(); } catch (e) { busy(b, false); toast(e.message); }
