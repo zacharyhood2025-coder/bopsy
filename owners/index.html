@@ -512,7 +512,7 @@
       S.venues = await api.venues();
     } catch (e) { return fatal(e.message); }
     S.admin = await api.amAdmin().catch(() => false);
-    if (!S.venues.length && S.admin) { $tabs.hidden = true; return viewAdmin(); }
+    if (!S.venues.length && S.admin) { location.replace('../admin/'); return; }
     if (!S.venues.length) {
       $app.innerHTML = `<h1 class="sign small">bopsy for owners</h1>
         <p style="margin-top:24px">You're signed in as <b>${esc(email)}</b>, but no place is linked to this email yet.</p>
@@ -559,7 +559,7 @@
   }
 
   function show(tab) {
-    if (tab === 'admin' && S.admin) { $tabs.hidden = true; history.replaceState(null, '', '#admin'); return viewAdmin(); }
+    if (tab === 'admin') { location.replace('../admin/'); return; }
     $tabs.hidden = false;
     if (!['offers', 'check', 'numbers', 'listing'].includes(tab)) tab = 'offers';
     S.tab = tab; history.replaceState(null, '', '#' + tab);
@@ -905,7 +905,6 @@
           <button class="btn quiet" style="margin-top:12px" id="req-send">Send to Bopsy</button>
         </form>
         <div class="links">
-          ${S.admin ? '<button class="btn ghost slim" id="to-admin">Bopsy admin</button>' : ''}
           <a class="btn ghost slim" href="mailto:${SUPPORT}?subject=${encodeURIComponent('Bopsy for owners')}">Email us</a>
           <button class="btn quiet slim" id="out">Sign out</button>
         </div>
@@ -943,7 +942,6 @@
     }
     function bind() {
       document.getElementById('out').onclick = signOut;
-      const ta = document.getElementById('to-admin'); if (ta) ta.onclick = () => show('admin');
       $app.querySelectorAll('[data-h]').forEach((card) => {
         const h = f.hours[+card.dataset.h];
         card.querySelectorAll('[data-day]').forEach((b) => (b.onclick = () => {
@@ -1098,84 +1096,7 @@
   }
   const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford', milwaukee: 'Milwaukee' };
 
-  // ---------- Bopsy admin: approve claims, undo owner edits, remove owners. Only emails in public.admins.
-  async function viewAdmin() {
-    document.body.classList.remove('out'); window.scrollTo(0, 0);
-    $app.innerHTML = '<h1 class="sign small">bopsy admin</h1><div class="loading"><div class="spin"></div></div>';
-    let claims, edits, owners, photos;
-    try { [claims, edits, owners] = await Promise.all([api.adminClaims(), api.adminEdits(), api.adminOwners()]); }
-    catch (e) { return fatal(e.message); }
-    // Photos come from their own function; if it isn't deployed yet the rest of the page still works.
-    let photosNote = '';
-    try { photos = api.adminPhotos ? await api.adminPhotos() : []; }
-    catch (e) { photos = []; photosNote = 'Photo checks aren\'t switched on yet.'; }
-    const REASONS = { place: 'Not this place', inappropriate: 'Inappropriate', spam: 'Spam', copyright: 'Someone else\'s photo' };
-    const roleWord = (r) => (ROLES.find(([k]) => k === r) || [, r])[1];
-    const summary = (d) => `${d.windows.map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline}`;
-    $app.innerHTML = `<div class="top"><h1 class="sign small">bopsy admin</h1>${S.venues.length ? '<button class="linkbtn" id="a-back">Back</button>' : '<button class="linkbtn" id="out">Sign out</button>'}</div>
-      <h2 class="title">photos to check</h2>
-      ${photos.length ? photos.map((p) => `<div class="admin-row">
-          ${p.reports ? `<span class="badge red">Reported ${p.reports} time${p.reports === 1 ? '' : 's'}</span>` : '<span class="badge">New</span>'}
-          <p style="margin-top:8px"><b>${esc(p.place || placeName(p.venue_id))}</b></p>
-          <p class="meta">${esc(TOWNS[p.city] || p.city)}, sent ${esc(ago(new Date(p.created_at)))}, ${p.width} by ${p.height}</p>
-          ${p.reasons.length ? `<p class="meta">Reasons: ${esc(p.reasons.map((r) => REASONS[r] || r).join(', '))}</p>` : ''}
-          ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img class="shot" src="${esc(p.url)}" alt="Photo sent for ${esc(p.place || p.venue_id)}" loading="lazy"></a>` : '<p class="meta">Couldn\'t load the photo.</p>'}
-          ${p.live_url ? `<div class="shot-now"><img src="${esc(p.live_url)}" alt="" loading="lazy"><p class="meta">Its photo now. Keep replaces it.</p></div>` : '<p class="meta">This place has no photo yet. Keep makes this its photo.</p>'}
-          <div class="row wrap" style="margin-top:12px">
-            <button class="btn slim" data-pkeep="${p.id}">Keep</button>
-            <button class="btn quiet slim" data-pdel="${p.id}">Remove</button>
-            <button class="linkbtn red" data-pblock="${p.id}">Remove + block poster</button>
-          </div>
-        </div>`).join('') : `<p class="muted">${photosNote || 'No photos waiting.'}</p>`}
-      <h2 class="title">claims</h2>
-      ${claims.length ? claims.map((c) => `<div class="admin-row">
-          <span class="badge ${c.status === 'verified' ? '' : 'gray'}">${c.status === 'verified' ? `Checked by ${c.method === 'phone' ? 'phone' : 'email'}` : 'Didn\'t finish the check'}</span>
-          <p style="margin-top:8px"><b>${esc(c.place)}</b></p>
-          <p class="meta">${esc(c.name)}, ${esc(roleWord(c.role))}, ${esc(c.email)}</p>
-          <p class="meta">${esc(ago(new Date(c.created_at)))}${c.phone ? `. Place phone ${esc(c.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3'))}` : ''}</p>
-          ${c.status === 'verified' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-ok="${c.id}">Approve</button><button class="btn quiet slim" data-no="${c.id}">Turn down</button></div>` : ''}
-        </div>`).join('') : '<p class="muted">No claims waiting.</p>'}
-      <h2 class="title">recent edits</h2>
-      ${edits.length ? edits.slice(0, 30).map((e) => `<div class="admin-row">
-          <p><b>${esc(e.place || e.venue_id)}</b> ${e.undone_at ? '<span class="badge gray">Undone</span>' : ''}</p>
-          <p class="meta">${esc(summary(e.data))}</p>
-          <p class="meta">${esc(e.email)}, ${esc(ago(new Date(e.created_at)))}</p>
-          ${e.undone_at ? '' : `<button class="linkbtn red" data-undo="${e.id}">Undo this edit</button>`}
-        </div>`).join('') : '<p class="muted">No owner edits yet.</p>'}
-      <h2 class="title">owners</h2>
-      ${owners.map((o) => `<div class="admin-row"><p><b>${esc(o.place || o.venue_id)}</b></p><p class="meta">${esc(o.email)}, since ${esc(new Date(o.added_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</p>
-        <button class="linkbtn red" data-rmo="${esc(o.email)}|${esc(o.venue_id)}">Remove access</button></div>`).join('') || '<p class="muted">None yet.</p>'}`;
-    const again = () => viewAdmin();
-    const b1 = document.getElementById('a-back'); if (b1) b1.onclick = () => show('listing');
-    const b2 = document.getElementById('out'); if (b2) b2.onclick = signOut;
-    $app.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = async () => {
-      busy(b, true);
-      try { const r = await api.adminApprove(b.dataset.ok); toast(r.emailed ? 'Approved and emailed' : 'Approved. Email them yourself.'); again(); }
-      catch (e) { busy(b, false); toast(e.message); }
-    }));
-    $app.querySelectorAll('[data-no]').forEach((b) => (b.onclick = async () => {
-      const note = prompt('Why? (only you see this)') ?? null; if (note === null) return;
-      busy(b, true); try { await api.adminReject(b.dataset.no, note); again(); } catch (e) { busy(b, false); toast(e.message); }
-    }));
-    const photoAct = (sel, action, ask, done) => $app.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
-      if (ask && !confirm(ask)) return;
-      busy(b, true);
-      try { await api.adminPhoto(action, b.getAttribute(sel)); toast(done); again(); }
-      catch (e) { busy(b, false); toast(e.message); }
-    }));
-    photoAct('data-pkeep', 'keep', null, 'Live in the app');
-    photoAct('data-pdel', 'remove', 'Remove this photo? It\'s deleted.', 'Removed');
-    photoAct('data-pblock', 'block', 'Remove it and block this person? Every photo they sent is deleted and they can\'t send more.', 'Removed and blocked');
-    $app.querySelectorAll('[data-undo]').forEach((b) => (b.onclick = async () => {
-      if (!confirm('Undo this edit? The app goes back to the one before it.')) return;
-      busy(b, true); try { await api.adminUndo(b.dataset.undo); again(); } catch (e) { busy(b, false); toast(e.message); }
-    }));
-    $app.querySelectorAll('[data-rmo]').forEach((b) => (b.onclick = async () => {
-      const [email, v] = b.dataset.rmo.split('|');
-      if (!confirm(`Remove ${email} from ${placeName(v)}? They can't change it anymore.`)) return;
-      busy(b, true); try { await api.adminRemove(email, v); again(); } catch (e) { busy(b, false); toast(e.message); }
-    }));
-  }
+  // Bopsy's own admin page is separate (Zach, Dec 19): ../admin/
 
   // ---------- boot
   async function boot() {
