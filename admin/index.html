@@ -692,8 +692,8 @@
   function loadMapLib() {
     if (window.maplibregl) return Promise.resolve();
     return new Promise((ok, no) => {
-      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css'; document.head.appendChild(css);
-      const js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js'; js.onload = ok; js.onerror = no; document.head.appendChild(js);
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css'; css.integrity = 'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK'; css.crossOrigin = 'anonymous'; document.head.appendChild(css);
+      const js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js'; js.integrity = 'sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF'; js.crossOrigin = 'anonymous'; js.onload = ok; js.onerror = no; document.head.appendChild(js);
     });
   }
   const liveCities = (d) => (d.live || []).filter((c) => c.lat != null && c.lng != null);
