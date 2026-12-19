@@ -383,7 +383,7 @@
       venues: () => wait([{ venue_id: 'demo', city: 'nashville' }]),
       stats: () => wait([
         { kind: 'view', today: 18, week: 142, last_week: 97 }, { kind: 'directions', today: 6, week: 41, last_week: 30 },
-        { kind: 'uber', today: 2, week: 9, last_week: 7 }, { kind: 'lyft', today: 1, week: 5, last_week: 6 },
+        { kind: 'waymo', today: 1, week: 4, last_week: 2 }, { kind: 'uber', today: 2, week: 9, last_week: 7 }, { kind: 'lyft', today: 1, week: 5, last_week: 6 },
         { kind: 'offer_view', today: 15, week: 120, last_week: 0 }, { kind: 'used', today: 9, week: 31, last_week: 0 },
       ]),
       offers: () => wait(offers.map((o) => ({ ...o }))),
@@ -802,11 +802,11 @@
     if (S.tab !== 'numbers') return;
     const by = Object.fromEntries(S.stats.map((r) => [r.kind, r]));
     const z = { today: 0, week: 0, last_week: 0 };
-    const rides = ['uber', 'lyft'].reduce((a, k) => ({ today: a.today + (by[k]?.today || 0), week: a.week + (by[k]?.week || 0), last_week: a.last_week + (by[k]?.last_week || 0) }), z);
+    const rides = ['waymo', 'uber', 'lyft'].reduce((a, k) => ({ today: a.today + (by[k]?.today || 0), week: a.week + (by[k]?.week || 0), last_week: a.last_week + (by[k]?.last_week || 0) }), z);
     const rows = [
       ['Opened your place', 'Looked at your deals in the app', by.view || z],
       ['Got directions', 'Tapped Get directions', by.directions || z],
-      ['Called a ride', 'Tapped Get Uber or Get Lyft', rides],
+      ['Called a ride', 'Tapped Waymo, Uber or Lyft', rides],
       ['Saw your offer', 'Your offer card was on their screen', by.offer_view || z],
       ['Used your offer', 'Tapped Use it now', by.used || z],
     ];

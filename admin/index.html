@@ -263,7 +263,7 @@
   .rtop { display: flex; gap: 14px; justify-content: space-between; }
   .rsplit { display: flex; gap: 18px; text-align: right; }
   .rbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 14px; background: var(--raised2); }
-  .rbar .u { background: var(--text); } .rbar .l { background: var(--violet); }
+  .rbar .u { background: var(--text); } .rbar .l { background: var(--violet); } .rbar .w { background: linear-gradient(90deg, #2ED3A0, #3B82F6); }
   .holo { position: relative; height: 440px; margin: 4px -4px 0; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #1A0F33 0%, #08060F 60%);
     box-shadow: 0 0 0 1px rgba(184,140,255,.35), 0 0 40px rgba(124,77,255,.22), inset 0 0 60px rgba(0,0,0,.6); }
   .holo #map { position: absolute; inset: 0; }
@@ -933,7 +933,7 @@
       : '<p class="muted small" style="padding:6px 2px">Nobody has Bopsy open right now.</p>';
   }
 
-  // ---------- numbers (v2, Zach Dec 19: "clean and simple"; Uber, Lyft and rides together each have their own number)
+  // ---------- numbers (v2, Zach Dec 19: "clean and simple"; Waymo, Uber, Lyft and rides together each have their own number)
   const PERIODS = [[1, 'Today'], [7, '7 days'], [0, 'All time']];
   let period = Number(localStorage.getItem('bopsy-admin-period') ?? 7);
   if (!PERIODS.some(([k]) => k === period)) period = 7;
@@ -957,16 +957,17 @@
     const key = PKEY[period];
     const k = Object.fromEntries(d.kinds.map((x) => [x.kind, x]));
     const get = (kind, f = key) => Number((k[kind] || {})[f] || 0);
-    const uber = get('uber'), lyft = get('lyft'), rides = uber + lyft;
+    const waymo = get('waymo'), uber = get('uber'), lyft = get('lyft'), rides = waymo + uber + lyft;
     const used = period === 1 ? d.offers.used_today : period === 7 ? d.offers.used_week : d.offers.used_all;
     const wk = period === 7;
-    const uberPct = rides ? Math.round((uber / rides) * 100) : 50;
+    const pct = (x) => (rides ? Math.round((x / rides) * 100) : 0);
+    const waymoPct = pct(waymo), uberPct = pct(uber), lyftPct = rides ? 100 - waymoPct - uberPct : 0;
     const dayLabel = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
     const max = Math.max(1, ...d.days.map((x) => x.views));
     const placesNote = d.old && period !== 7 ? '<p class="muted small">Places and towns show the last 7 days until the server update is on.</p>' : '';
     const placeRow = (name, sub, p) => `<div class="prow"><div class="pl"><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>
         <div class="pn"><b>${n(p.views)}</b><span>opens</span></div>
-        <p class="pm">${d.old ? `${n(p.rides)} rides` : `${n(p.uber)} Uber · ${n(p.lyft)} Lyft`} · ${n(p.directions)} directions</p></div>`;
+        <p class="pm">${d.old ? `${n(p.rides)} rides` : `${p.waymo ? `${n(p.waymo)} Waymo · ` : ''}${n(p.uber)} Uber · ${n(p.lyft)} Lyft`} · ${n(p.directions)} directions</p></div>`;
     const places = d.places || [];
     const html = `
       <nav class="seg small" aria-label="Time">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
@@ -978,14 +979,15 @@
 
       <div class="kpi rides">
         <div class="rtop">
-          <div><p class="sl">Rides</p><p class="sn">${n(rides)}</p>${wk ? vs(rides, get('uber', 'last_week') + get('lyft', 'last_week')) : ''}<p class="sh">Uber and Lyft together</p></div>
+          <div><p class="sl">Rides</p><p class="sn">${n(rides)}</p>${wk ? vs(rides, get('waymo', 'last_week') + get('uber', 'last_week') + get('lyft', 'last_week')) : ''}<p class="sh">Waymo, Uber and Lyft together</p></div>
           <div class="rsplit">
+            <div><p class="sl">Waymo</p><p class="sn mid">${n(waymo)}</p>${wk ? vs(waymo, get('waymo', 'last_week')) : ''}</div>
             <div><p class="sl">Uber</p><p class="sn mid">${n(uber)}</p>${wk ? vs(uber, get('uber', 'last_week')) : ''}</div>
             <div><p class="sl">Lyft</p><p class="sn mid">${n(lyft)}</p>${wk ? vs(lyft, get('lyft', 'last_week')) : ''}</div>
           </div>
         </div>
-        ${rides ? `<div class="rbar" aria-hidden="true"><span class="u" style="width:${uberPct}%"></span><span class="l" style="width:${100 - uberPct}%"></span></div>
-        <p class="sh">${uberPct}% Uber, ${100 - uberPct}% Lyft</p>` : ''}
+        ${rides ? `<div class="rbar" aria-hidden="true"><span class="w" style="width:${waymoPct}%"></span><span class="u" style="width:${uberPct}%"></span><span class="l" style="width:${lyftPct}%"></span></div>
+        <p class="sh">${waymoPct}% Waymo, ${uberPct}% Uber, ${lyftPct}% Lyft</p>` : ''}
       </div>
 
       <div class="big">
