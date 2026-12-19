@@ -264,6 +264,17 @@
   .rsplit { display: flex; gap: 18px; text-align: right; }
   .rbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 14px; background: var(--raised2); }
   .rbar .u { background: var(--text); } .rbar .l { background: var(--violet); }
+  .livemap { position: relative; height: 340px; border-radius: 20px; overflow: hidden; border: 1.5px solid var(--line); background: #0d0a09; margin-top: 4px; }
+  .livemap #map { position: absolute; inset: 0; }
+  .nowpill { position: absolute; left: 12px; top: 12px; background: rgba(20,14,13,.86); border: 1.5px solid var(--violet); border-radius: 20px; padding: 7px 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 0 22px rgba(184,140,255,.3); }
+  .nowpill b { font-family: Comfortaa, sans-serif; font-size: 18px; color: var(--violet-light); }
+  .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 0 rgba(184,140,255,.7); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(184,140,255,0); } 100% { box-shadow: 0 0 0 0 rgba(184,140,255,0); } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+  .livelist { margin-top: 10px; }
+  .livelist > div { display: flex; justify-content: space-between; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .livelist b { font-family: Comfortaa, sans-serif; color: var(--violet-light); }
+  .seg button { font-size: 14px; }
   .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; background: var(--raised); border-radius: 16px; padding: 12px; border: 1.5px solid var(--line); }
   .chart .bar { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; }
   .chart .v { display: block; background: var(--violet); border-radius: 3px; }
@@ -593,9 +604,9 @@
   async function signOut() { await sb.auth.signOut(); renderSignIn(); }
 
   // ---------- the page
-  const SECTIONS = [['numbers', 'Numbers'], ['photos', 'Photos'], ['places', 'Owners']];
-  let tab = (location.hash.slice(1) || 'numbers');
-  if (!SECTIONS.some(([k]) => k === tab)) tab = 'numbers';
+  const SECTIONS = [['live', 'Live'], ['numbers', 'Numbers'], ['photos', 'Photos'], ['places', 'Owners']];
+  let tab = (location.hash.slice(1) || 'live');
+  if (!SECTIONS.some(([k]) => k === tab)) tab = 'live';
 
   async function start() {
     document.body.classList.remove('out');
@@ -622,16 +633,105 @@
   let cache = {};
   async function render() {
     window.scrollTo(0, 0);
+    stopLive();
     $app.innerHTML = frame('<div class="loading"><div class="spin"></div></div>', cache.counts);
     bindFrame();
     try {
-      if (tab === 'numbers') await viewNumbers();
+      if (tab === 'live') await viewLive();
+      else if (tab === 'numbers') await viewNumbers();
       else if (tab === 'photos') await viewPhotos();
       else await viewOwners();
     } catch (e) {
       $app.innerHTML = frame(`<p class="err" style="margin-top:24px">${esc(e.message)}</p><button class="btn quiet slim" style="margin-top:16px" id="retry">Try again</button>`, cache.counts);
       bindFrame(); document.getElementById('retry').onclick = render;
     }
+  }
+
+  // ---------- live: people on Bopsy right now, by city (never an exact spot), and installs and opens per city.
+  // Map: MapLibre with OpenFreeMap's free tiles (no key, no per-view charge).
+  let liveTimer = null, map = null;
+  function stopLive() { if (liveTimer) clearInterval(liveTimer); liveTimer = null; if (map) { map.remove(); map = null; } }
+  function loadMapLib() {
+    if (window.maplibregl) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css'; document.head.appendChild(css);
+      const js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js'; js.onload = ok; js.onerror = no; document.head.appendChild(js);
+    });
+  }
+  const liveGeo = (d) => ({ type: 'FeatureCollection', features: (d.live || []).filter((c) => c.lat != null && c.lng != null).map((c) => ({
+    type: 'Feature', geometry: { type: 'Point', coordinates: [Number(c.lng), Number(c.lat)] },
+    properties: { n: Number(c.n), label: `${c.city} ${c.n}` } })) });
+  async function viewLive() {
+    let d;
+    try { d = await rpc('admin_live', { p_days: period }); }
+    catch (e) {
+      if (/admin_live|function|schema cache/i.test(e.message)) throw new Error('Live counts need one server update first. Ask Claude to push "app_pings".');
+      throw e;
+    }
+    const dayLabel = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+    const max = Math.max(1, ...d.days.map((x) => x.open));
+    const word = period === 1 ? 'today' : period === 7 ? 'in 7 days' : 'in all';
+    const html = `
+      <div class="livemap"><div id="map"></div>
+        <div class="nowpill"><span class="pulse"></span><b id="nowc">${n(d.now)}</b> on Bopsy now</div></div>
+      <div class="livelist" id="livelist">${liveList(d)}</div>
+
+      <nav class="seg small" aria-label="Time" style="margin-top:22px">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
+      <div class="big">
+        <div class="kpi"><p class="sl">New installs</p><p class="sn">${n(d.new.period)}</p><p class="sh">${n(d.new.all)} in all</p></div>
+        <div class="kpi"><p class="sl">People who opened Bopsy</p><p class="sn">${n(d.opens.period)}</p><p class="sh">${period === 1 ? 'Each phone counts once a day' : 'Each phone counts once a day, added up'}</p></div>
+      </div>
+
+      <h2 class="title">every day</h2>
+      <div class="chart" role="img" aria-label="People who opened Bopsy each day, and new installs">
+        ${d.days.map((x) => `<div class="bar" title="${esc(dayLabel(x.day))}: ${x.open} opened, ${x.new} new"><span class="v" style="height:${(x.open / max) * 100}%"></span></div>`).join('')}
+      </div>
+      <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>People who opened Bopsy</span><span>Today</span></div>
+
+      <h2 class="title">cities</h2>
+      ${(d.cities || []).length ? `<div class="plist">${d.cities.map((c) => `<div class="prow"><div class="pl"><b>${esc(c.city)}</b><span>${esc(c.region)}</span></div>
+          <div class="pn"><b>${n(c.open)}</b><span>opened ${word}</span></div><p class="pm">${n(c.new)} new install${c.new === 1 ? '' : 's'}</p></div>`).join('')}</div>`
+        : '<p class="muted">Nothing counted yet. Counting starts with the next app update.</p>'}
+
+      <p class="muted small" style="margin-top:28px">City only, never anyone's exact spot: the app sends the city it's in about once a minute while open, with a random ID that's new every time it opens. Live means the last 2 minutes. Apple's own download count is in
+        <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>; here an install counts when it's first opened.</p>`;
+    $app.innerHTML = frame(html, cache.counts);
+    bindFrame();
+    $app.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.period); localStorage.setItem('bopsy-admin-period', String(period)); render(); }));
+    try {
+      await loadMapLib();
+      if (tab !== 'live' || !document.getElementById('map')) return;
+      map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/dark', center: [-89.5, 37.5], zoom: 3.4, attributionControl: { compact: true } });
+      map.on('load', () => {
+        document.querySelectorAll('.maplibregl-ctrl-attrib').forEach((el) => el.classList.remove('maplibregl-compact-show'));
+        map.addSource('live', { type: 'geojson', data: liveGeo(d) });
+        map.addLayer({ id: 'glow', type: 'circle', source: 'live', paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 1, 18, 50, 46], 'circle-color': '#B88CFF', 'circle-opacity': 0.35, 'circle-blur': 0.8 } });
+        map.addLayer({ id: 'dot', type: 'circle', source: 'live', paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 1, 6, 50, 18], 'circle-color': '#E8DCFF', 'circle-stroke-color': '#B88CFF', 'circle-stroke-width': 2 } });
+        map.addLayer({ id: 'lbl', type: 'symbol', source: 'live', layout: { 'text-field': ['get', 'label'], 'text-size': 13, 'text-offset': [0, 1.6], 'text-font': ['Noto Sans Bold'] },
+          paint: { 'text-color': '#F7F1EE', 'text-halo-color': '#140E0D', 'text-halo-width': 1.5 } });
+        const pts = liveGeo(d).features.map((f) => f.geometry.coordinates);
+        if (pts.length) {
+          const b = pts.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0]));
+          map.fitBounds(b, { padding: 70, maxZoom: 8, duration: 0 });
+        }
+      });
+    } catch { const m = document.getElementById('map'); if (m) m.innerHTML = '<p class="muted small" style="padding:20px">The map couldn\'t load. The counts below are still right.</p>'; }
+    // Live counts refresh every 30 s while this tab is open.
+    liveTimer = setInterval(async () => {
+      try {
+        const x = await rpc('admin_live', { p_days: period });
+        const c = document.getElementById('nowc'); if (c) c.textContent = n(x.now);
+        const l = document.getElementById('livelist'); if (l) l.innerHTML = liveList(x);
+        if (map && map.getSource('live')) map.getSource('live').setData(liveGeo(x));
+      } catch { /* try again next time */ }
+    }, 30000);
+  }
+  function liveList(d) {
+    return (d.live || []).length
+      ? d.live.map((c) => `<div><span>${esc(c.city)}${c.region ? `, ${esc(c.region)}` : ''}</span><b>${n(c.n)}</b></div>`).join('')
+      : '<p class="muted small">Nobody has Bopsy open right now.</p>';
   }
 
   // ---------- numbers (v2, Zach Dec 19: "clean and simple"; Uber, Lyft and rides together each have their own number)
