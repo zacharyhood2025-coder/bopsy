@@ -264,16 +264,45 @@
   .rsplit { display: flex; gap: 18px; text-align: right; }
   .rbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 14px; background: var(--raised2); }
   .rbar .u { background: var(--text); } .rbar .l { background: var(--violet); }
-  .livemap { position: relative; height: 340px; border-radius: 20px; overflow: hidden; border: 1.5px solid var(--line); background: #0d0a09; margin-top: 4px; }
-  .livemap #map { position: absolute; inset: 0; }
-  .nowpill { position: absolute; left: 12px; top: 12px; background: rgba(20,14,13,.86); border: 1.5px solid var(--violet); border-radius: 20px; padding: 7px 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 0 22px rgba(184,140,255,.3); }
-  .nowpill b { font-family: Comfortaa, sans-serif; font-size: 18px; color: var(--violet-light); }
-  .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 0 rgba(184,140,255,.7); animation: pulse 1.8s infinite; }
-  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(184,140,255,0); } 100% { box-shadow: 0 0 0 0 rgba(184,140,255,0); } }
-  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
-  .livelist { margin-top: 10px; }
-  .livelist > div { display: flex; justify-content: space-between; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 15px; }
-  .livelist b { font-family: Comfortaa, sans-serif; color: var(--violet-light); }
+  .holo { position: relative; height: 440px; margin: 4px -4px 0; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #1A0F33 0%, #08060F 60%);
+    box-shadow: 0 0 0 1px rgba(184,140,255,.35), 0 0 40px rgba(124,77,255,.22), inset 0 0 60px rgba(0,0,0,.6); }
+  .holo #map { position: absolute; inset: 0; }
+  .hud { position: absolute; inset: 0; pointer-events: none; }
+  .hud .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(232,220,255,.035) 0 1px, transparent 1px 3px); mix-blend-mode: screen; }
+  .hud .vig { position: absolute; inset: 0; background: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(8,6,15,.85) 100%); }
+  .hud .sweep { position: absolute; left: 50%; top: 58%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(184,140,255,.0) 0deg, rgba(184,140,255,.0) 300deg, rgba(184,140,255,.16) 352deg, rgba(232,220,255,.35) 360deg);
+    mix-blend-mode: screen; animation: sweep 6s linear infinite; }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  .hud .c { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(232,220,255,.75); filter: drop-shadow(0 0 4px rgba(184,140,255,.9)); }
+  .hud .tl { left: 12px; top: 12px; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 6px; }
+  .hud .tr { right: 12px; top: 12px; border-right-width: 2px; border-top-width: 2px; border-top-right-radius: 6px; }
+  .hud .bl { left: 12px; bottom: 12px; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 6px; }
+  .hud .br { right: 12px; bottom: 12px; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 6px; }
+  .readout { position: absolute; left: 14px; top: 12px; padding: 10px 40px 14px 12px; pointer-events: none;
+    background: radial-gradient(100% 100% at 0 0, rgba(8,6,15,.85), rgba(8,6,15,0) 75%); }
+  .big-now { margin: 0; display: flex; flex-direction: column; }
+  .big-now b { font-family: Comfortaa, sans-serif; font-size: 54px; line-height: 1; color: #F3ECFF;
+    text-shadow: 0 0 6px #B88CFF, 0 0 18px #8E5BFF, 0 0 40px rgba(142,91,255,.7); }
+  .big-now > span { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--violet-light); letter-spacing: .02em; }
+  .clock { position: absolute; right: 26px; top: 24px; margin: 0; font-size: 12px; color: rgba(232,220,255,.7); font-variant-numeric: tabular-nums; pointer-events: none; }
+  .cities-on { position: absolute; left: 26px; bottom: 22px; margin: 0; font-size: 12px; color: rgba(232,220,255,.7); pointer-events: none; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: #FF5A4E; box-shadow: 0 0 8px #FF5A4E; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .holo.calm .sweep, .holo.calm .pulse { animation: none; }
+  .holo.calm .sweep { display: none; }
+  @media (prefers-reduced-motion: reduce) { .hud .sweep { display: none; } .pulse { animation: none; } }
+  .holo .maplibregl-ctrl-attrib { background: rgba(8,6,15,.6) !important; }
+  .holo .maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.5); }
+  .signal { margin-top: 12px; padding: 6px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(26,15,51,.7), rgba(8,6,15,.4));
+    box-shadow: 0 0 0 1px rgba(184,140,255,.22); }
+  .sig { display: grid; grid-template-columns: minmax(0, 1.2fr) 1fr auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(184,140,255,.12); }
+  .sig:last-child { border-bottom: 0; }
+  .sig .nm { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sig .nm em { font-style: normal; color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .sig .meter { height: 6px; border-radius: 3px; background: rgba(184,140,255,.12); overflow: hidden; }
+  .sig .meter span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #8E5BFF, #E8DCFF); box-shadow: 0 0 10px #B88CFF; }
+  .sig b { font-family: Comfortaa, sans-serif; color: #F3ECFF; text-shadow: 0 0 8px #B88CFF; min-width: 24px; text-align: right; }
   .seg button { font-size: 14px; }
   .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; background: var(--raised); border-radius: 16px; padding: 12px; border: 1.5px solid var(--line); }
   .chart .bar { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; }
@@ -648,9 +677,18 @@
   }
 
   // ---------- live: people on Bopsy right now, by city (never an exact spot), and installs and opens per city.
-  // Map: MapLibre with OpenFreeMap's free tiles (no key, no per-view charge).
-  let liveTimer = null, map = null;
-  function stopLive() { if (liveTimer) clearInterval(liveTimer); liveTimer = null; if (map) { map.remove(); map = null; } }
+  // Look (Zach, Dec 19: "way better. more sci fi futuristic"): a dark globe tilted toward the US with the atmosphere
+  // glowing, a light pillar rising from each city (taller with more people), pulse rings, a radar sweep, scanlines
+  // and HUD corners. MapLibre with OpenFreeMap's free tiles (no key, no per-view charge). Reduced motion: no spin,
+  // pulse or sweep.
+  let liveTimer = null, map = null, liveRaf = 0, clockTimer = null;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function stopLive() {
+    if (liveTimer) clearInterval(liveTimer); liveTimer = null;
+    if (clockTimer) clearInterval(clockTimer); clockTimer = null;
+    cancelAnimationFrame(liveRaf); liveRaf = 0;
+    if (map) { map.remove(); map = null; }
+  }
   function loadMapLib() {
     if (window.maplibregl) return Promise.resolve();
     return new Promise((ok, no) => {
@@ -658,9 +696,45 @@
       const js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js'; js.onload = ok; js.onerror = no; document.head.appendChild(js);
     });
   }
-  const liveGeo = (d) => ({ type: 'FeatureCollection', features: (d.live || []).filter((c) => c.lat != null && c.lng != null).map((c) => ({
+  const liveCities = (d) => (d.live || []).filter((c) => c.lat != null && c.lng != null);
+  function hexAround(lng, lat, km) {
+    const pts = [];
+    for (let i = 0; i <= 6; i++) {
+      const a = (Math.PI / 3) * i + Math.PI / 6;
+      pts.push([lng + (km / (111.3 * Math.cos((lat * Math.PI) / 180))) * Math.cos(a), lat + (km / 111.3) * Math.sin(a)]);
+    }
+    return [pts];
+  }
+  const liveDots = (d) => ({ type: 'FeatureCollection', features: liveCities(d).map((c) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: [Number(c.lng), Number(c.lat)] },
-    properties: { n: Number(c.n), label: `${c.city} ${c.n}` } })) });
+    properties: { n: Number(c.n), label: `${c.city}  ${c.n}` } })) });
+  const livePillars = (d) => ({ type: 'FeatureCollection', features: liveCities(d).flatMap((c) => {
+    const n = Number(c.n), lng = Number(c.lng), lat = Number(c.lat), h = 70000 + Math.min(n, 200) * 26000;
+    return [
+      { type: 'Feature', geometry: { type: 'Polygon', coordinates: hexAround(lng, lat, 30) }, properties: { h: h * 0.96, kind: 'halo' } },
+      { type: 'Feature', geometry: { type: 'Polygon', coordinates: hexAround(lng, lat, 12) }, properties: { h, kind: 'core' } },
+    ];
+  }) });
+  function darkenStyle() {
+    for (const l of map.getStyle().layers) {
+      const id = l.id;
+      try {
+        if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#08060F');
+        else if (l.type === 'fill') {
+          if (/water|ocean|lake|river/.test(id)) map.setPaintProperty(id, 'fill-color', '#05040A');
+          else { map.setPaintProperty(id, 'fill-color', '#100C1C'); map.setPaintProperty(id, 'fill-opacity', 0.9); }
+        } else if (l.type === 'line') {
+          if (/boundary|admin/.test(id)) { map.setPaintProperty(id, 'line-color', '#B88CFF'); map.setPaintProperty(id, 'line-opacity', 0.35); }
+          else if (/water|river/.test(id)) map.setPaintProperty(id, 'line-color', '#0B0816');
+          else { map.setPaintProperty(id, 'line-color', '#2B2045'); map.setPaintProperty(id, 'line-opacity', 0.55); }
+        } else if (l.type === 'symbol') {
+          if (/state|country/.test(id)) {
+            map.setPaintProperty(id, 'text-color', '#5E5180'); map.setPaintProperty(id, 'text-halo-color', '#08060F'); map.setPaintProperty(id, 'text-opacity', 0.55);
+          } else map.setLayoutProperty(id, 'visibility', 'none');
+        } else if (l.type === 'fill-extrusion') map.setLayoutProperty(id, 'visibility', 'none');
+      } catch { /* a layer without that property */ }
+    }
+  }
   async function viewLive() {
     let d;
     try { d = await rpc('admin_live', { p_days: period }); }
@@ -672,9 +746,19 @@
     const max = Math.max(1, ...d.days.map((x) => x.open));
     const word = period === 1 ? 'today' : period === 7 ? 'in 7 days' : 'in all';
     const html = `
-      <div class="livemap"><div id="map"></div>
-        <div class="nowpill"><span class="pulse"></span><b id="nowc">${n(d.now)}</b> on Bopsy now</div></div>
-      <div class="livelist" id="livelist">${liveList(d)}</div>
+      <div class="holo${calm ? ' calm' : ''}">
+        <div id="map"></div>
+        <div class="hud" aria-hidden="true">
+          <span class="sweep"></span><span class="scan"></span><span class="vig"></span>
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        </div>
+        <div class="readout">
+          <p class="big-now"><b id="nowc">${n(d.now)}</b><span><span class="pulse"></span>on Bopsy now</span></p>
+        </div>
+        <p class="clock" id="clk"></p>
+        <p class="cities-on" id="cityc">${liveCities(d).length ? `${liveCities(d).length} ${liveCities(d).length === 1 ? 'city' : 'cities'} lit` : 'Waiting for a signal'}</p>
+      </div>
+      <div class="signal" id="livelist">${liveList(d)}</div>
 
       <nav class="seg small" aria-label="Time" style="margin-top:22px">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
       <div class="big">
@@ -691,32 +775,68 @@
       <h2 class="title">cities</h2>
       ${(d.cities || []).length ? `<div class="plist">${d.cities.map((c) => `<div class="prow"><div class="pl"><b>${esc(c.city)}</b><span>${esc(c.region)}</span></div>
           <div class="pn"><b>${n(c.open)}</b><span>opened ${word}</span></div><p class="pm">${n(c.new)} new install${c.new === 1 ? '' : 's'}</p></div>`).join('')}</div>`
-        : '<p class="muted">Nothing counted yet. Counting starts with the next app update.</p>'}
+        : '<p class="muted">Nothing counted yet. Counting starts with build 48.</p>'}
 
       <p class="muted small" style="margin-top:28px">City only, never anyone's exact spot: the app sends the city it's in about once a minute while open, with a random ID that's new every time it opens. Live means the last 2 minutes. Apple's own download count is in
         <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>; here an install counts when it's first opened.</p>`;
     $app.innerHTML = frame(html, cache.counts);
     bindFrame();
     $app.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.period); localStorage.setItem('bopsy-admin-period', String(period)); render(); }));
+    const tick = () => { const c = document.getElementById('clk'); if (c) c.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }).toLowerCase() + ' central'; };
+    tick(); clockTimer = setInterval(tick, 1000);
     try {
       await loadMapLib();
       if (tab !== 'live' || !document.getElementById('map')) return;
-      map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/dark', center: [-89.5, 37.5], zoom: 3.4, attributionControl: { compact: true } });
-      map.on('load', () => {
-        document.querySelectorAll('.maplibregl-ctrl-attrib').forEach((el) => el.classList.remove('maplibregl-compact-show'));
-        map.addSource('live', { type: 'geojson', data: liveGeo(d) });
-        map.addLayer({ id: 'glow', type: 'circle', source: 'live', paint: {
-          'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 1, 18, 50, 46], 'circle-color': '#B88CFF', 'circle-opacity': 0.35, 'circle-blur': 0.8 } });
-        map.addLayer({ id: 'dot', type: 'circle', source: 'live', paint: {
-          'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 1, 6, 50, 18], 'circle-color': '#E8DCFF', 'circle-stroke-color': '#B88CFF', 'circle-stroke-width': 2 } });
-        map.addLayer({ id: 'lbl', type: 'symbol', source: 'live', layout: { 'text-field': ['get', 'label'], 'text-size': 13, 'text-offset': [0, 1.6], 'text-font': ['Noto Sans Bold'] },
-          paint: { 'text-color': '#F7F1EE', 'text-halo-color': '#140E0D', 'text-halo-width': 1.5 } });
-        const pts = liveGeo(d).features.map((f) => f.geometry.coordinates);
-        if (pts.length) {
-          const b = pts.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0]));
-          map.fitBounds(b, { padding: 70, maxZoom: 8, duration: 0 });
-        }
+      map = new maplibregl.Map({
+        container: 'map', style: 'https://tiles.openfreemap.org/styles/dark', center: [-88, 36], zoom: 2.9, pitch: 42, bearing: -12,
+        attributionControl: { compact: true }, maxPitch: 70,
       });
+      map.on('style.load', () => {
+        try { map.setProjection({ type: 'globe' }); } catch { /* flat map on older engines */ }
+        try {
+          map.setSky({ 'sky-color': '#0B0618', 'horizon-color': '#3A1D6E', 'fog-color': '#08060F', 'sky-horizon-blend': 0.7,
+            'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.4, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 8, 0] });
+        } catch { /* no sky */ }
+      });
+      window.__liveMap = map;
+      map.on('error', (e) => console.warn('map', e && e.error && e.error.message));
+      map.on('load', () => { try {
+        document.querySelectorAll('.maplibregl-ctrl-attrib').forEach((el) => el.classList.remove('maplibregl-compact-show'));
+        darkenStyle();
+        map.addSource('pillars', { type: 'geojson', data: livePillars(d) });
+        map.addSource('live', { type: 'geojson', data: liveDots(d) });
+        map.addLayer({ id: 'ring', type: 'circle', source: 'live', paint: {
+          'circle-radius': 10, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#B88CFF', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.6, 'circle-pitch-alignment': 'map' } });
+        map.addLayer({ id: 'ring2', type: 'circle', source: 'live', paint: {
+          'circle-radius': 10, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#FF5A4E', 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.4, 'circle-pitch-alignment': 'map' } });
+        map.addLayer({ id: 'base', type: 'circle', source: 'live', paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 1, 14, 50, 34], 'circle-color': '#B88CFF', 'circle-opacity': 0.45, 'circle-blur': 1, 'circle-pitch-alignment': 'map' } });
+        map.addLayer({ id: 'pillar', type: 'fill-extrusion', source: 'pillars', paint: {
+          'fill-extrusion-color': ['match', ['get', 'kind'], 'core', '#F1E8FF', '#8E5BFF'],
+          'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.85, 'fill-extrusion-vertical-gradient': true } });
+        map.addLayer({ id: 'lbl', type: 'symbol', source: 'live', layout: { 'text-field': ['get', 'label'], 'text-size': 13, 'text-offset': [0, 1.5],
+          'text-font': ['Noto Sans Bold'], 'text-anchor': 'top', 'text-allow-overlap': true },
+          paint: { 'text-color': '#F3ECFF', 'text-halo-color': '#3A1D6E', 'text-halo-width': 1.6, 'text-halo-blur': 1 } });
+        const pts = liveCities(d).map((c) => [Number(c.lng), Number(c.lat)]);
+        if (pts.length > 1) {
+          const b = pts.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0]));
+          map.fitBounds(b, { padding: { top: 110, bottom: 70, left: 50, right: 50 }, maxZoom: 5.5, duration: 0, pitch: 42, bearing: -12 });
+        } else if (pts.length === 1) map.jumpTo({ center: pts[0], zoom: 5 });
+        if (calm) return;
+        // Pulse rings and a slow drift of the camera. Stops while someone drags the map, starts again after.
+        let held = 0;
+        map.on('movestart', (e) => { if (e.originalEvent) held = performance.now() + 6000; });
+        const t0 = performance.now();
+        const loop = (now) => {
+          if (!map) return;
+          const p = ((now - t0) / 2200) % 1, q = (p + 0.5) % 1;
+          map.setPaintProperty('ring', 'circle-radius', 8 + p * 46); map.setPaintProperty('ring', 'circle-stroke-opacity', 0.7 * (1 - p));
+          map.setPaintProperty('ring2', 'circle-radius', 8 + q * 46); map.setPaintProperty('ring2', 'circle-stroke-opacity', 0.45 * (1 - q));
+          if (now > held && !map.isMoving()) map.setBearing(map.getBearing() + 0.012);
+          liveRaf = requestAnimationFrame(loop);
+        };
+        liveRaf = requestAnimationFrame(loop);
+      } catch (err) { console.error('live map', err); } });
     } catch { const m = document.getElementById('map'); if (m) m.innerHTML = '<p class="muted small" style="padding:20px">The map couldn\'t load. The counts below are still right.</p>'; }
     // Live counts refresh every 30 s while this tab is open.
     liveTimer = setInterval(async () => {
@@ -724,14 +844,17 @@
         const x = await rpc('admin_live', { p_days: period });
         const c = document.getElementById('nowc'); if (c) c.textContent = n(x.now);
         const l = document.getElementById('livelist'); if (l) l.innerHTML = liveList(x);
-        if (map && map.getSource('live')) map.getSource('live').setData(liveGeo(x));
+        const k = document.getElementById('cityc'); if (k) { const m2 = liveCities(x).length; k.textContent = m2 ? `${m2} ${m2 === 1 ? 'city' : 'cities'} lit` : 'Waiting for a signal'; }
+        if (map && map.getSource('live')) { map.getSource('live').setData(liveDots(x)); map.getSource('pillars').setData(livePillars(x)); }
       } catch { /* try again next time */ }
     }, 30000);
   }
   function liveList(d) {
+    const top = Math.max(1, ...(d.live || []).map((c) => Number(c.n)));
     return (d.live || []).length
-      ? d.live.map((c) => `<div><span>${esc(c.city)}${c.region ? `, ${esc(c.region)}` : ''}</span><b>${n(c.n)}</b></div>`).join('')
-      : '<p class="muted small">Nobody has Bopsy open right now.</p>';
+      ? d.live.map((c) => `<div class="sig"><span class="nm">${esc(c.city)}${c.region ? `<em>${esc(c.region)}</em>` : ''}</span>
+          <span class="meter"><span style="width:${Math.max(6, (Number(c.n) / top) * 100)}%"></span></span><b>${n(c.n)}</b></div>`).join('')
+      : '<p class="muted small" style="padding:6px 2px">Nobody has Bopsy open right now.</p>';
   }
 
   // ---------- numbers (v2, Zach Dec 19: "clean and simple"; Uber, Lyft and rides together each have their own number)
