@@ -23,7 +23,7 @@
   /* Same "Diner red" as the app: red lights the sign, violet is what's on and what you can do. */
   :root {
     --night: #140E0D; --raised: #1F1715; --raised2: #2A201E; --line: #3A2D2B; --text: #F7F1EE; --muted: #A3928D;
-    --red: #FF5A4E; --red-light: #FFC0BC; --violet: #B88CFF; --violet-light: #E8DCFF; --violet-dim: rgba(184,140,255,.14);
+    --red: #FF5A4E; --red-light: #FFC0BC; --violet: #F2B33D; --violet-light: #FFE3A8; --violet-dim: rgba(242,179,61,.14);
     --top: env(safe-area-inset-top); --bottom: env(safe-area-inset-bottom);
     --bar: 64px;
   }
@@ -97,7 +97,7 @@
 
   /* Offer cards */
   .card { background: var(--raised); border-radius: 20px; padding: 18px; margin-bottom: 14px; border: 1.5px solid var(--line); }
-  .card.on { border-color: var(--violet); box-shadow: 0 0 0 1px rgba(184,140,255,.25), 0 0 26px rgba(184,140,255,.16); }
+  .card.on { border-color: var(--violet); box-shadow: 0 0 0 1px rgba(242,179,61,.25), 0 0 26px rgba(242,179,61,.16); }
   .tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: var(--muted); }
   .tag.on { color: var(--violet); }
   .tag.on::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px var(--violet); }
@@ -134,7 +134,7 @@
   .stat .what { font-weight: 600; }
   .stat .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
   .stat .n { font: 700 30px/1 Comfortaa, sans-serif; color: var(--text); text-align: right; }
-  .stat .n.lit { color: var(--violet-light); text-shadow: 0 0 12px rgba(184,140,255,.45); }
+  .stat .n.lit { color: var(--violet-light); text-shadow: 0 0 12px rgba(242,179,61,.45); }
   .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
 
   /* Bottom tab bar, like the app */
@@ -192,7 +192,7 @@
 
   .toast {
     position: fixed; left: 50%; bottom: calc(var(--bottom) + var(--bar) + 18px); transform: translateX(-50%); z-index: 30;
-    background: var(--violet); color: #1A1030; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
+    background: var(--violet); color: #1F160A; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
     animation: toast .2s ease-out both;
   }
   @keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -232,6 +232,14 @@
   .badge.red { background: rgba(255,90,78,.16); color: var(--red-light); }
   .shot { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; background: var(--raised2); margin-top: 10px; }
   .shot-now { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .qh { font: 700 20px/1.2 Comfortaa, sans-serif; color: var(--text); margin: 26px 0 4px; display: flex; gap: 10px; align-items: center; }
+  .none { margin: 10px 0 6px; }
+  .night { margin-top: 10px; }
+  .night .cap { margin-top: 8px; font-size: 15px; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+  .strip img, .strip .nophoto { width: 132px; height: 165px; object-fit: cover; border-radius: 12px; background: var(--raised2); flex: none; display: block; }
+  .strip .nophoto { display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+  .shot.blurred { filter: blur(26px) brightness(.7); cursor: pointer; }
   .shot-now img { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--raised2); flex: none; }
   .admin-row .row.wrap { flex-wrap: wrap; }
 
@@ -264,45 +272,45 @@
   .rsplit { display: flex; gap: 18px; text-align: right; }
   .rbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 14px; background: var(--raised2); }
   .rbar .u { background: var(--text); } .rbar .l { background: var(--violet); } .rbar .w { background: linear-gradient(90deg, #2ED3A0, #3B82F6); }
-  .holo { position: relative; height: 440px; margin: 4px -4px 0; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #1A0F33 0%, #08060F 60%);
-    box-shadow: 0 0 0 1px rgba(184,140,255,.35), 0 0 40px rgba(124,77,255,.22), inset 0 0 60px rgba(0,0,0,.6); }
+  .holo { position: relative; height: 440px; margin: 4px -4px 0; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #1A0F33 0%, #0A0806 60%);
+    box-shadow: 0 0 0 1px rgba(242,179,61,.35), 0 0 40px rgba(217,150,42,.22), inset 0 0 60px rgba(0,0,0,.6); }
   .holo #map { position: absolute; inset: 0; }
   .hud { position: absolute; inset: 0; pointer-events: none; }
-  .hud .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(232,220,255,.035) 0 1px, transparent 1px 3px); mix-blend-mode: screen; }
-  .hud .vig { position: absolute; inset: 0; background: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(8,6,15,.85) 100%); }
+  .hud .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,227,168,.035) 0 1px, transparent 1px 3px); mix-blend-mode: screen; }
+  .hud .vig { position: absolute; inset: 0; background: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(10,8,6,.85) 100%); }
   .hud .sweep { position: absolute; left: 50%; top: 58%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%;
-    background: conic-gradient(from 0deg, rgba(184,140,255,.0) 0deg, rgba(184,140,255,.0) 300deg, rgba(184,140,255,.16) 352deg, rgba(232,220,255,.35) 360deg);
+    background: conic-gradient(from 0deg, rgba(242,179,61,.0) 0deg, rgba(242,179,61,.0) 300deg, rgba(242,179,61,.16) 352deg, rgba(255,227,168,.35) 360deg);
     mix-blend-mode: screen; animation: sweep 6s linear infinite; }
   @keyframes sweep { to { transform: rotate(360deg); } }
-  .hud .c { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(232,220,255,.75); filter: drop-shadow(0 0 4px rgba(184,140,255,.9)); }
+  .hud .c { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(255,227,168,.75); filter: drop-shadow(0 0 4px rgba(242,179,61,.9)); }
   .hud .tl { left: 12px; top: 12px; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 6px; }
   .hud .tr { right: 12px; top: 12px; border-right-width: 2px; border-top-width: 2px; border-top-right-radius: 6px; }
   .hud .bl { left: 12px; bottom: 12px; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 6px; }
   .hud .br { right: 12px; bottom: 12px; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 6px; }
   .readout { position: absolute; left: 14px; top: 12px; padding: 10px 40px 14px 12px; pointer-events: none;
-    background: radial-gradient(100% 100% at 0 0, rgba(8,6,15,.85), rgba(8,6,15,0) 75%); }
+    background: radial-gradient(100% 100% at 0 0, rgba(10,8,6,.85), rgba(10,8,6,0) 75%); }
   .big-now { margin: 0; display: flex; flex-direction: column; }
-  .big-now b { font-family: Comfortaa, sans-serif; font-size: 54px; line-height: 1; color: #F3ECFF;
-    text-shadow: 0 0 6px #B88CFF, 0 0 18px #8E5BFF, 0 0 40px rgba(142,91,255,.7); }
+  .big-now b { font-family: Comfortaa, sans-serif; font-size: 54px; line-height: 1; color: #FFF4DC;
+    text-shadow: 0 0 6px #F2B33D, 0 0 18px #D9962A, 0 0 40px rgba(217,150,42,.7); }
   .big-now > span { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--violet-light); letter-spacing: .02em; }
-  .clock { position: absolute; right: 26px; top: 24px; margin: 0; font-size: 12px; color: rgba(232,220,255,.7); font-variant-numeric: tabular-nums; pointer-events: none; }
-  .cities-on { position: absolute; left: 26px; bottom: 22px; margin: 0; font-size: 12px; color: rgba(232,220,255,.7); pointer-events: none; }
+  .clock { position: absolute; right: 26px; top: 24px; margin: 0; font-size: 12px; color: rgba(255,227,168,.7); font-variant-numeric: tabular-nums; pointer-events: none; }
+  .cities-on { position: absolute; left: 26px; bottom: 22px; margin: 0; font-size: 12px; color: rgba(255,227,168,.7); pointer-events: none; }
   .pulse { width: 8px; height: 8px; border-radius: 50%; background: #FF5A4E; box-shadow: 0 0 8px #FF5A4E; animation: blink 1.4s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .25; } }
   .holo.calm .sweep, .holo.calm .pulse { animation: none; }
   .holo.calm .sweep { display: none; }
   @media (prefers-reduced-motion: reduce) { .hud .sweep { display: none; } .pulse { animation: none; } }
-  .holo .maplibregl-ctrl-attrib { background: rgba(8,6,15,.6) !important; }
+  .holo .maplibregl-ctrl-attrib { background: rgba(10,8,6,.6) !important; }
   .holo .maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.5); }
-  .signal { margin-top: 12px; padding: 6px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(26,15,51,.7), rgba(8,6,15,.4));
-    box-shadow: 0 0 0 1px rgba(184,140,255,.22); }
-  .sig { display: grid; grid-template-columns: minmax(0, 1.2fr) 1fr auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(184,140,255,.12); }
+  .signal { margin-top: 12px; padding: 6px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(31,22,10,.7), rgba(10,8,6,.4));
+    box-shadow: 0 0 0 1px rgba(242,179,61,.22); }
+  .sig { display: grid; grid-template-columns: minmax(0, 1.2fr) 1fr auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(242,179,61,.12); }
   .sig:last-child { border-bottom: 0; }
   .sig .nm { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sig .nm em { font-style: normal; color: var(--muted); font-size: 12px; margin-left: 6px; }
-  .sig .meter { height: 6px; border-radius: 3px; background: rgba(184,140,255,.12); overflow: hidden; }
-  .sig .meter span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #8E5BFF, #E8DCFF); box-shadow: 0 0 10px #B88CFF; }
-  .sig b { font-family: Comfortaa, sans-serif; color: #F3ECFF; text-shadow: 0 0 8px #B88CFF; min-width: 24px; text-align: right; }
+  .sig .meter { height: 6px; border-radius: 3px; background: rgba(242,179,61,.12); overflow: hidden; }
+  .sig .meter span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #D9962A, #FFE3A8); box-shadow: 0 0 10px #F2B33D; }
+  .sig b { font-family: Comfortaa, sans-serif; color: #FFF4DC; text-shadow: 0 0 8px #F2B33D; min-width: 24px; text-align: right; }
   .seg button { font-size: 14px; }
   .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; background: var(--raised); border-radius: 16px; padding: 12px; border: 1.5px solid var(--line); }
   .chart .bar { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; }
@@ -372,7 +380,7 @@
 
   /* Offer cards */
   .card { background: var(--raised); border-radius: 20px; padding: 18px; margin-bottom: 14px; border: 1.5px solid var(--line); }
-  .card.on { border-color: var(--violet); box-shadow: 0 0 0 1px rgba(184,140,255,.25), 0 0 26px rgba(184,140,255,.16); }
+  .card.on { border-color: var(--violet); box-shadow: 0 0 0 1px rgba(242,179,61,.25), 0 0 26px rgba(242,179,61,.16); }
   .tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: var(--muted); }
   .tag.on { color: var(--violet); }
   .tag.on::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px var(--violet); }
@@ -409,7 +417,7 @@
   .stat .what { font-weight: 600; }
   .stat .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
   .stat .n { font: 700 30px/1 Comfortaa, sans-serif; color: var(--text); text-align: right; }
-  .stat .n.lit { color: var(--violet-light); text-shadow: 0 0 12px rgba(184,140,255,.45); }
+  .stat .n.lit { color: var(--violet-light); text-shadow: 0 0 12px rgba(242,179,61,.45); }
   .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
 
   /* Bottom tab bar, like the app */
@@ -467,7 +475,7 @@
 
   .toast {
     position: fixed; left: 50%; bottom: calc(var(--bottom) + var(--bar) + 18px); transform: translateX(-50%); z-index: 30;
-    background: var(--violet); color: #1A1030; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
+    background: var(--violet); color: #1F160A; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
     animation: toast .2s ease-out both;
   }
   @keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -507,6 +515,14 @@
   .badge.red { background: rgba(255,90,78,.16); color: var(--red-light); }
   .shot { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; background: var(--raised2); margin-top: 10px; }
   .shot-now { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .qh { font: 700 20px/1.2 Comfortaa, sans-serif; color: var(--text); margin: 26px 0 4px; display: flex; gap: 10px; align-items: center; }
+  .none { margin: 10px 0 6px; }
+  .night { margin-top: 10px; }
+  .night .cap { margin-top: 8px; font-size: 15px; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+  .strip img, .strip .nophoto { width: 132px; height: 165px; object-fit: cover; border-radius: 12px; background: var(--raised2); flex: none; display: block; }
+  .strip .nophoto { display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+  .shot.blurred { filter: blur(26px) brightness(.7); cursor: pointer; }
   .shot-now img { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--raised2); flex: none; }
   .admin-row .row.wrap { flex-wrap: wrap; }
 
@@ -701,14 +717,14 @@
       const { error } = await sb.auth.updateUser({ password: a });
       busy(b, false);
       if (error) { err.textContent = /weak|pwned|leaked|known/i.test(error.message) ? 'That password is too easy to guess. Try another.' : /same/i.test(error.message) ? 'That\'s already your password.' : 'Couldn\'t save it. Try again.'; return; }
-      err.style.color = 'var(--violet, #B88CFF)'; err.textContent = 'Saved. Sign in with your username and this password from now on.';
+      err.style.color = 'var(--violet, #F2B33D)'; err.textContent = 'Saved. Sign in with your username and this password from now on.';
       document.getElementById('np').value = ''; document.getElementById('np2').value = '';
     });
   }
   async function signOut() { await sb.auth.signOut(); renderSignIn.email = false; renderSignIn(); }
 
   // ---------- the page
-  const SECTIONS = [['live', 'Live'], ['numbers', 'Numbers'], ['photos', 'Photos'], ['places', 'Owners']];
+  const SECTIONS = [['live', 'Live'], ['numbers', 'Numbers'], ['nights', 'Nights'], ['photos', 'Photos'], ['places', 'Owners']];
   let tab = (location.hash.slice(1) || 'live');
   if (!SECTIONS.some(([k]) => k === tab)) tab = 'live';
 
@@ -744,6 +760,7 @@
     try {
       if (tab === 'live') await viewLive();
       else if (tab === 'numbers') await viewNumbers();
+      else if (tab === 'nights') await viewNights();
       else if (tab === 'photos') await viewPhotos();
       else await viewOwners();
     } catch (e) {
@@ -795,17 +812,17 @@
     for (const l of map.getStyle().layers) {
       const id = l.id;
       try {
-        if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#08060F');
+        if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#0A0806');
         else if (l.type === 'fill') {
           if (/water|ocean|lake|river/.test(id)) map.setPaintProperty(id, 'fill-color', '#05040A');
           else { map.setPaintProperty(id, 'fill-color', '#100C1C'); map.setPaintProperty(id, 'fill-opacity', 0.9); }
         } else if (l.type === 'line') {
-          if (/boundary|admin/.test(id)) { map.setPaintProperty(id, 'line-color', '#B88CFF'); map.setPaintProperty(id, 'line-opacity', 0.35); }
+          if (/boundary|admin/.test(id)) { map.setPaintProperty(id, 'line-color', '#F2B33D'); map.setPaintProperty(id, 'line-opacity', 0.35); }
           else if (/water|river/.test(id)) map.setPaintProperty(id, 'line-color', '#0B0816');
-          else { map.setPaintProperty(id, 'line-color', '#2B2045'); map.setPaintProperty(id, 'line-opacity', 0.55); }
+          else { map.setPaintProperty(id, 'line-color', '#2E2210'); map.setPaintProperty(id, 'line-opacity', 0.55); }
         } else if (l.type === 'symbol') {
           if (/state|country/.test(id)) {
-            map.setPaintProperty(id, 'text-color', '#5E5180'); map.setPaintProperty(id, 'text-halo-color', '#08060F'); map.setPaintProperty(id, 'text-opacity', 0.55);
+            map.setPaintProperty(id, 'text-color', '#7A6440'); map.setPaintProperty(id, 'text-halo-color', '#0A0806'); map.setPaintProperty(id, 'text-opacity', 0.55);
           } else map.setLayoutProperty(id, 'visibility', 'none');
         } else if (l.type === 'fill-extrusion') map.setLayoutProperty(id, 'visibility', 'none');
       } catch { /* a layer without that property */ }
@@ -870,7 +887,7 @@
       map.on('style.load', () => {
         try { map.setProjection({ type: 'globe' }); } catch { /* flat map on older engines */ }
         try {
-          map.setSky({ 'sky-color': '#0B0618', 'horizon-color': '#3A1D6E', 'fog-color': '#08060F', 'sky-horizon-blend': 0.7,
+          map.setSky({ 'sky-color': '#0B0618', 'horizon-color': '#4A3410', 'fog-color': '#0A0806', 'sky-horizon-blend': 0.7,
             'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.4, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 8, 0] });
         } catch { /* no sky */ }
       });
@@ -882,17 +899,17 @@
         map.addSource('pillars', { type: 'geojson', data: livePillars(d) });
         map.addSource('live', { type: 'geojson', data: liveDots(d) });
         map.addLayer({ id: 'ring', type: 'circle', source: 'live', paint: {
-          'circle-radius': 10, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#B88CFF', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.6, 'circle-pitch-alignment': 'map' } });
+          'circle-radius': 10, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#F2B33D', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.6, 'circle-pitch-alignment': 'map' } });
         map.addLayer({ id: 'ring2', type: 'circle', source: 'live', paint: {
           'circle-radius': 10, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#FF5A4E', 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.4, 'circle-pitch-alignment': 'map' } });
         map.addLayer({ id: 'base', type: 'circle', source: 'live', paint: {
-          'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 1, 14, 50, 34], 'circle-color': '#B88CFF', 'circle-opacity': 0.45, 'circle-blur': 1, 'circle-pitch-alignment': 'map' } });
+          'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 1, 14, 50, 34], 'circle-color': '#F2B33D', 'circle-opacity': 0.45, 'circle-blur': 1, 'circle-pitch-alignment': 'map' } });
         map.addLayer({ id: 'pillar', type: 'fill-extrusion', source: 'pillars', paint: {
-          'fill-extrusion-color': ['match', ['get', 'kind'], 'core', '#F1E8FF', '#8E5BFF'],
+          'fill-extrusion-color': ['match', ['get', 'kind'], 'core', '#FFF4DC', '#D9962A'],
           'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.85, 'fill-extrusion-vertical-gradient': true } });
         map.addLayer({ id: 'lbl', type: 'symbol', source: 'live', layout: { 'text-field': ['get', 'label'], 'text-size': 13, 'text-offset': [0, 1.5],
           'text-font': ['Noto Sans Bold'], 'text-anchor': 'top', 'text-allow-overlap': true },
-          paint: { 'text-color': '#F3ECFF', 'text-halo-color': '#3A1D6E', 'text-halo-width': 1.6, 'text-halo-blur': 1 } });
+          paint: { 'text-color': '#FFF4DC', 'text-halo-color': '#4A3410', 'text-halo-width': 1.6, 'text-halo-blur': 1 } });
         const pts = liveCities(d).map((c) => [Number(c.lng), Number(c.lat)]);
         if (pts.length > 1) {
           const b = pts.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0]));
@@ -1032,6 +1049,105 @@
     $app.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { tab = b.dataset.go; history.replaceState(null, '', '#' + tab); render(); }));
     const all = document.getElementById('allp');
     if (all) all.onclick = () => { $app.querySelectorAll('.plist .more').forEach((r) => (r.hidden = false)); all.remove(); };
+  }
+
+
+  // ---------- nights out (Social): only what needs a person. The app checks every photo and caption with OpenAI's
+  // moderation model first; clean ones go live by themselves. Here: reported posts still showing (look within 24
+  // hours), then what the checker held back (already hidden, no rush), then accounts paused after 3 removals.
+  // Keep on a report counts against the reporters (people who keep reporting fine posts stop counting); Remove deletes
+  // the post and its files and gives the poster a strike.
+  const CHECK_WORDS = { sexual: 'Sexual', 'sexual/minors': 'Minors', 'violence': 'Violence', 'violence/graphic': 'Gore',
+    'self-harm': 'Self-harm', 'self-harm/intent': 'Self-harm', 'self-harm/instructions': 'Self-harm', 'illicit': 'Illegal', 'harassment': 'Harassment', 'hate': 'Hate' };
+  async function signed(paths) {
+    if (!paths.length) return {};
+    const { data } = await sb.storage.from('social').createSignedUrls(paths, 900);
+    return Object.fromEntries((data || []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+  }
+  async function dropFiles(paths) {
+    const list = (paths || []).filter(Boolean);
+    if (list.length) await sb.storage.from('social').remove(list);
+  }
+  function checkLine(scores) {
+    const top = Object.entries(scores || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return top.length ? top.map(([k, v]) => `${CHECK_WORDS[k] || k} ${Math.round(v * 100)}%`).join(', ') : 'nothing strong';
+  }
+  function nightCard(post, urls, extra) {
+    const photos = post.photos || [];
+    return `<div class="night">
+        <p><b>${esc(post.by && post.by.name || 'Someone')}</b> <span class="muted">went to</span> <b>${esc(placeName(post.venue))}</b></p>
+        <p class="meta">${esc(town(post.city))}, ${esc(ago(new Date(post.at)))}</p>
+        ${post.caption ? `<p class="cap">“${esc(post.caption)}”</p>` : ''}
+        ${photos.length ? `<div class="strip">${photos.map((ph) => urls[ph.path]
+          ? `<a href="${esc(urls[ph.path])}" target="_blank" rel="noopener"><img src="${esc(urls[ph.path])}" alt="Photo in this night out" loading="lazy"></a>`
+          : '<div class="nophoto">No file</div>').join('')}</div>` : '<p class="meta">No photos.</p>'}
+        ${extra || ''}
+      </div>`;
+  }
+  async function viewNights() {
+    const q = await rpc('social_admin_queue');
+    const reports = q.reports || [], photos = q.photos || [], captions = q.captions || [], paused = q.paused || [];
+    const urls = await signed([
+      ...reports.flatMap((r) => (r.post.photos || []).map((p) => p.path)),
+      ...captions.flatMap((c) => (c.post.photos || []).map((p) => p.path)),
+      ...photos.map((p) => p.path),
+    ]);
+    const urgent = reports.filter((r) => !r.hidden).length;
+    cache.counts = { ...(cache.counts || {}), nights: reports.length + photos.length + captions.length };
+    const html = `<p class="muted small" style="margin:6px 0 18px">Every photo and caption is checked automatically. Clean ones go live on their own, so this only shows what needs you.</p>
+
+      <h2 class="qh">Reported${urgent ? ` <span class="badge red">${urgent} still showing</span>` : ''}</h2>
+      <p class="muted small">Look within 24 hours. A post comes down for everyone at 3 reports; until then only the people who reported it stop seeing it.</p>
+      ${reports.length ? reports.map((r) => `<div class="admin-row">
+          ${r.hidden ? '<span class="badge">Hidden for everyone</span>' : '<span class="badge red">Still showing</span>'}
+          <p class="meta">Reasons: ${esc((r.reasons || []).join(', '))}${r.counted < (r.reasons || []).length ? ` (${r.counted} counted)` : ''}</p>
+          ${nightCard(r.post, urls, `<div class="row wrap" style="margin-top:12px">
+            <button class="btn quiet slim" data-rkeep="${r.post.id}">Keep it</button>
+            <button class="btn slim" data-rdel="${r.post.id}">Remove + strike</button></div>`)}
+        </div>`).join('') : '<p class="muted none">No reports.</p>'}
+
+      <h2 class="qh">Held by the checker</h2>
+      <p class="muted small">Already hidden from everyone but the poster. Keep lets it show; Remove deletes it and gives a strike.</p>
+      ${photos.length ? photos.map((p) => `<div class="admin-row">
+          <span class="badge${p.status === 'held' ? ' red' : ''}">${p.status === 'held' ? 'Flagged: ' + esc(checkLine(p.scores)) : 'Not checked yet'}</span>
+          <p style="margin-top:8px"><b>${esc(p.by && p.by.name || 'Someone')}</b> <span class="muted">at</span> <b>${esc(placeName(p.venue))}</b></p>
+          <p class="meta">${esc(town(p.city))}, ${esc(ago(new Date(p.at)))}${p.caption ? ` · “${esc(p.caption)}”` : ''}</p>
+          ${urls[p.path] ? `<a href="${esc(urls[p.path])}" target="_blank" rel="noopener"><img class="shot blurred" src="${esc(urls[p.path])}" alt="Held photo, tap to see" loading="lazy"></a>` : '<p class="meta">Couldn\'t load the photo.</p>'}
+          <div class="row wrap" style="margin-top:12px">
+            <button class="btn quiet slim" data-hkeep="${p.id}">Keep it</button>
+            <button class="btn slim" data-hdel="${p.id}">Remove + strike</button>
+          </div>
+        </div>`).join('') : ''}
+      ${captions.length ? captions.map((c) => `<div class="admin-row">
+          <span class="badge red">Caption flagged</span>
+          ${nightCard(c.post, urls, `<div class="row wrap" style="margin-top:12px">
+            <button class="btn quiet slim" data-rkeep="${c.post.id}">Keep it</button>
+            <button class="btn slim" data-rdel="${c.post.id}">Remove + strike</button></div>`)}
+        </div>`).join('') : ''}
+      ${photos.length || captions.length ? '' : '<p class="muted none">Nothing held.</p>'}
+
+      <h2 class="qh">Posting paused</h2>
+      <p class="muted small">After 3 removals someone can't post until you turn it back on.</p>
+      ${paused.length ? paused.map((u) => `<div class="admin-row row" style="justify-content:space-between;align-items:center">
+          <span><b>${esc(u.name)}</b> <span class="muted">${u.strikes} strikes</span></span>
+          <button class="btn quiet slim" data-unpause="${u.id}">Turn posting on</button>
+        </div>`).join('') : '<p class="muted none">Nobody.</p>'}`;
+    $app.innerHTML = frame(html, cache.counts);
+    bindFrame();
+    $app.querySelectorAll('img.blurred').forEach((img) => img.closest('a').addEventListener('click', (e) => {
+      if (img.classList.contains('blurred')) { e.preventDefault(); img.classList.remove('blurred'); }
+    }));
+    const act = (sel, ask, run, done) => $app.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
+      if (ask && !confirm(ask)) return;
+      busy(b, true);
+      try { await run(b.getAttribute(sel)); toast(done); render(); }
+      catch (e) { busy(b, false); toast(e.message); }
+    }));
+    act('data-rkeep', null, (id) => rpc('social_admin_post', { p_post: id, p_keep: true }), 'Kept. It shows again.');
+    act('data-rdel', 'Remove this night out and its photos? The poster gets a strike.', async (id) => dropFiles(await rpc('social_admin_post', { p_post: id, p_keep: false })), 'Removed');
+    act('data-hkeep', null, (id) => rpc('social_admin_photo', { p_id: Number(id), p_keep: true }), 'Kept. It shows now.');
+    act('data-hdel', 'Remove this photo? The poster gets a strike.', async (id) => dropFiles([await rpc('social_admin_photo', { p_id: Number(id), p_keep: false })]), 'Removed');
+    act('data-unpause', null, (id) => rpc('social_admin_unpause', { p_user: id }), 'Posting is back on');
   }
 
   // ---------- photos
