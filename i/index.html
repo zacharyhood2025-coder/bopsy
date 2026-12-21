@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You're invited to Bopsy</title><meta name="robots" content="noindex"><meta name="theme-color" content="#140E0D">
+<meta property="og:title" content="You're invited to Bopsy"><meta property="og:description" content="Bopsy is invite only. Every happy hour on right now, and where your friends are out."><meta property="og:image" content="https://bopsyapp.com/og.jpg">
+<style>
+@font-face{font-family:Anton;src:url(/fonts/Anton_400Regular.ttf)}@font-face{font-family:Sora;font-weight:400;src:url(/fonts/Sora_400Regular.ttf)}@font-face{font-family:Sora;font-weight:700;src:url(/fonts/Sora_700Bold.ttf)}
+html,body{margin:0;background:#140E0D;color:#F6EEEC;font:400 16px/1.5 Sora,system-ui,sans-serif;min-height:100%}
+main{max-width:440px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 24px 48px;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
+.big{font:400 76px/.98 Anton,Impact,sans-serif;color:#FF5A4E;margin:0;text-shadow:0 0 8px rgba(255,90,78,.8),0 0 28px rgba(255,90,78,.55)}
+.sub{font-weight:700;font-size:18px;margin:18px 0 0}
+.muted{color:#A3928D;font-size:14px}
+.code{display:flex;gap:6px;margin:28px 0 6px}
+.code span{flex:1;height:52px;border-radius:12px;background:#1F1715;border:1.5px solid rgba(242,179,61,.5);display:flex;align-items:center;justify-content:center;font:400 30px Anton,Impact,sans-serif;color:#F2B33D}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:18px;border-radius:18px;padding:17px 0;margin-top:14px}
+.red{background:#FF5A4E;color:#140E0D;box-shadow:0 0 24px rgba(255,90,78,.45)}
+.gold{background:#F2B33D;color:#140E0D}
+.steps{margin:30px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:14px;border:1.5px solid #FF5A4E;color:#FF5A4E;font:400 16px/26px Anton,Impact,sans-serif;text-align:center}
+.bad{display:none}
+.foot{margin-top:auto;padding-top:40px}
+a.plain{color:#F2B33D}
+</style></head><body><main>
+<h1 class="big">YOU'RE<br>INVITED.</h1>
+<p class="sub">A friend wants you on Bopsy. It's invite only.</p>
+<p class="muted">Every happy hour on right now, games for the table, and where your friends are out.</p>
+<div id="ok">
+  <div class="code" id="code" aria-label="Your invite code"></div>
+  <p class="muted" style="margin:0">Your invite code</p>
+  <a class="btn red" id="get" href="https://apps.apple.com/app/id6848408589">Get Bopsy</a>
+  <a class="btn gold" id="open" href="#">I have it: open my invite</a>
+  <ol class="steps">
+    <li>Get Bopsy and sign up.</li>
+    <li>Come back here and tap "I have it: open my invite". You and your friend are friends on Bopsy.</li>
+  </ol>
+</div>
+<div class="bad" id="bad">
+  <p class="sub">This invite link is missing its code.</p>
+  <p class="muted">Ask your friend to send it again.</p>
+</div>
+<p class="muted foot">Bopsy lists bar deals. For 21 and over. <a class="plain" href="/">bopsyapp.com</a></p>
+</main>
+<script>
+(function () {
+  var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^[A-Z2-9]{8}$/.test(c)) {
+    document.getElementById('ok').style.display = 'none';
+    document.getElementById('bad').style.display = 'block';
+    return;
+  }
+  var box = document.getElementById('code');
+  c.split('').forEach(function (ch) { var s = document.createElement('span'); s.textContent = ch; box.appendChild(s); });
+  // Bopsy installed: iOS opens this page's link in the app (universal link). Opened in Safari anyway: the app's own link.
+  document.getElementById('open').href = 'happyhour://social/add?code=' + c;
+})();
+</script>
+</body></html>
