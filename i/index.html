@@ -25,7 +25,7 @@ a.plain{color:#F2B33D}
 <p class="muted">Every happy hour on right now, games for the table, and where your friends are out.</p>
 <div id="ok">
   <div class="code" id="code" aria-label="Your invite code"></div>
-  <p class="muted" style="margin:0">Your invite code</p>
+  <p class="muted" style="margin:0" id="note">Your invite code</p>
   <a class="btn red" id="get" href="https://apps.apple.com/app/id6848408589">Get Bopsy</a>
   <a class="btn gold" id="open" href="#">I have it: open my invite</a>
   <ol class="steps">
@@ -40,6 +40,7 @@ a.plain{color:#F2B33D}
 <p class="muted foot">Bopsy lists bar deals. For 21 and over. <a class="plain" href="/">bopsyapp.com</a></p>
 </main>
 <script>
+var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
 (function () {
   var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!/^[A-Z2-9]{8}$/.test(c)) {
@@ -51,6 +52,20 @@ a.plain{color:#F2B33D}
   c.split('').forEach(function (ch) { var s = document.createElement('span'); s.textContent = ch; box.appendChild(s); });
   // Bopsy installed: iOS opens this page's link in the app (universal link). Opened in Safari anyway: the app's own link.
   document.getElementById('open').href = 'happyhour://social/add?code=' + c;
+  // Not installed (Zach, Dec 21): remember the tap so the app can say who invited them after the download, then go
+  // to the App Store after a moment. Only a scrambled key of the connection and screen size is kept, for 2 hours.
+  var sig = Math.round(screen.width) + 'x' + Math.round(screen.height) + '@' + (Math.round(devicePixelRatio * 100) / 100);
+  var store = document.getElementById('get').href;
+  var gone = false;
+  var go = function () { if (!gone) { gone = true; location.href = store; } };
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  fetch('https://qoozewegrylwfwygkinu.supabase.co/rest/v1/rpc/invite_tap', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', apikey: K, Authorization: 'Bearer ' + K },
+    body: JSON.stringify({ p_code: c, p_sig: sig })
+  }).catch(function () {}).then(function () { setTimeout(go, 1400); });
+  setTimeout(go, 3500);
 })();
 </script>
 </body></html>
