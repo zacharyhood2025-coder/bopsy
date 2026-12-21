@@ -42,7 +42,18 @@ a.plain{color:#F2B33D}
 <script>
 var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
 (function () {
-  var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var q = new URLSearchParams(location.search);
+  var c = (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var store = document.getElementById('get').href;
+  // QR codes around town (bopsyapp.com/i/?qr=1): no invite code, same 2 seconds here, then the App Store.
+  if (q.has('qr') && !/^[A-Z2-9]{8}$/.test(c)) {
+    document.getElementById('code').style.display = 'none';
+    document.getElementById('note').style.display = 'none';
+    document.getElementById('open').style.display = 'none';
+    document.querySelector('.steps').style.display = 'none';
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) setTimeout(function () { location.href = store; }, 2000);
+    return;
+  }
   if (!/^[A-Z2-9]{8}$/.test(c)) {
     document.getElementById('ok').style.display = 'none';
     document.getElementById('bad').style.display = 'block';
@@ -55,16 +66,18 @@ var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
   // Not installed (Zach, Dec 21): remember the tap so the app can say who invited them after the download, then go
   // to the App Store after a moment. Only a scrambled key of the connection and screen size is kept, for 2 hours.
   var sig = Math.round(screen.width) + 'x' + Math.round(screen.height) + '@' + (Math.round(devicePixelRatio * 100) / 100);
-  var store = document.getElementById('get').href;
   var gone = false;
+  // On the page 2 seconds (Zach, Dec 21: "stay on the website for 2 seconds"), then the App Store.
+  var t0 = Date.now();
   var go = function () { if (!gone) { gone = true; location.href = store; } };
+  var after2 = function () { setTimeout(go, Math.max(0, 2000 - (Date.now() - t0))); };
   if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
   fetch('https://qoozewegrylwfwygkinu.supabase.co/rest/v1/rpc/invite_tap', {
     method: 'POST',
     keepalive: true,
     headers: { 'Content-Type': 'application/json', apikey: K, Authorization: 'Bearer ' + K },
     body: JSON.stringify({ p_code: c, p_sig: sig })
-  }).catch(function () {}).then(function () { setTimeout(go, 1400); });
+  }).catch(function () {}).then(after2);
   setTimeout(go, 3500);
 })();
 </script>
