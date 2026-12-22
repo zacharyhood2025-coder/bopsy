@@ -605,7 +605,7 @@ function startReveal(p, freezeAt) {
   const tick = (now) => {
     if (!R) return;
     const t = now - R.t0;
-    frame(Math.min(t, 2900));
+    frame(Math.min(t, 3800));
     if (R.closing && now - R.closing > 280) return endReveal();
     if (!R.closing && t > 3600 + 3000) R.closing = now;
     requestAnimationFrame(tick);
