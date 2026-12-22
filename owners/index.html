@@ -374,6 +374,111 @@
   .ph-sent { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--gold-dim); color: var(--gold-light); font-size: 15px; box-shadow: inset 0 0 0 1px rgba(242,179,61,.3); }
   label.btn { cursor: pointer; }
 
+  /* Drops (Dec 21): a flash deal pushed to people nearby who turned on deal alerts. The star of the Offers tab. */
+  .dropcard { position: relative; overflow: hidden; margin-top: 18px; padding: 20px 18px 18px; border-radius: 24px; border: 1.5px solid rgba(255,90,78,.8);
+    background: radial-gradient(120% 90% at 100% 0%, rgba(255,90,78,.28), transparent 60%), linear-gradient(160deg, #331B17, #1F1312 70%);
+    box-shadow: 0 0 0 1px rgba(255,90,78,.2), 0 0 40px rgba(255,90,78,.22); }
+  .dropcard::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
+    border: 2px solid rgba(255,90,78,.35); box-shadow: 0 0 0 22px rgba(255,90,78,.08), 0 0 0 46px rgba(255,90,78,.05); animation: buzz 2.4s ease-out infinite; pointer-events: none; }
+  @keyframes buzz { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+  .dropcard .kick { font: 700 13px/1 var(--sign); color: var(--red-light); text-shadow: 0 0 2px var(--red), 0 0 10px rgba(255,90,78,.7); }
+  .dropcard h2 { font: 400 clamp(52px, 15vw, 72px)/.9 var(--shout); text-transform: uppercase; letter-spacing: .5px; margin-top: 10px; color: var(--text); }
+  .dropcard h2 .lit { color: var(--red); text-shadow: var(--glow-red), 0 0 34px rgba(255,90,78,.45); }
+  .dropcard .line { margin-top: 10px; font-size: 16px; line-height: 1.4; max-width: 30ch; position: relative; z-index: 1; }
+  .reach { margin-top: 16px; }
+  .reach .rl { font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .reach .rn { display: block; font: 400 clamp(64px, 20vw, 96px)/.95 var(--shout); color: var(--red); letter-spacing: .5px; font-variant-numeric: tabular-nums;
+    text-shadow: var(--glow-red), -1.5px 0 rgba(242,179,61,.35), 1.5px 0 rgba(255,192,188,.25); animation: glitch 7s steps(1) infinite; }
+  .reach .rs { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .dropcard .btn { margin-top: 16px; position: relative; z-index: 1; }
+  .why { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,192,188,.07); box-shadow: inset 0 0 0 1px rgba(255,192,188,.3); color: var(--red-light); font-size: 15px; }
+  .why small { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .droprules { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
+  .droprules b { color: var(--gold-light); font-weight: 600; }
+  .demo-tag { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; background: var(--gold-dim); color: var(--gold-light); font: 700 11px/1.4 var(--body); letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; }
+
+  /* LIVE NOW (flow panel 4) */
+  .livecard { margin-top: 18px; padding: 18px; border-radius: 24px; border: 1.5px solid rgba(255,90,78,.8); background: linear-gradient(160deg, #2A1A17, var(--raised) 60%);
+    box-shadow: 0 0 0 1px rgba(255,90,78,.2), 0 0 34px rgba(255,90,78,.2); }
+  .livecard .lh { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .livecard h2 { font: 400 44px/.95 var(--shout); text-transform: uppercase; letter-spacing: .5px; margin-top: 6px; }
+  .livecard h2 .lit { color: var(--red); text-shadow: var(--glow-red); }
+  .livecard .deal { margin-top: 8px; font-weight: 700; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+  .livecard .cd { text-align: right; flex: none; }
+  .livecard .cd b { display: block; font: 400 40px/1 var(--shout); color: var(--gold); letter-spacing: .5px; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(242,179,61,.6); }
+  .livecard .cd span { color: var(--muted); font-size: 12px; }
+  .livecard .kpis { margin-top: 14px; }
+  .livecard .kpi .sn { font-size: 46px; }
+  .livecard .fresh { color: var(--muted); font-size: 12.5px; margin-top: 12px; }
+  .pastdrops { margin-top: 14px; }
+  .pastdrops .stat .n { font-size: 22px; }
+
+  /* Lock-screen notification preview (flow panel 2) */
+  .lockscreen { border-radius: 26px; padding: 22px 14px 16px; text-align: center; overflow: hidden;
+    background: radial-gradient(90% 60% at 50% 0%, rgba(255,90,78,.18), transparent 70%), linear-gradient(180deg, #2B1C19, #120C0B); box-shadow: inset 0 0 0 1px var(--line); }
+  .lockscreen .lt { font: 600 54px/1 var(--body); letter-spacing: -1px; color: #fff; }
+  .lockscreen .ld { color: rgba(255,255,255,.75); font-size: 14px; margin-top: 4px; }
+  .notif { margin-top: 18px; text-align: left; border-radius: 18px; padding: 11px 13px 12px; background: rgba(236,230,228,.9); color: #141010;
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .notif .nh { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(20,16,16,.6); }
+  .notif .nh img { width: 20px; height: 20px; border-radius: 5px; flex: none; }
+  .notif .nh b { color: #141010; font-weight: 600; flex: 1; }
+  .notif .nt { font-weight: 700; font-size: 15px; margin-top: 6px; line-height: 1.3; overflow-wrap: anywhere; }
+  .notif .nb { font-size: 14px; line-height: 1.35; margin-top: 1px; overflow-wrap: anywhere; }
+  .notif.solo { margin-top: 0; }
+
+  /* FLASH DEAL card in the app (flow panel 3) */
+  .flash { padding: 16px; border-radius: 20px; background: var(--night); border: 1.5px solid var(--red); box-shadow: 0 0 22px rgba(255,90,78,.3); }
+  .flash .fp { font: 400 34px/1 var(--shout); text-transform: uppercase; letter-spacing: .4px; overflow-wrap: anywhere; }
+  .flash .fh { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .flash .ftag { display: inline-block; margin-top: 12px; padding: 5px 9px 4px; border-radius: 7px; background: var(--red); color: #1A0E0C; font: 400 16px/1 var(--shout); letter-spacing: .6px; text-transform: uppercase; box-shadow: 0 0 12px rgba(255,90,78,.5); }
+  .flash h4 { margin: 10px 0 0; font-size: 20px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+  .flash h4.ph { color: #6E5F5B; }
+  .flash .ft { color: var(--muted); font-size: 14px; margin-top: 3px; overflow-wrap: anywhere; }
+  .flash .fc { margin-top: 10px; font: 400 48px/1 var(--shout); color: var(--gold); letter-spacing: .5px; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(242,179,61,.6); }
+  .flash .fl { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .flash .fu { margin-top: 12px; min-height: 48px; border-radius: 14px; background: var(--red); color: #1A0E0C; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(255,90,78,.3); }
+  .flash .fd { margin-top: 8px; min-height: 44px; border-radius: 14px; color: var(--gold); font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px rgba(242,179,61,.7); }
+  .pv-pair { display: grid; gap: 12px; }
+
+  /* Spots billboard card (the app's swipe deck) and the top of a place's deal sheet */
+  .bill { position: relative; overflow: hidden; border-radius: 22px; aspect-ratio: 4 / 5; background: var(--night); box-shadow: inset 0 0 0 1px var(--line); }
+  .bill .art { position: absolute; inset: 0 0 32%; background:
+      radial-gradient(40% 34% at 50% 48%, rgba(255,227,168,.95), rgba(242,179,61,.75) 40%, rgba(242,179,61,0) 72%),
+      radial-gradient(70% 60% at 50% 55%, rgba(184,110,20,.55), transparent 70%),
+      repeating-linear-gradient(120deg, rgba(242,179,61,.07) 0 2px, transparent 2px 16px), #2A1A0C; }
+  .bill .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bill .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, var(--night)); }
+  .bill .bt { position: absolute; right: 14px; top: 12px; font: 400 21px/1 var(--shout); color: var(--gold); text-transform: uppercase; letter-spacing: .3px;
+    text-shadow: 0 0 10px rgba(242,179,61,.6), 0 0 6px rgba(0,0,0,.9), 0 0 2px #000; }
+  .bill .bb { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+  .bill .bn { font: 400 44px/.92 var(--shout); color: var(--red); text-transform: uppercase; letter-spacing: .3px; text-shadow: 0 0 12px rgba(255,90,78,.55); overflow-wrap: anywhere; }
+  .bill .bd { font-weight: 700; font-size: 24px; line-height: 1.12; margin-top: 6px; overflow-wrap: anywhere; }
+  .bill .bd.ph { color: #6E5F5B; }
+  .bill .bh { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .dsheet { border-radius: 22px; overflow: hidden; background: var(--night); box-shadow: inset 0 0 0 1px var(--line); }
+  .dsheet .dtop { position: relative; padding: 18px 16px 6px; min-height: 96px; }
+  .dsheet .dtop img { position: absolute; right: 0; top: 0; width: 70%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); opacity: .8; }
+  .dsheet .dn { position: relative; font: 400 34px/1 var(--shout); text-transform: uppercase; letter-spacing: .3px; overflow-wrap: anywhere; }
+  .dsheet .dh { position: relative; color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .dsheet .dcard { margin: 10px 12px 14px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--raised); }
+  .dsheet .dcard.on { border-color: rgba(255,90,78,.7); box-shadow: 0 0 18px rgba(255,90,78,.18); }
+  .dsheet .pill { display: inline-block; padding: 4px 10px; border-radius: 10px; font-weight: 700; font-size: 13px; background: var(--gold-dim); color: var(--gold-light); }
+  .dsheet .pill.on { background: rgba(255,90,78,.15); color: var(--red-light); }
+  .dsheet ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+  .dsheet li { overflow-wrap: anywhere; }
+  .dsheet li.ph { color: #6E5F5B; }
+  .lp-grid { display: grid; gap: 12px; }
+
+  /* Signed-out: what people see (examples) */
+  .examples { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 18px -20px 0; padding: 2px 20px 8px; scroll-snap-type: x mandatory; }
+  .examples::-webkit-scrollbar { display: none; }
+  .examples > figure { flex: none; width: min(76vw, 280px); margin: 0; scroll-snap-align: start; }
+  .examples figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .examples figcaption b { color: var(--text); font-weight: 600; }
+  .ex-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-light); background: var(--gold-dim); border-radius: 6px; padding: 2px 6px; margin-bottom: 8px; }
+  .plan li .new { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 6px; border-radius: 6px; background: var(--red); color: #1A0E0C; }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
   @media (min-width: 760px) {
     main { padding-top: calc(var(--top) + 48px); }
@@ -382,6 +487,7 @@
     .steps li { grid-template-columns: 1fr; }
     .steps .num { text-align: left; }
     .plans { grid-template-columns: 1fr 1fr; }
+    .lp-grid, .pv-pair { grid-template-columns: 1fr 1fr; align-items: start; }
     body.out main { max-width: 860px; }
     body.out .hero .lead { max-width: 40ch; }
     body.out .hero .cta { grid-template-columns: 1fr 1fr; max-width: 520px; }
@@ -498,6 +604,10 @@
     // The owner's own photo for their place (owner-photo, Dec 21): what's live now, theirs waiting, and sending one.
     photoStatus: (v) => fn('owner-photo', { action: 'status', venue_id: v }, true),
     sendPhoto: (v, image) => fn('owner-photo', { action: 'upload', venue_id: v, image }, true),
+    // Drops (Dec 21, owner-drop): who a Drop would reach now, sending one, and the last 10 with their numbers.
+    dropReach: (v) => fn('owner-drop', { action: 'reach', venue_id: v }, true),
+    dropSend: (v, d) => fn('owner-drop', { action: 'send', venue_id: v, title: d.title, terms: d.terms || null, minutes: d.minutes, cap: d.cap }, true),
+    dropStats: (v) => fn('owner-drop', { action: 'stats', venue_id: v }, true).then((r) => (Array.isArray(r) ? r : r.drops || [])),
   };
 
   // Server functions (claim checks and approvals). Signed-in calls send the owner's token.
@@ -560,7 +670,40 @@
       sendPhoto: (v, image) => new Promise((r) => setTimeout(() => {
         demoPhoto = { ...demoPhoto, waiting: { url: 'data:image/jpeg;base64,' + image, created_at: new Date().toISOString() } }; r({ ok: true });
       }, 900)),
+      // Drops, faked: 1,240 nearby, one past Drop last week, and a sent one whose numbers climb while you watch.
+      // ?demo&drop=live starts with one already running.
+      dropReach: () => wait(demoDrops.some((x) => sameDay(x.starts_at)) ? { reach: 1240, canSend: false, why: 'You sent one today. You can send 1 a day and 3 a week.', nextAt: tomorrow11() } : { reach: 1240, canSend: true }),
+      dropSend: (v, d) => {
+        if (DRINK_RX.test(d.title + ' ' + (d.terms || ''))) return Promise.reject(new Error('Drops are food only. Drink deals belong in your happy hour listing.'));
+        demoDrops.unshift({ id: 'dd' + Math.random(), title: d.title, terms: d.terms, starts_at: new Date().toISOString(), ends_at: new Date(Date.now() + d.minutes * 60e3).toISOString(), cap: d.cap, sent: 1240 });
+        // Like the server: a Drop is also an offer row (the page hides it from the normal offers list).
+        const last = demoDrops[0]; offers.unshift({ id: 'do' + Math.random(), title: last.title, terms: last.terms, starts_at: last.starts_at, ends_at: last.ends_at, daily_cap: d.cap, total_cap: d.cap, active: true, event_id: null, used_today: 0, used_total: 0 });
+        return new Promise((r) => setTimeout(() => r({ sent: 1240 }), 900));
+      },
+      dropStats: () => wait(demoDrops.map(demoDropNumbers)),
     };
+  }
+
+  const DRINK_RX = /\b(beer|wine|cocktail|shot|drink|margarita|marg|mimosa|sangria|whiskey|vodka|tequila|bourbon|pint|draft|seltzer|booze|alcohol)s?\b/i;
+  const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString();
+  const tomorrow11 = () => { const d = new Date(Date.now() + DAY); d.setHours(11, 0, 0, 0); return d.toISOString(); };
+  const demoDrops = DEMO ? [
+    { id: 'dp1', title: 'Half off any appetizer', terms: 'Dine in.', starts_at: new Date(Date.now() - 6 * DAY - 3 * 3600e3).toISOString(),
+      ends_at: new Date(Date.now() - 6 * DAY - 3600e3).toISOString(), cap: 30, sent: 980, done: { opened: 151, directions: 30, rides: 6, used: 24 } },
+  ] : [];
+  if (DEMO && new URLSearchParams(location.search).get('drop') === 'live') {
+    demoDrops.unshift({ id: 'dd0', title: 'Free chips & queso with any entree', terms: 'Dine in. One per table.', starts_at: new Date(Date.now() - 18 * 60e3).toISOString(),
+      ends_at: new Date(Date.now() + 102 * 60e3).toISOString(), cap: 30, sent: 1240 });
+  }
+  // Numbers that grow like a real Drop: most opens in the first 20 minutes, a few come in, some use it.
+  function demoDropNumbers(x) {
+    const live = new Date(x.ends_at) > Date.now();
+    const base = { title: x.title, terms: x.terms, starts_at: x.starts_at, ends_at: x.ends_at, cap: x.cap, sent: x.sent, live };
+    if (x.done) return { ...base, ...x.done };
+    const m = (Date.now() - new Date(x.starts_at)) / 60000 + 12;
+    const opened = Math.round(212 * (1 - Math.exp(-m / 9)));
+    const used = Math.min(x.cap || 999, Math.round(opened * 0.04 * Math.min(1, m / 25) + (m > 6 ? 2 : 0)));
+    return { ...base, opened, directions: Math.round(opened * 0.19), rides: Math.round(opened * 0.03), used };
   }
 
   // A made-up picture for the demo (drawn here, nothing loaded): a warm room with a neon sign.
@@ -610,6 +753,19 @@
         </ol>
       </section>
 
+      <section class="sect" aria-labelledby="h-see">
+        <h2 id="h-see">What people <span class="lit">see</span></h2>
+        <p class="sub">Examples, so you know what you're getting. Swipe.</p>
+        <div class="examples">
+          <figure><span class="ex-tag">Example</span>${billCard({ name: 'Jasper\'s', deal: 'Free chips & queso', time: 'Till 6pm', hood: 'Midtown · 0.8 mi' })}
+            <figcaption><b>Your happy hour on Spots.</b> The big card people swipe through.</figcaption></figure>
+          <figure><span class="ex-tag">Example</span><div class="lockscreen"><p class="lt">3:02</p><p class="ld">Monday</p>${notifCard('Jasper\'s', 'Free chips & queso with any entree. Till 5pm, 0.8 mi away.')}</div>
+            <figcaption><b>A Drop on their lock screen.</b> Only people nearby who turned on deal alerts.</figcaption></figure>
+          <figure><span class="ex-tag">Example</span>${flashCard({ name: 'Jasper\'s', hood: 'Midtown · 0.8 mi', title: 'Free chips & queso with any entree', terms: 'Dine in. One per table.', left: '1:58:41', cap: '22 of 30 left' })}
+            <figcaption><b>What they see when they tap it.</b> A countdown and Use it now.</figcaption></figure>
+        </div>
+      </section>
+
       <section class="sect" aria-labelledby="h-free">
         <h2 id="h-free">What it <span class="lit">costs</span></h2>
         <div class="plans">
@@ -623,13 +779,13 @@
               <li><div><b>Food offers.</b> <span>A reason to pick you tonight.</span></div></li>
               <li><div><b>Pass checks.</b> <span>Know a pass is real in a second.</span></div></li>
               <li><div><b>Your numbers.</b> <span>See what's working, week by week.</span></div></li>
+              <li><div><b>Drops.</b><span class="new">Here now</span> <span>A slow afternoon? Send a flash deal and people near you who turned on deal alerts get a buzz. Free while Bopsy is starting out.</span></div></li>
             </ul>
           </div>
           <div class="plan soon">
             <div class="ph"><b>Coming soon</b><em>Optional</em></div>
             <ul>
               <li><div><b>Featured.</b> <span>The big billboard at the top of Bopsy for a month, labeled Featured.</span></div></li>
-              <li><div><b>Drops.</b> <span>A heads-up to people nearby who turned on deals. Limited, so nobody gets spammed.</span></div></li>
             </ul>
             <p class="fine">No prices yet. Nothing is charged today, and being listed is never paid.</p>
           </div>
@@ -774,6 +930,7 @@
     if (tab === 'admin') { location.replace('../admin/'); return; }
     $tabs.hidden = false;
     if (!['offers', 'check', 'numbers', 'listing'].includes(tab)) tab = 'offers';
+    stopDrops();
     S.tab = tab; history.replaceState(null, '', '#' + tab);
     $tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     window.scrollTo(0, 0);
@@ -791,15 +948,22 @@
   }
   async function viewOffers() {
     $app.innerHTML = header() + '<div class="loading"><div class="spin"></div></div>'; bindHeader();
-    try { [S.offers, S.events] = await Promise.all([api.offers(S.venue), EVENTS_ON ? api.events(S.venue) : Promise.resolve([])]); }
+    let drops = null;
+    try { [S.offers, S.events, drops] = await Promise.all([api.offers(S.venue), EVENTS_ON ? api.events(S.venue) : Promise.resolve([]), api.dropStats(S.venue).catch(() => null)]); }
     catch (e) { return fatal(e.message); }
     if (S.tab !== 'offers') return;
-    const live = S.offers.filter((o) => new Date(o.ends_at) > Date.now());
-    const past = S.offers.filter((o) => new Date(o.ends_at) <= Date.now());
+    // A Drop is an offer on the server too (owner_offers lists it, unflagged). Those show under the Drops card,
+    // so leave out any offer whose title and end match a Drop. They don't count toward the 3 at once.
+    if (Array.isArray(drops)) { D.stats = drops; D.venue = S.venue; }
+    const isDrop = (o) => Array.isArray(drops) && drops.some((x) => x.title === o.title && Math.abs(new Date(x.ends_at || x.ends) - new Date(o.ends_at)) < 120000);
+    const plain = S.offers.filter((o) => !isDrop(o));
+    const live = plain.filter((o) => new Date(o.ends_at) > Date.now());
+    const past = plain.filter((o) => new Date(o.ends_at) <= Date.now());
     const ev = S.events[0];
     // Same count the server uses: active and not ended (3 at once).
     const slotsUsed = live.filter((o) => o.active).length;
     $app.innerHTML = header() + `
+      <div id="drop-box">${D.loaded && D.venue === S.venue ? '' : '<div class="dropcard"><p class="kick">bopsy drops</p><h2>Send a <span class="lit">Drop</span></h2><p class="line">' + DROP_LINE + '</p><div class="loading" style="padding:24px 0"><div class="spin"></div></div></div>'}</div>
       ${ev ? `<div class="card on" style="margin-top:18px"><span class="tag on">${esc(ev.title)}</span>
         <p style="margin-top:6px">${new Date(ev.starts_at) > Date.now() ? `Starts ${dayWord(new Date(ev.starts_at))}` : `On now until ${dayWord(new Date(ev.ends_at))}`}. Offers in it get the banner on everyone's Now screen.</p></div>` : ''}
       <h2 class="title">your offers</h2>
@@ -820,6 +984,8 @@
       ${past.length ? `<h2 class="title" style="font-size:20px">ended</h2><div class="past">${past.slice(0, 8).map(pastRow).join('')}</div>` : ''}
     `;
     bindHeader();
+    if (D.loaded && D.venue === S.venue) drawDrops();
+    mountDrops(true);
     document.getElementById('new').onclick = () => offerSheet(null);
     $app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => offerSheet(S.offers.find((o) => o.id === b.dataset.edit))));
     $app.querySelectorAll('[data-pause]').forEach((b) => (b.onclick = async () => {
@@ -841,8 +1007,9 @@
       <h3>${esc(o.title)}</h3>
       ${o.terms ? `<p class="terms">${esc(o.terms)}</p>` : ''}
       <div class="meter">
-        <div class="top2"><span class="big ${o.used_today ? '' : 'zero'}">${o.used_today}<small>${cap ? `of ${cap} ` : ''}used today</small></span><span class="all"><b>${o.used_total}</b>in all</span></div>
-        ${cap ? `<div class="bar"><div class="fill" style="width:${pct}%"></div></div>` : ''}
+        <div class="top2">${o.used_today > 0 ? `<span class="big">${o.used_today}<small>${cap ? `of ${cap} ` : ''}used today</small></span>`
+          : `<span class="tag ${st.key === 'on' ? 'on' : ''}">${st.key === 'on' ? 'Live now' : ''}</span>`}${o.used_total > 0 ? `<span class="all"><b>${o.used_total}</b>in all</span>` : ''}</div>
+        ${cap && o.used_today > 0 ? `<div class="bar"><div class="fill" style="width:${pct}%"></div></div>` : ''}
       </div>
       <p class="until">Until ${esc(when(new Date(o.ends_at)))}${o.total_cap ? `, ${o.total_cap} in all` : ''}</p>
       <div class="row actions">
@@ -853,7 +1020,7 @@
     </article>`;
   }
   function pastRow(o) {
-    return `<div class="stat"><div><div class="what">${esc(o.title)}</div><div class="sub">Ended ${esc(dayWord(new Date(o.ends_at)))}</div></div><div class="n">${o.used_total}<div class="sub" style="font-family:var(--body)">used</div></div></div>`;
+    return `<div class="stat"><div><div class="what">${esc(o.title)}</div><div class="sub">Ended ${esc(dayWord(new Date(o.ends_at)))}</div></div>${o.used_total > 0 ? `<div class="n">${o.used_total}<div class="sub" style="font-family:var(--body)">used</div></div>` : ''}</div>`;
   }
   // The offer card as people see it in the app (src/components/OfferCard.tsx).
   function appCard(p) {
@@ -864,6 +1031,232 @@
       <p class="w" data-pv="when">${esc(p.when)}</p>
       <div class="use" aria-hidden="true">Use it now</div>
     </div>`;
+  }
+
+  // ---------- What people see in the app: the pieces the previews and examples are built from.
+  // Spots billboard card (NowDeck): picture on top, name in red Anton, the short deal in white, gold time top right.
+  function billCard(p) {
+    return `<div class="bill" aria-label="How your place looks on Spots">
+      <div class="art">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ''}</div>
+      <span class="bt" data-bv="time">${esc(p.time || '')}</span>
+      <div class="bb"><p class="bn" data-bv="name">${esc(p.name)}</p><p class="bd ${p.ph ? 'ph' : ''}" data-bv="deal">${esc(p.deal)}</p><p class="bh" data-bv="hood">${esc(p.hood || '')}</p></div>
+    </div>`;
+  }
+  // The push on the lock screen, worded like the owner-drop function sends it.
+  function notifCard(place, body, solo) {
+    return `<div class="notif ${solo ? 'solo' : ''}"><div class="nh"><img src="icon-180.png" alt=""><b>Bopsy</b><span>now</span></div>
+      <p class="nt" data-nv="title">Flash deal at ${esc(place)}</p><p class="nb" data-nv="body">${esc(body)}</p></div>`;
+  }
+  // The FLASH DEAL card at the top of the place's page in the app.
+  function flashCard(p) {
+    return `<div class="flash" aria-label="How your Drop looks in the app">
+      <p class="fp">${esc(p.name)}</p><p class="fh">${esc(p.hood || '')}</p>
+      <span class="ftag">Flash deal</span>
+      <h4 class="${p.ph ? 'ph' : ''}" data-fv="title">${esc(p.title)}</h4>
+      <p class="ft" data-fv="terms" ${p.terms ? '' : 'hidden'}>${esc(p.terms || '')}</p>
+      <p class="fc" data-fv="left">${esc(p.left)}</p><p class="fl" data-fv="cap">left${p.cap ? ` · ${esc(p.cap)}` : ''}</p>
+      <div class="fu" aria-hidden="true">Use it now</div><div class="fd" aria-hidden="true">Directions</div>
+    </div>`;
+  }
+  const hms = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 3600)}:${String(Math.floor((t % 3600) / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+  const myName = () => (DEMO ? 'Your restaurant' : placeName(S.venue));
+  const myHood = () => (DEMO ? 'Midtown' : (VENUES[S.venue] && VENUES[S.venue][1]) || '');
+  const myTown = () => { const v = S.venues.find((x) => x.venue_id === S.venue); return (v && TOWNS[v.city]) || (VENUES[S.venue] && TOWNS[VENUES[S.venue][4]]) || 'your town'; };
+  const dealLine = (t) => String(t || '').trim().replace(/[.!\s]+$/, '');
+
+  // ---------- Drops: a flash deal pushed to people near you who turned on deal alerts (owner-drop, Dec 21).
+  // Rules live on the server: 1 a day and 3 a week per place, food only, 11am to 9pm in the town's time,
+  // each person gets at most 1 a day. Free while Bopsy is starting out.
+  const DROP_RULES = '<b>1 Drop a day, 3 a week.</b> Food only. Goes out 11am to 9pm. Each person gets at most 1 a day.<br>Free while Bopsy is starting out.';
+  const DROP_LINE = 'A slow afternoon? Send a Drop and people near you get a buzz.';
+  const LENGTHS = [[30, '30 min'], [60, '1 hour'], [120, '2 hours'], [180, '3 hours']];
+  const CAPS = [[15, '15'], [30, '30'], [50, '50'], [null, 'No limit']];
+  const DROP_IDEAS = ['Free chips & queso with any entree', 'Half off any appetizer', 'Free dessert with two entrees', '$5 off any shareable plate', 'Free side of fries'];
+  const DROP_FINE = ['Dine in. One per table.', 'Dine in.', 'One per guest.', 'With any entree.'];
+  const D = { reach: null, stats: null, timers: [] };
+  function stopDrops() { D.timers.forEach(clearInterval); D.timers = []; }
+  const whyHtml = (r) => {
+    if (!r || r.canSend !== false) return '';
+    const next = r.nextAt && !isNaN(new Date(r.nextAt)) ? `<small>Next one: ${esc(when(new Date(r.nextAt)))}.</small>` : '';
+    return `<p class="why" role="status">${esc(r.why || 'You can\'t send a Drop right now.')}${next}</p>`;
+  };
+  // A 0 is never shown big: the server's why says it kindly ("Nobody within 5 miles has deal alerts on yet").
+  const reachNum = (r) => (r && typeof r.reach === 'number' && isFinite(r.reach) && r.reach > 0 ? r.reach : null);
+
+  async function mountDrops(fresh) {
+    const box = document.getElementById('drop-box'); if (!box) return;
+    const v = S.venue;
+    if (fresh || !D.loaded || D.venue !== v) {
+      const [r, st] = await Promise.allSettled([api.dropReach(v), api.dropStats(v)]);
+      if (S.venue !== v || S.tab !== 'offers') return;
+      D.venue = v; D.loaded = true;
+      D.reach = r.status === 'fulfilled' ? r.value : { error: r.reason?.message || 'error' };
+      D.stats = st.status === 'fulfilled' ? st.value : null;
+    }
+    drawDrops();
+  }
+  function drawDrops() {
+    const box = document.getElementById('drop-box'); if (!box) return;
+    stopDrops();
+    const R = D.reach || {}, n = reachNum(R);
+    const all = Array.isArray(D.stats) ? D.stats : [];
+    const live = all.find((x) => x.live !== false && new Date(x.ends_at || x.ends) > Date.now() && (x.live || new Date(x.starts_at || x.starts) <= Date.now()));
+    const past = all.filter((x) => x !== live).slice(0, 10);
+    const demoTag = DEMO ? '<span class="demo-tag">Demo</span>' : '';
+    const sendCard = `<section class="dropcard" aria-labelledby="h-drop">
+        <p class="kick">bopsy drops${demoTag}</p>
+        <h2 id="h-drop">Send a <span class="lit">Drop</span></h2>
+        <p class="line">${DROP_LINE}</p>
+        ${n != null ? `<div class="reach"><p class="rl">Reaches right now</p><span class="rn">${n.toLocaleString()}</span>
+          <p class="rs">${n === 1 ? 'person' : 'people'} in ${esc(myTown())} with deal alerts on, within 5 miles</p></div>`
+          : R.error ? '<p class="rs muted small" style="margin-top:12px">Couldn\'t count who\'s near right now. You can still set one up and see how it looks.</p>' : ''}
+        ${whyHtml(R)}
+        <button class="btn huge" id="drop-new">${live ? 'See how a Drop looks' : 'Send a Drop'}</button>
+        <p class="droprules">${DROP_RULES}</p>
+      </section>`;
+    box.innerHTML = (live ? liveCard(live) : '') + sendCard + (past.length ? `
+      <h2 class="title" style="font-size:20px">past drops</h2>
+      <div class="past pastdrops">${past.map((x) => `<div class="stat"><div><div class="what">${esc(x.title)}</div>
+        <div class="sub">${esc(dayWord(new Date(x.starts_at || x.starts)))} · Reached ${Number(x.sent || 0).toLocaleString()}</div></div>
+        ${x.used > 0 ? `<div class="n">${Number(x.used).toLocaleString()}<div class="sub" style="font-family:var(--body)">came in</div></div>` : ''}</div>`).join('')}</div>` : '');
+    document.getElementById('drop-new').onclick = () => dropSheet();
+    if (live) {
+      const end = new Date(live.ends_at || live.ends);
+      const tick = () => {
+        const el = document.getElementById('live-cd');
+        if (!el) { stopDrops(); return; }
+        const left = end - Date.now(); el.textContent = hms(left);
+        if (left <= 0) { stopDrops(); mountDrops(true); }
+      };
+      tick();
+      D.timers.push(setInterval(tick, 1000));
+      // Fresh numbers every 30 s while it runs.
+      D.timers.push(setInterval(async () => {
+        if (!document.getElementById('live-cd')) { stopDrops(); return; }
+        try { const st = await api.dropStats(S.venue); if (!document.getElementById('live-cd')) return; D.stats = st; drawDrops(); } catch { /* keep the last numbers */ }
+      }, 30000));
+    }
+  }
+  function liveCard(x) {
+    const k = (label, v, lit, wide) => `<div class="kpi ${lit ? 'lit' : ''} ${wide ? 'wide' : ''}"><div class="sl">${label}</div><span class="sn">${Number(v || 0).toLocaleString()}</span></div>`;
+    const cap = x.cap ? ` · first ${x.cap} get it` : '';
+    return `<section class="livecard" aria-labelledby="h-live">
+      <div class="lh"><div><span class="tag on">Your drop${DEMO ? ' (demo)' : ''}</span><h2 id="h-live">Live <span class="lit">now</span></h2></div>
+        <div class="cd"><b id="live-cd">${hms(new Date(x.ends_at || x.ends) - Date.now())}</b><span>left · till ${esc(clock(new Date(x.ends_at || x.ends)))}</span></div></div>
+      <p class="deal">${esc(x.title)}</p>${x.terms ? `<p class="terms muted small">${esc(x.terms)}${esc(cap)}</p>` : cap ? `<p class="muted small">${esc(cap.slice(3))}</p>` : ''}
+      <div class="kpis">${k('Reached', x.sent, true, !(x.used > 0))}${x.used > 0 ? k('Came in with it', x.used, true) : ''}</div>
+      <p class="fresh">Updates every 30 seconds.</p>
+    </section>`;
+  }
+
+  // Compose: the deal, fine print, how long, how many, then both previews and who it reaches. f keeps what's typed.
+  function dropSheet(prev) {
+    const f = prev || { title: '', terms: 'Dine in. One per table.', minutes: 120, cap: 30 };
+    const R = D.reach || {}, n = reachNum(R);
+    const can = R.canSend === true || (DEMO && R.canSend !== false);
+    const blocked = R.canSend === false ? whyHtml(R) : (!can ? '<p class="why" role="status">Drops can\'t go out right now. Try again in a bit.</p>' : '');
+    openSheet(`
+      <div class="head"><button id="x">Cancel</button><span class="muted small">Takes 30 seconds${DEMO ? ' · Demo' : ''}</span></div>
+      <h2 class="sheet-title">Send a <span class="lit">Drop</span></h2>
+      <p class="muted" style="margin-top:8px">${DROP_LINE}</p>
+      <form id="f-drop" novalidate>
+        <div class="step-h"><i>1</i><div><b>The deal</b><span>Short. This is what buzzes their phone.</span></div></div>
+        <input type="text" id="d-title" maxlength="80" placeholder="Free chips & queso with any entree" value="${esc(f.title)}" autocomplete="off" enterkeyhint="next" aria-label="The deal">
+        <div class="ideas" role="group" aria-label="Ideas">${DROP_IDEAS.map((t) => `<button type="button" class="chip" data-di="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <div class="foodonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <span><b>Food only.</b> State alcohol rules limit drink discounts, so drink deals stay in your happy hour listing.</span></div>
+
+        <div class="step-h"><i>2</i><div><b>Fine print</b><span>So staff and guests are on the same page.</span></div></div>
+        <input type="text" id="d-terms" maxlength="240" placeholder="Dine in. One per table." value="${esc(f.terms)}" autocomplete="off" enterkeyhint="done" aria-label="Fine print">
+        <div class="ideas" role="group" aria-label="Fine print ideas">${DROP_FINE.map((t) => `<button type="button" class="chip" data-df="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+
+        <div class="step-h"><i>3</i><div><b>How long</b><span>It starts the moment you send it.</span></div></div>
+        <div class="chips" id="d-len">${LENGTHS.map(([m, l]) => `<button type="button" class="chip" data-m="${m}" aria-pressed="${f.minutes === m}">${l}</button>`).join('')}</div>
+        <p class="when" id="d-till"></p>
+
+        <div class="step-h"><i>4</i><div><b>How many</b><span>The first ones to tap Use it now get it. Then it says all gone.</span></div></div>
+        <div class="chips" id="d-cap">${CAPS.map(([c, l]) => `<button type="button" class="chip" data-c="${c ?? ''}" aria-pressed="${f.cap === c}">${l}</button>`).join('')}</div>
+
+        <div class="preview-wrap" style="margin-top:26px"><p class="preview-lab"><span>On their lock screen</span><span>Live preview</span></p>
+          <div class="pv-pair">
+            <div class="lockscreen"><p class="lt" id="d-clock"></p><p class="ld" id="d-date"></p>${notifCard(myName(), '')}</div>
+            <div>${flashCard({ name: myName(), hood: `${myHood() ? myHood() + ' · ' : ''}0.8 mi`, title: '', ph: true, terms: f.terms, left: '', cap: '' })}
+              <p class="muted small" style="margin-top:8px">What they see when they tap it. 0.8 mi is an example: each person sees their own distance.</p></div>
+          </div></div>
+
+        <div class="reach" style="margin-top:24px">
+          ${n != null ? `<p class="rl">Reaches</p><span class="rn">${n.toLocaleString()}</span><p class="rs">${n === 1 ? 'person' : 'people'} in ${esc(myTown())} with deal alerts on, within 5 miles</p>`
+            : `<p class="rl">Reaches</p><p class="rs">Everyone within 5 miles who turned on deal alerts.${R.reach === 0 ? '' : ' We couldn\'t count them right now.'}</p>`}
+        </div>
+        ${blocked}
+        <p class="droprules" style="text-align:left">${DROP_RULES}</p>
+        <p class="err" id="d-err"></p>
+      </form>
+      <div class="foot"><div class="in2"><button class="btn huge" id="d-go" ${can ? '' : 'disabled'}>${n != null ? `Send to ${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}` : 'Send the Drop'}</button></div></div>`);
+
+    const $ = (id) => document.getElementById(id);
+    const draw = () => {
+      f.title = $('d-title').value; f.terms = $('d-terms').value;
+      const end = new Date(Date.now() + f.minutes * 60e3);
+      const t = dealLine(f.title);
+      $('d-till').textContent = `Now till ${clock(end)}`;
+      const now = new Date();
+      $('d-clock').textContent = clock(now).replace(/(am|pm)$/, '').replace(/^(\d+)$/, '$1:00');
+      $('d-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      document.querySelector('[data-nv=body]').textContent = `${t || 'Your deal'}. Till ${clock(end)}, 0.8 mi away.`;
+      const ft = document.querySelector('[data-fv=title]'); ft.textContent = f.title.trim() || 'Free chips & queso with any entree'; ft.classList.toggle('ph', !f.title.trim());
+      const fterms = document.querySelector('[data-fv=terms]'); fterms.textContent = f.terms.trim(); fterms.hidden = !f.terms.trim();
+      document.querySelector('[data-fv=left]').textContent = hms(f.minutes * 60e3);
+      document.querySelector('[data-fv=cap]').textContent = f.cap ? `left · ${f.cap} of ${f.cap} left` : 'left';
+    };
+    const fill = (id, v) => { $(id).value = v; draw(); };
+    document.querySelectorAll('[data-di]').forEach((b) => (b.onclick = () => fill('d-title', b.dataset.di)));
+    document.querySelectorAll('[data-df]').forEach((b) => (b.onclick = () => fill('d-terms', b.dataset.df)));
+    $('d-title').addEventListener('input', draw); $('d-terms').addEventListener('input', draw);
+    $('d-len').querySelectorAll('.chip').forEach((c) => (c.onclick = () => { f.minutes = +c.dataset.m; $('d-len').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c))); draw(); }));
+    $('d-cap').querySelectorAll('.chip').forEach((c) => (c.onclick = () => { f.cap = c.dataset.c ? +c.dataset.c : null; $('d-cap').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c))); draw(); }));
+    draw();
+    const clk = setInterval(() => { if (!$('d-clock')) return clearInterval(clk); draw(); }, 15000);
+    $('x').onclick = closeSheet;
+    $('d-go').onclick = () => {
+      draw();
+      const err = $('d-err'); err.textContent = '';
+      const title = f.title.trim();
+      if (title.length < 3) { err.textContent = 'Say what they get.'; $('d-title').focus(); return; }
+      if (DEMO && DRINK_RX.test(title + ' ' + f.terms)) { err.textContent = 'Drops are food only. Drink deals belong in your happy hour listing.'; return; }
+      dropConfirm(f);
+    };
+    if (!prev) setTimeout(() => $('d-title')?.focus(), 280);
+  }
+
+  // Confirm: one last look, and it can't be unsent.
+  function dropConfirm(f) {
+    const n = reachNum(D.reach), end = new Date(Date.now() + f.minutes * 60e3);
+    const who = n != null ? `${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}` : 'everyone near you with deal alerts on';
+    openSheet(`
+      <div class="head"><button id="back">Back</button><span class="muted small">${DEMO ? 'Demo' : ''}</span></div>
+      <h2 class="sheet-title">Send it <span class="lit">now?</span></h2>
+      <p style="margin-top:12px;font-size:18px">This goes to <b>${esc(who)}</b> within 5 miles, right now.</p>
+      <div style="margin-top:18px">${notifCard(myName(), `${dealLine(f.title)}. Till ${clock(end)}, 0.8 mi away.`, true)}</div>
+      <div class="rules">
+        <div><b>${esc(f.title.trim())}</b>${f.terms.trim() ? `<br>${esc(f.terms.trim())}` : ''}</div>
+        <div>Runs now till <b>${esc(clock(end))}</b>. ${f.cap ? `The first <b>${f.cap}</b> get it.` : 'No limit on how many.'}</div>
+      </div>
+      <p class="why" style="margin-top:16px">This goes out now and can't be unsent.</p>
+      <p class="err" id="c-err"></p>
+      <div class="foot"><div class="in2"><button class="btn huge" id="c-send">Send it now</button>
+        <button class="btn quiet slim" style="margin-top:10px" id="c-back">Go back and change it</button></div></div>`);
+    const back = () => dropSheet(f);
+    document.getElementById('back').onclick = back; document.getElementById('c-back').onclick = back;
+    document.getElementById('c-send').onclick = async () => {
+      const b = document.getElementById('c-send'); busy(b, true);
+      try {
+        const r = await api.dropSend(S.venue, { title: f.title.trim(), terms: f.terms.trim(), minutes: f.minutes, cap: f.cap });
+        closeSheet(); D.loaded = false;
+        toast(typeof r?.sent === 'number' ? `Sent to ${r.sent.toLocaleString()} ${r.sent === 1 ? 'person' : 'people'}` : 'Your Drop is out');
+        viewOffers();
+      } catch (e) { busy(b, false); document.getElementById('c-err').textContent = e.message; }
+    };
   }
 
   // New or changed offer, on a full-screen sheet with Save at the thumb.
@@ -1081,29 +1474,23 @@
     const by = Object.fromEntries(S.stats.map((r) => [r.kind, r]));
     const z = { today: 0, week: 0, last_week: 0 };
     const rides = ['waymo', 'uber', 'lyft'].reduce((a, k) => ({ today: a.today + (by[k]?.today || 0), week: a.week + (by[k]?.week || 0), last_week: a.last_week + (by[k]?.last_week || 0) }), z);
-    const rows = [
-      ['Opened your place', 'Looked at your deals in the app', by.view || z],
-      ['Got directions', 'Tapped Get directions', by.directions || z],
-      ['Called a ride', 'Tapped Waymo, Uber or Lyft', rides],
-      ['Saw your offer', 'Your offer card was on their screen', by.offer_view || z],
-      ['Used your offer', 'Tapped Use it now', by.used || z],
-    ];
-    const chg = (r) => {
-      if (!r.last_week) return r.week ? '<span class="chg up">New this week</span>' : '';
+    // Just enough to stay (Zach, Dec 21): page opens big, one "headed your way" line and offers used only when
+    // there are some, and the change only when it's up. Always the real counts, never made up.
+    const sum = (ks, f) => ks.reduce((a, k) => a + (by[k]?.[f] || 0), 0);
+    const look = by.view || z;
+    const way = { week: sum(['directions', ...['waymo', 'uber', 'lyft']], 'week'), last_week: sum(['directions', 'waymo', 'uber', 'lyft'], 'last_week'), today: sum(['directions', 'waymo', 'uber', 'lyft'], 'today') };
+    const used = by.used || z;
+    const up = (r) => {
+      if (!r.last_week) return '';
       const p = Math.round(((r.week - r.last_week) / r.last_week) * 100);
-      return p === 0 ? '<span class="chg">Same as last week</span>' : `<span class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? 'Up' : 'Down'} ${Math.abs(p)}%</span>`;
+      return p > 0 ? `<span class="chg up">Up ${p}%</span>` : '';
     };
-    const why = ['People who opened your page in Bopsy', 'Tapped Get directions to you', 'Tapped Waymo, Uber or Lyft to you', 'Your offer card was on their screen', 'Tapped Use it now, the closest thing to a sure visit'];
-    const kpi = ([what, , r], i) => `<div class="kpi ${i === 0 || i === 4 ? 'wide' : ''} ${i === 0 || (i === 4 && r.week) ? 'lit' : ''}">
-        <div class="sl">${what}</div><span class="sn">${r.week.toLocaleString()}</span>
-        <div class="sh">${why[i]}. ${r.today} today.</div>${chg(r)}</div>`;
+    const line = (label, r) => `<div class="stat"><div><div class="what">${label}</div>${up(r) ? `<div class="sub">${up(r)}</div>` : ''}</div><div class="n">${r.week.toLocaleString()}</div></div>`;
     $app.innerHTML = header() + `
       <h2 class="title">last 7 days</h2>
-      <p class="lede">See what's working. Up and down are compared with the 7 days before.</p>
-      <div class="kpis">${[rows[0], rows[1], rows[2]].map((x, i) => kpi(x, i)).join('')}</div>
-      <h2 class="title" style="font-size:20px">your offers</h2>
-      <div class="kpis">${kpi(rows[4], 4)}${kpi(rows[3], 3).replace('class="kpi ', 'class="kpi wide ')}</div>
-      <p class="note">Counted from the Bopsy app, one per phone per visit to your page. A tap on directions or a ride means they headed your way, not that they came in. Nothing here is guessed.</p>`;
+      <div class="kpis"><div class="kpi wide lit"><div class="sl">People who looked at your place</div><span class="sn">${look.week.toLocaleString()}</span>${up(look)}</div></div>
+      ${way.week > 0 || used.week > 0 ? `<div class="past" style="margin-top:12px">${way.week > 0 ? line('Headed your way', way) : ''}${used.week > 0 ? line('Used your offer', used) : ''}</div>` : ''}
+      <p class="note">Counted from the Bopsy app, one per phone per visit.</p>`;
     bindHeader();
   }
 
@@ -1182,7 +1569,7 @@
       P.live = r.live_url || null; P.waiting = r.waiting && r.waiting.url ? r.waiting : null;
     } catch (e) { P.err = e.message; }
     P.loaded = true;
-    if (S.photo === P) mountPhoto();
+    if (S.photo === P) { mountPhoto(); if (S.tab === 'listing' && S.lp) S.lp(); }
   }
   function mountPhoto() {
     const box = document.getElementById('photo-card'); if (!box) return;
@@ -1274,6 +1661,9 @@
 
           <h2 class="title" style="font-size:22px">${f.hours.length > 1 ? 'deals for happy hour 1' : 'your deals'}</h2>
           ${dealFields(f, 'main')}
+          <div class="preview-wrap" style="margin-top:24px"><p class="preview-lab"><span>How it looks in the app</span><span>Live preview</span></p>
+            <div class="lp-grid" id="lp"></div>
+            <p class="muted small" style="margin-top:8px">First: the big card people swipe through on Spots. Then: the top of your page when they tap it.${DEMO ? ' Demo.' : ''}</p></div>
           <p class="rule">Show only prices and times you really serve. Bopsy shows them as you write them, to people 21 and over.</p>
           <p class="err" id="l-err"></p>
           <button class="btn" style="margin-top:14px" id="l-save">Save changes</button>
@@ -1326,9 +1716,40 @@
       grab('main', f);
       f.hours.forEach((h, i) => grab(`h${i}`, h));
     }
+    // Live preview of the listing as the app shows it, from what's typed (the first happy hour and the main deals).
+    function lp() {
+      const box = document.getElementById('lp'); if (!box) return;
+      const card = $app.querySelector('[data-h="0"]'), h = f.hours[0];
+      const start = fromTime(card?.querySelector('[data-start]').value) ?? h.start;
+      const end = fromTime(card?.querySelector('[data-end]').value) ?? h.end;
+      const untilClose = !!card?.querySelector('[data-close]')?.checked;
+      const hl = ($app.querySelector('[data-headline="main"]')?.value || '').trim();
+      const items = ($app.querySelector('[data-items="main"]')?.value || '').split('\n').map((x) => x.trim()).filter(Boolean);
+      const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+      const e2 = end <= start ? end + 1440 : end;
+      const onNow = h.days.includes(now.getDay()) && mins >= start && mins < e2;
+      const endWord = untilClose ? 'close' : clockMin(end);
+      const pill = onNow ? `till ${endWord}` : `${clockMin(start)} to ${endWord}`;
+      const days = h.days.slice().sort();
+      const dayNote = !days.length ? 'Pick days' : days.length === 7 ? 'Every day' : days.map((d) => DAY_NAMES[d].slice(0, 3)).join(', ');
+      const short = (hl || items[0] || '').split(',').slice(0, 2).join(',').trim();
+      const name = DEMO ? 'Your restaurant' : placeName(S.venue);
+      const P = S.photo && S.photo.venue === S.venue ? S.photo : null;
+      const photo = P && P.live;
+      box.innerHTML = `${billCard({ name, deal: short || 'Your deal in one line', ph: !short, time: pill, hood: `${myHood() || 'Your neighborhood'} · 0.8 mi`, photo })}
+        <div class="dsheet" aria-label="How your page looks in the app">
+          <div class="dtop">${photo ? `<img src="${esc(photo)}" alt="">` : ''}<p class="dn">${esc(name)}</p><p class="dh">${esc(myHood() || 'Your neighborhood')} · 0.8 mi</p></div>
+          <div class="dcard ${onNow ? 'on' : ''}"><span class="pill ${onNow ? 'on' : ''}">${esc(pill)}</span> <span class="muted small">${esc(dayNote)}</span>
+            <ul>${items.length ? items.slice(0, 8).map((x) => `<li>${esc(x)}</li>`).join('') : '<li class="ph">Your deals show here, one per line</li>'}</ul></div>
+        </div>`;
+    }
+    S.lp = lp;
     function bind() {
       document.getElementById('out').onclick = signOut;
       mountPhoto();
+      lp();
+      const fl = document.getElementById('f-list');
+      fl.addEventListener('input', lp); fl.addEventListener('change', lp); fl.addEventListener('click', () => setTimeout(lp, 0));
       $app.querySelectorAll('[data-h]').forEach((card) => {
         const h = f.hours[+card.dataset.h];
         card.querySelectorAll('[data-day]').forEach((b) => (b.onclick = () => {

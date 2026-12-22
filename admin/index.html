@@ -314,6 +314,12 @@
   .kpi .sn.gold { color: var(--gold); text-shadow: 0 0 12px rgba(242,179,61,.7), -1.5px 0 rgba(255,90,78,.3), 1.5px 0 rgba(255,227,168,.25); }
   .grid4 .rbar { height: 5px; margin-top: 10px; }
   .grid4 .kpi.rides { margin-bottom: 0; }
+  /* Drops (Dec 21): one slim card under the 2x2, only when admin_numbers sends its drops object */
+  .kpi.drops { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+  .kpi.drops .sn { font-size: clamp(36px, 11vw, 52px); margin-top: 0; }
+  .kpi.drops .go { position: static; }
+  .drops4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .drops4 .kpi .sn { font-size: clamp(40px, 12vw, 58px); margin-top: 4px; }
   .morerow { display: flex; gap: 8px; margin-top: 10px; }
   .morerow button { flex: 1; min-height: 44px; border-radius: 14px; font: 600 14px/1 var(--body); color: var(--gold); background: var(--raised);
     box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
@@ -957,6 +963,18 @@
         <div class="pn"><b>${n(p.views)}</b><span>opens</span></div>
         <p class="pm">${d.old ? `${n(p.rides)} rides` : `${p.waymo ? `${n(p.waymo)} Waymo · ` : ''}${n(p.uber)} Uber · ${n(p.lyft)} Lyft`} · ${n(p.directions)} directions</p></div>`;
     const places = d.places || [];
+    // Drops (flash-deal pushes from restaurants): admin_numbers sends a nested drops object,
+    // { sent, reached, opened, used: {today, week, last_week, all}, live, alerts_on, cities: [{city, sent, reached, opened, used, alerts_on}] }.
+    // An older server without it: nothing shows. Plain numbers are read as they are.
+    const hasDrops = !!(d.drops && typeof d.drops === 'object');
+    const dr = hasDrops ? d.drops : {};
+    const dv = (x) => (x && typeof x === 'object' ? Number(x[key] ?? x.all ?? 0) : Number(x || 0));
+    const dropTowns = Array.isArray(dr.cities) ? dr.cities : [];
+    const dropsCard = hasDrops ? `
+      <div class="kpi drops tap" role="button" tabindex="0" data-sheet="drops" aria-haspopup="dialog" aria-expanded="false" aria-label="Drops: ${n(dv(dr.reached))} people reached">
+        <div><p class="sl">Drops · ${esc(word)}</p><p class="sh">${n(dv(dr.sent))} sent · ${n(dv(dr.opened))} opened · ${n(dv(dr.used))} used${dr.live ? ` · ${n(dr.live)} live now` : ''}</p></div>
+        <div style="text-align:right"><p class="sn">${n(dv(dr.reached))}</p><span class="go" aria-hidden="true">reached ›</span></div>
+      </div>` : '';
     const html = `
       <nav class="seg small" aria-label="Time">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
 
@@ -982,6 +1000,7 @@
         </div>
       </div>
 
+      ${dropsCard}
       <div class="morerow">
         <button data-sheet="places" aria-haspopup="dialog">Top places</button>
         <button data-sheet="towns" aria-haspopup="dialog">Towns</button>
@@ -998,6 +1017,21 @@
         </div>
         ${rbar ? `${rbar}<p class="sh" style="margin-top:8px">${waymoPct}% Waymo, ${uberPct}% Uber, ${lyftPct}% Lyft</p>` : '<p class="muted small" style="margin-top:12px">No rides yet for this time.</p>'}
         <p class="muted small" style="margin-top:14px">Taps on Waymo, Uber or Lyft in the app${wk ? ', compared with the 7 days before' : ''}.</p>` },
+      drops: { title: `drops · ${word}`, html: `
+        <div class="drops4">
+          <div class="kpi"><p class="sl">Drops sent</p><p class="sn">${n(dv(dr.sent))}</p>${wk ? vs(dv(dr.sent), Number(dr.sent?.last_week || 0), 2) : ''}<p class="sh">Flash deals restaurants sent</p></div>
+          <div class="kpi"><p class="sl">People reached</p><p class="sn" style="animation-delay:-2.3s">${n(dv(dr.reached))}</p>${wk ? vs(dv(dr.reached), Number(dr.reached?.last_week || 0), 2) : ''}<p class="sh">Notifications that went out</p></div>
+          <div class="kpi"><p class="sl">Opened</p><p class="sn" style="animation-delay:-4.1s">${n(dv(dr.opened))}</p>${wk ? vs(dv(dr.opened), Number(dr.opened?.last_week || 0), 2) : ''}<p class="sh">Tapped the notification</p></div>
+          <div class="kpi"><p class="sl">Used</p><p class="sn" style="animation-delay:-5.5s">${n(dv(dr.used))}</p>${wk ? vs(dv(dr.used), Number(dr.used?.last_week || 0), 2) : ''}<p class="sh">Used the deal's pass</p></div>
+        </div>
+        ${dropTowns.length ? `<div class="plist" style="margin-top:12px">${dropTowns.map((c) => `<div class="prow"><div class="pl"><b>${esc(town(c.city))}</b></div>
+            <div class="pn"><b>${n(dv(c.reached))}</b><span>reached</span></div>
+            <p class="pm">${n(dv(c.sent))} sent · ${n(dv(c.opened))} opened · ${n(dv(c.used))} used${c.alerts_on != null ? ` · ${n(c.alerts_on)} with alerts on` : ''}</p></div>`).join('')}</div>` : ''}
+        <div class="todo flat" style="margin-top:12px">
+          <div><span>Live right now</span><b>${n(dr.live)}</b></div>
+          <div><span>People with deal alerts on</span><b>${n(dr.alerts_on)}</b></div>
+        </div>
+        <p class="muted small" style="margin-top:14px">Only people who turned on Deal alerts get Drops. Counted on the server${period === 7 ? ', last 7 days' : ''}.</p>` },
       todo: { title: 'to do', html: `
         <div class="todo">
           <button data-go="photos"><span>Photos to check</span><b>${n(d.photos.waiting)}</b></button>
