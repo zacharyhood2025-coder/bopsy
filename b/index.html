@@ -104,9 +104,9 @@ h2{font:400 26px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.4px}
 #dim{position:absolute;inset:0;background:rgba(8,5,5,.9);opacity:0}
 #slip{position:absolute;left:50%;top:0;width:300px;height:180px;margin-left:-150px;perspective:900px;transform-style:preserve-3d;opacity:0;
  transform:translate(0,var(--y)) rotate(var(--r)) scale(var(--s))}
-.half{position:absolute;left:0;width:300px;height:90px;overflow:hidden;background:linear-gradient(#FFF9F2,#EADCCD)}
+.half{position:absolute;left:0;width:300px;height:90px;overflow:hidden;background:#F6EDE2}
 .flap{position:absolute;left:0;top:0;width:300px;height:90px;transform-origin:50% 100%;transform:rotateX(var(--fold));transform-style:preserve-3d;z-index:2}
-.htop{top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px 6px 0 0;background:linear-gradient(#FFFDF9,#F1E6DA)}
+.htop{top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px 6px 0 0;background:#F6EDE2}
 .hback{top:0;transform:rotateX(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(#D9C8B6,#EDE0D2);border-radius:0 0 6px 6px}
 .hbot{top:90px;border-radius:0 0 6px 6px;box-shadow:0 22px 30px rgba(0,0,0,.55)}
 .crease{position:absolute;left:0;right:0;top:89px;height:2px;background:#cdb9a6;opacity:var(--crease)}
@@ -579,7 +579,7 @@ function frame(t) {
   st.setProperty('--r', (lerp(-4, 0, a) + Math.sin(a * Math.PI * 2) * 8) + 'deg');
   st.setProperty('--s', lerp(.3, 1.08, a * a * a)); // stays small until it clears the rim
   st.setProperty('--fold', lerp(-180, 0, u) + 'deg');
-  st.setProperty('--crease', u < 1 ? 1 : .6);
+  st.setProperty('--crease', u < 1 ? 1 : 0);
   st.opacity = t < 350 ? 0 : 1;
   $('dim').style.opacity = cl((t - 900) / 500);
   const hp = cl((t - 1750) / 260);
