@@ -1,0 +1,672 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/owners/icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Last Bar Standing · Bopsy</title><meta name="robots" content="noindex"><meta name="theme-color" content="#140E0D">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="Last Bar Standing"><meta property="og:description" content="Drop one bar in the bucket. Pull slips out. The last bar left is where you're going tonight."><meta property="og:image" content="https://bopsyapp.com/og.jpg">
+<style>
+@font-face{font-family:Anton;src:url(../fonts/Anton_400Regular.ttf)}
+@font-face{font-family:Sora;font-weight:400;src:url(../fonts/Sora-400.woff2) format('woff2')}
+@font-face{font-family:Sora;font-weight:600;src:url(../fonts/Sora-600.woff2) format('woff2')}
+@font-face{font-family:Sora;font-weight:700;src:url(../fonts/Sora-700.woff2) format('woff2')}
+:root{--red:#FF5A4E;--night:#140E0D;--gold:#F2B33D;--ink:#F6EEE8;--mute:#9A8C86;--card:#1F1715;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--night);color:var(--ink);font:400 16px/1.45 Sora,system-ui,sans-serif;min-height:100%}
+body{background:radial-gradient(90% 50% at 50% 28%,rgba(255,90,78,.13),transparent 70%),var(--night);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+main{max-width:390px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top)) 22px calc(36px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+.eyebrow{font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:3px;color:var(--red);text-shadow:0 0 10px rgba(255,90,78,.6)}
+h1{font:400 44px/1 Anton,Impact,sans-serif;margin:10px 0 0;letter-spacing:.3px}
+h1 .g{color:var(--gold);text-shadow:0 0 14px rgba(242,179,61,.45)}
+h2{font:400 26px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.4px}
+.lede{color:#CDBFB9;font-size:15px;margin:12px 0 0}
+.muted{color:var(--mute);font-size:14px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font-weight:700;font-size:18px;border-radius:30px;padding:17px 0}
+.red{background:var(--red);color:var(--night);box-shadow:0 0 24px rgba(255,90,78,.45)}
+.goldline{background:transparent;color:var(--gold);border:1.5px solid rgba(242,179,61,.6)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;margin:26px 0 14px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.field{width:100%;height:56px;border-radius:16px;background:var(--card);border:1.5px solid rgba(242,179,61,.3);padding:0 18px;font-size:17px;outline:none}
+.field:focus{border-color:var(--gold)}
+.field::placeholder{color:#76665F}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px;text-align:center}
+.foot{margin-top:auto;padding-top:34px;text-align:center;color:#6F615C;font-size:12px}
+.foot a{color:var(--gold)}
+.hero{display:flex;justify-content:center;margin:0 0 6px}
+.center{text-align:center}
+/* message screens */
+.msg{margin:auto 0;text-align:center;padding-bottom:40px}
+.msg h1{font-size:46px}
+.msg .lede{margin:14px auto 26px;max-width:300px}
+/* open */
+.sec{margin-top:26px}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.link{color:var(--gold);font-size:14px;font-weight:600}
+.slipcard{position:relative;border-radius:10px;background:linear-gradient(#FFFDF9,#EADCCD);color:#2a1a17;padding:18px 18px 16px;box-shadow:0 14px 30px rgba(0,0,0,.5);overflow:hidden}
+.slipcard:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 29px,rgba(120,160,200,.18) 29px 30px);pointer-events:none}
+.slipcard .top{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A7564;font-weight:600}
+.slipcard .nm{position:relative;font:400 38px/1 Anton,Impact,sans-serif;color:#E0362A;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.5px;overflow-wrap:anywhere}
+.slipcard .hood{position:relative;font-size:14px;color:#6E5A4C}
+.slipcard .chg{color:#B5372C;font-weight:700;font-size:13px}
+.search{position:relative}
+.search svg{position:absolute;left:16px;top:18px;opacity:.55}
+.search .field{padding-left:44px}
+.list{margin-top:10px;max-height:360px;overflow-y:auto;border-radius:16px;background:rgba(31,23,21,.65);border:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;width:100%;text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);gap:12px}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}
+.row b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span{display:block;color:var(--mute);font-size:13px}
+.row .drop{flex:none;font-size:13px;font-weight:700;color:var(--red);border:1.5px solid rgba(255,90,78,.55);border-radius:20px;padding:5px 12px}
+.row.on .drop{background:var(--red);color:var(--night)}
+.row:active{background:rgba(255,255,255,.04)}
+.empty{padding:22px 16px;color:var(--mute);font-size:14px;text-align:center}
+.players{border-radius:16px;background:rgba(31,23,21,.65);border:1px solid var(--line)}
+.pl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 18px Anton,Impact,sans-serif;border:2px solid rgba(255,255,255,.18);color:var(--mute)}
+.pl.in .av{border-color:var(--red);color:var(--red);box-shadow:0 0 10px rgba(255,90,78,.5)}
+.pl .t{flex:1;min-width:0}
+.pl b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{display:block;font-size:13px;color:var(--mute)}
+.pl.in span{color:#CDBFB9}
+.pl .tag,.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--gold);border:1px solid rgba(242,179,61,.5);border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.mini{flex:none;width:64px;height:34px;border-radius:5px;background:linear-gradient(#FFF9F2,#E2D3C4);display:flex;align-items:center;justify-content:center;font:400 13px Anton,Impact,sans-serif;color:#B9A493;letter-spacing:2px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.mini.no{background:transparent;border:1.5px dashed rgba(255,255,255,.18);box-shadow:none;color:transparent}
+.mini.yours{color:#E0362A;letter-spacing:1.5px}
+.wait{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;color:#CDBFB9;font-size:15px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.leave{display:block;margin:18px auto 0;color:#6F615C;font-size:13px;text-decoration:underline}
+/* pulling */
+.turn{font:400 40px/1 Anton,Impact,sans-serif;color:var(--gold);text-shadow:0 0 12px rgba(242,179,61,.45);text-align:center;margin-top:6px;letter-spacing:.5px}
+.turn.them{color:var(--ink);text-shadow:none}
+.tally{font-size:13px;color:var(--mute);margin-top:8px;text-align:center}
+#wrap{display:flex;justify-content:center;margin:10px 0 0;position:relative}
+#bucket{display:block;overflow:visible}
+#wrap.tap{cursor:pointer}
+#pullbtn{margin-top:8px}
+.hint{text-align:center;color:var(--mute);font-size:13px;margin-top:10px;min-height:19px}
+.outs{margin-top:22px}
+.out{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.out:last-child{border-bottom:0}
+.out .n{flex:none;width:26px;font:400 16px Anton,Impact,sans-serif;color:var(--mute)}
+.out .t{flex:1;min-width:0}
+.out b{display:block;font-weight:600;font-size:15px;color:#BFB1AB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.out span{display:block;font-size:12px;color:var(--mute)}
+.out .x{flex:none;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(255,90,78,.8)}
+/* reveal */
+#reveal{position:fixed;inset:0;z-index:20;pointer-events:none;visibility:hidden}
+#reveal.on{pointer-events:auto;visibility:visible}
+#dim{position:absolute;inset:0;background:rgba(8,5,5,.9);opacity:0}
+#slip{position:absolute;left:50%;top:0;width:300px;height:180px;margin-left:-150px;perspective:900px;transform-style:preserve-3d;opacity:0;
+ transform:translate(0,var(--y)) rotate(var(--r)) scale(var(--s))}
+.half{position:absolute;left:0;width:300px;height:90px;overflow:hidden;background:linear-gradient(#FFF9F2,#EADCCD)}
+.flap{position:absolute;left:0;top:0;width:300px;height:90px;transform-origin:50% 100%;transform:rotateX(var(--fold));transform-style:preserve-3d;z-index:2}
+.htop{top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px 6px 0 0;background:linear-gradient(#FFFDF9,#F1E6DA)}
+.hback{top:0;transform:rotateX(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(#D9C8B6,#EDE0D2);border-radius:0 0 6px 6px}
+.hbot{top:90px;border-radius:0 0 6px 6px;box-shadow:0 22px 30px rgba(0,0,0,.55)}
+.crease{position:absolute;left:0;right:0;top:89px;height:2px;background:#cdb9a6;opacity:var(--crease)}
+.sname{position:absolute;left:0;width:300px;height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 15px;font-family:Anton,Impact,sans-serif;color:#E0362A;letter-spacing:1px;line-height:1;text-transform:uppercase}
+.htop .sname{top:0}.hbot .sname{top:-90px}
+.lines{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 29px,rgba(120,160,200,.18) 29px 30px)}
+#head{position:absolute;left:0;right:0;text-align:center;font:400 56px/.95 Anton,Impact,sans-serif;color:var(--ink);opacity:0;text-shadow:0 0 18px rgba(0,0,0,.6)}
+#by{position:absolute;left:0;right:0;text-align:center;color:#CDBFB9;font-size:15px;opacity:0}
+#by b{color:var(--gold);font-weight:700}
+#skip{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;color:#6F615C;font-size:12px;opacity:0}
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden;font-family:Anton,Impact,sans-serif;line-height:1;text-transform:uppercase;letter-spacing:1px;text-align:center}
+/* done */
+.going{text-align:center;margin-top:24px}
+.going .eyebrow{font-size:22px;letter-spacing:4px}
+.win{font:400 80px/.95 Anton,Impact,sans-serif;color:var(--gold);text-transform:uppercase;margin:18px -8px 0;padding:6px 8px;text-shadow:0 0 14px rgba(242,179,61,.55),0 0 40px rgba(242,179,61,.3);overflow-wrap:normal}
+.hoodline{color:#CDBFB9;font-size:15px;margin-top:12px}
+.deal{margin:20px 0 0;padding:16px 18px;border-radius:16px;background:rgba(31,23,21,.75);border:1px solid rgba(242,179,61,.25);text-align:left}
+.deal small{display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--gold);margin-bottom:6px}
+.deal p{margin:0;font-size:17px;font-weight:600;line-height:1.35}
+.whose{text-align:center;color:var(--mute);font-size:14px;margin-top:14px}
+.whose b{color:var(--ink);font-weight:600}
+.invite{margin-top:30px;border-radius:20px;padding:22px 20px;background:radial-gradient(90% 90% at 50% 0%,rgba(255,90,78,.18),transparent 70%),#1A1210;border:1px solid rgba(255,90,78,.35);text-align:center}
+.ring{width:64px;height:64px;border-radius:50%;margin:0 auto;border:2.5px solid var(--red);box-shadow:0 0 16px rgba(255,90,78,.8);display:flex;align-items:center;justify-content:center;font:400 30px Anton,Impact,sans-serif;color:var(--gold);background:#2A1A17}
+.invite h3{margin:14px 0 4px;font-weight:700;font-size:20px}
+.invite h3 .g{color:var(--gold)}
+.invite p{margin:0 0 16px;color:var(--mute);font-size:14px}
+.quiet{display:block;text-align:center;margin-top:20px;color:var(--mute);font-size:14px;text-decoration:none}
+.quiet u{color:var(--gold);text-decoration:none;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2A1A17;border:1px solid rgba(255,90,78,.5);color:var(--ink);font-size:14px;padding:11px 18px;border-radius:24px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:340px;text-align:center}
+.toast.on{opacity:1}
+.demo{position:fixed;top:10px;right:10px;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--gold);border:1px solid rgba(242,179,61,.5);border-radius:10px;padding:2px 8px;z-index:40;background:rgba(20,14,13,.8)}
+.wiggle{animation:wig .42s ease-in-out}
+@keyframes wig{0%{transform:rotate(0)}20%{transform:rotate(-5deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+</style></head><body>
+<main id="app"></main>
+<div id="reveal"><div id="dim"></div><div id="head">WE ARE<br>NOT GOING TO</div>
+<div id="slip"><div class="half hbot"><div class="lines"></div><div class="sname"></div></div>
+<div class="flap"><div class="half htop"><div class="lines"></div><div class="sname"></div></div><div class="half hback"></div></div><div class="crease"></div></div>
+<div id="by"></div><div id="skip">Tap to close</div></div>
+<div id="measure"></div><div class="toast" id="toast"></div>
+<script src="../owners/supabase.js"></script>
+<script src="venues.js"></script>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://qoozewegrylwfwygkinu.supabase.co';
+// The public key, same as in the app. The bucket functions check the token for every move.
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
+const APP_STORE = 'https://apps.apple.com/app/id6848408589';
+const Q = new URLSearchParams(location.search);
+const DEMO = Q.has('demo');
+const CODE = (Q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+
+const $ = (id) => document.getElementById(id);
+const $app = $('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- places: first entry per id (the same id repeats once per happy hour window)
+const VENUES = {};
+for (const v of window.HH_VENUES || []) if (!VENUES[v.id]) VENUES[v.id] = v;
+const venue = (id) => VENUES[id] || { id, name: String(id || '').replace(/-/g, ' '), neighborhood: '' };
+const townPlaces = (city) => Object.values(VENUES).filter((v) => v.city === city).sort((a, b) => a.name.localeCompare(b.name));
+
+// ---------- clean words (ported as-is from src/lib/cleanWords.ts)
+const ANYWHERE = [
+  'fuck', 'fuk', 'fck', 'phuck', 'shit', 'bitch', 'biatch', 'cunt', 'pussy', 'whore', 'slut', 'nigg', 'nigga',
+  'faggot', 'retard', 'twat', 'bastard', 'asshole', 'arsehole', 'dildo', 'porn', 'nazi', 'hitler', 'rapist',
+  'jizz', 'cocksuck', 'motherf', 'dumbass', 'jackass', 'dickhead', 'boner', 'blowjob', 'handjob', 'penis', 'vagina',
+  'testicle', 'kkk', 'kike', 'tranny', 'skank', 'douche', 'bollock', 'tosser', 'goddamn', 'clit', 'cumshot', 'milf', 'orgasm', 'xxx',
+];
+const ALONE = [
+  'ass', 'asses', 'arse', 'cum', 'dick', 'dicks', 'cock', 'cocks', 'tit', 'tits', 'titty', 'titties', 'hoe', 'hoes',
+  'fag', 'fags', 'damn', 'hell', 'sex', 'sexy', 'rape', 'piss', 'crap', 'nut', 'nuts', 'balls', 'boob', 'boobs', 'wtf',
+  'stfu', 'lmfao', 'bj', 'spic', 'chink', 'prick', 'horny', 'anal', 'wank', 'gay', 'homo', 'dyke', 'coon', 'negro', 'turd', 'butt', 'butthole', 'weed', 'cocaine', 'meth',
+];
+const SWAPS = { '0': 'o', '1': 'i', '!': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', $: 's', '7': 't', '8': 'b', '9': 'g', '+': 't', '|': 'i' };
+const plain = (s) => s.toLowerCase().split('').map((c) => SWAPS[c] ?? c).join('').normalize('NFKD').replace(/[̀-ͯ]/g, '');
+function hasBadWord(text) {
+  const p = plain(text);
+  const squashed = p.replace(/[^a-z]/g, '');
+  const squeezed = squashed.replace(/(.)\1+/g, '$1');
+  const squeeze = (w) => w.replace(/(.)\1+/g, '$1');
+  if (ANYWHERE.some((w) => squashed.includes(w) || (squeeze(w).length >= 4 && squeezed.includes(squeeze(w))))) return true;
+  const words = p.split(/[^a-z]+/).filter(Boolean);
+  return words.some((w) => ALONE.includes(w) || ALONE.includes(w.replace(/(.)\1+/g, '$1')));
+}
+
+// ---------- this phone's token for this bucket
+function tokenFor(code) {
+  const key = 'bopsy.bucket.' + code;
+  let t = null;
+  try { t = localStorage.getItem(key); } catch (e) {}
+  if (!t || !/^[A-Za-z0-9_-]{32}$/.test(t)) {
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+    const r = crypto.getRandomValues(new Uint8Array(32));
+    t = Array.from(r, (b) => abc[b & 63]).join('');
+    try { localStorage.setItem(key, t); } catch (e) {}
+  }
+  return t;
+}
+const TOKEN = CODE ? tokenFor(DEMO ? 'DEMO-' + CODE : CODE) : '';
+
+function niceError(m) {
+  m = String(m || '');
+  if (/already started/i.test(m)) return 'started';
+  if (/full/i.test(m)) return 'full';
+  if (/no such bucket/i.test(m)) return 'gone';
+  if (/removed/i.test(m)) return 'removed';
+  if (/slow down/i.test(m)) return 'Slow down a sec, then try again.';
+  if (/turn/i.test(m)) return 'It isn\'t your pull yet.';
+  if (/fetch|network|failed/i.test(m)) return 'Couldn\'t reach Bopsy. Check your signal and try again.';
+  return 'Something went wrong. Try again.';
+}
+
+// ---------- the server, or a fake one for ?demo
+let api, sb = null, chan = null;
+if (!DEMO) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw new Error(error.message); return data; };
+  api = {
+    state: () => rpc('bucket_state', { p_code: CODE, p_token: TOKEN }),
+    join: (name) => rpc('bucket_join', { p_code: CODE, p_token: TOKEN, p_name: name }),
+    drop: (v) => rpc('bucket_drop', { p_code: CODE, p_token: TOKEN, p_venue: v }),
+    pull: () => rpc('bucket_pull', { p_code: CODE, p_token: TOKEN }),
+    leave: () => rpc('bucket_leave', { p_code: CODE, p_token: TOKEN, p_seat: null }),
+  };
+} else {
+  api = makeDemo(Q.get('demo') || 'join');
+  document.body.insertAdjacentHTML('beforeend', '<div class="demo">DEMO</div>');
+}
+function poke() {
+  if (chan) chan.send({ type: 'broadcast', event: 'poke', payload: {} }).catch(() => {});
+}
+
+function makeDemo(mode) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const P = [
+    { seat: 1, name: 'Sawyer', host: true, slip: 'pearl-diver-east' },
+    { seat: 2, name: 'Jordan', host: false, slip: 'germantown-pub', me: true },
+    { seat: 3, name: 'Kat', host: false, slip: 'acme-feed-and-seed' },
+    { seat: 4, name: 'Theo', host: false, slip: 'pucketts-downtown' },
+    { seat: 5, name: 'Maya', host: false, slip: 'otaku-ramen-gulch' },
+  ];
+  const D = { state: 'open', joined: true, pulls: [], turn: 1, winner: null, gone: false };
+  const meP = P[1];
+  if (mode === 'join' || mode === 'full') { D.joined = false; }
+  if (mode === 'open') { meP.slip = null; P[3].slip = null; }
+  if (mode === 'dropped') { P[3].slip = null; }
+  if (mode === 'started') { D.joined = false; D.state = 'pulling'; }
+  if (mode === 'expired') D.gone = true;
+  const byName = (seat) => P.find((p) => p.seat === seat).name;
+  const remaining = () => P.filter((p) => p.slip && !D.pulls.some((x) => x._seat ? x._seat === p.seat : x.venue === p.slip));
+  const nextTurn = () => { D.turn = D.turn % P.length + 1; };
+  function pullOne() {
+    const left = remaining();
+    const pick = left[Math.floor(Math.random() * left.length)];
+    D.pulls.push({ n: D.pulls.length + 1, venue: pick.slip, by: byName(D.turn), _seat: pick.seat });
+    if (remaining().length === 1) { D.state = 'done'; const w = remaining()[0]; D.winner = { venue: w.slip, by: w.name }; }
+    else nextTurn();
+    return pick.slip;
+  }
+  if (mode === 'pulling' || mode === 'wait') {
+    D.state = 'pulling';
+    D.pulls = [{ n: 1, venue: 'acme-feed-and-seed', by: 'Sawyer' }];
+    D.turn = 2;
+    if (mode === 'wait') { D.pulls.push({ n: 2, venue: 'otaku-ramen-gulch', by: 'Jordan' }); D.turn = 3; }
+  }
+  if (mode === 'done') {
+    D.state = 'done';
+    D.pulls = [
+      { n: 1, venue: 'acme-feed-and-seed', by: 'Sawyer' }, { n: 2, venue: 'otaku-ramen-gulch', by: 'Jordan' },
+      { n: 3, venue: 'pucketts-downtown', by: 'Kat' }, { n: 4, venue: 'germantown-pub', by: 'Theo' },
+    ];
+    D.winner = { venue: 'pearl-diver-east', by: 'Sawyer' };
+  }
+  // The others take their turns by themselves, so the whole game can be watched.
+  setInterval(() => {
+    if (D.state === 'pulling' && D.joined && D.turn !== meP.seat && !Q.has('still')) { pullOne(); demoPing(); }
+  }, 7000);
+  let demoPing = () => {};
+  const snap = () => {
+    if (D.gone) return null;
+    const base = { code: CODE || 'DEMO', city: 'nashville', state: D.state, host_name: 'Sawyer', joined: D.joined };
+    if (!D.joined) return base;
+    return Object.assign(base, {
+      me: { seat: meP.seat, name: meP.name, host: false, slip: meP.slip },
+      players: P.map((p) => ({ seat: p.seat, name: p.name, host: p.host, in: !!p.slip })),
+      pulls: D.pulls.map(({ n, venue, by }) => ({ n, venue, by })), left: remaining().length, turn: D.turn, turn_name: byName(D.turn),
+      winner: D.winner, invite: D.state === 'done' ? 'DEMODEMO' : null,
+    });
+  };
+  return {
+    set onPing(f) { demoPing = f; },
+    state: async () => { await wait(60); return JSON.parse(JSON.stringify(snap())); },
+    join: async (name) => {
+      await wait(250);
+      if (mode === 'full') throw new Error('bucket full');
+      meP.name = name; meP.slip = null; D.joined = true; P[3].slip = null; return true;
+    },
+    drop: async (v) => {
+      await wait(150); meP.slip = v;
+      // Theo drops his a bit later, then the host starts.
+      if (!P[3].slip && D.state === 'open' && !Q.has('still')) setTimeout(() => { P[3].slip = 'pucketts-downtown'; demoPing();
+        setTimeout(() => { D.state = 'pulling'; D.turn = 1; demoPing(); }, 4000); }, 3000);
+      return true;
+    },
+    pull: async () => { await wait(200); if (D.turn !== meP.seat) throw new Error('not your turn'); return pullOne(); },
+    leave: async () => { await wait(100); D.joined = false; return true; },
+  };
+}
+
+// ---------- the bucket drawing (from mockups/last-bar/pull.html)
+const PILE = [ // x, y, rotate, scale, shade, bottom of the pile first
+  [178, 372, 4, .8, .35], [130, 362, -18, .75, .35], [226, 364, 16, .75, .38], [150, 330, 10, .8, .28], [212, 326, -12, .8, .28],
+  [178, 300, -4, .85, .22], [128, 286, -20, .8, .22], [232, 282, 18, .8, .24], [160, 252, 12, .85, .15], [206, 246, -10, .85, .15],
+  [176, 218, 3, .9, .08], [130, 212, -14, .82, .1], [232, 210, 14, .82, .1],
+];
+function bucketSVG(w) {
+  const h = Math.round(w * 450 / 360);
+  const slips = PILE.map(([x, y, r, s, o], i) => `<g class="ps" data-i="${i}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})">
+ <path d="M-46 6 L46 -2 L50 30 L-42 38 Z" fill="#000" opacity=".3" transform="translate(3 7)"/>
+ <path d="M-46 6 L46 -2 L40 -14 L-50 -6 Z" fill="url(#pBack)"/>
+ <path d="M-46 6 L46 -2 L50 30 L-42 38 Z" fill="url(#pFront)"/>
+ <path d="M-46 6 L46 -2" stroke="#b9a493" stroke-width="2"/>
+ <path d="M-50 -6 L40 -14 L50 30 L-42 38 Z" fill="#1a0f0d" opacity="${o}"/></g>`).join('');
+  return `<svg id="bucket" viewBox="0 0 360 450" width="${w}" height="${h}" aria-hidden="true"><defs>
+<linearGradient id="pFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF9F2"/><stop offset="1" stop-color="#E2D3C4"/></linearGradient>
+<linearGradient id="pBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDBBA9"/><stop offset="1" stop-color="#EDE0D2"/></linearGradient>
+<linearGradient id="cG" x1="0" x2="1"><stop offset="0" stop-color="#FF5A4E" stop-opacity=".22"/><stop offset=".25" stop-color="#fff" stop-opacity=".16"/><stop offset=".33" stop-color="#fff" stop-opacity=".04"/><stop offset=".8" stop-color="#FF5A4E" stop-opacity=".06"/><stop offset="1" stop-color="#FF5A4E" stop-opacity=".25"/></linearGradient>
+<radialGradient id="cGlow"><stop offset="0" stop-color="#FF5A4E" stop-opacity=".6"/><stop offset="1" stop-color="#FF5A4E" stop-opacity="0"/></radialGradient>
+<clipPath id="inside"><path d="M50 170 L82 400 A98 22 0 0 0 278 400 L310 170 A130 30 0 0 1 50 170 Z"/><ellipse cx="180" cy="170" rx="128" ry="28"/></clipPath>
+<filter id="neon" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<ellipse cx="180" cy="406" rx="175" ry="44" fill="url(#cGlow)"/>
+<ellipse cx="180" cy="170" rx="130" ry="30" fill="#1a0f0d" opacity=".85"/>
+<path d="M82 400 A98 22 0 0 1 278 400" fill="none" stroke="#FF5A4E" stroke-width="2" opacity=".35"/>
+<g clip-path="url(#inside)">${slips}</g>
+<path d="M50 170 L82 400 A98 22 0 0 0 278 400 L310 170 A130 30 0 0 1 50 170 Z" fill="url(#cG)"/>
+<path d="M104 210 L116 390" stroke="#fff" stroke-width="10" opacity=".14" stroke-linecap="round"/>
+<g filter="url(#neon)" fill="none" stroke="#FF8378" stroke-width="4" stroke-linecap="round"><ellipse cx="180" cy="170" rx="130" ry="30"/><path d="M50 170 L82 400 A98 22 0 0 0 278 400 L310 170"/></g>
+<g fill="none" stroke="#FFE6E2" stroke-width="1.5"><ellipse cx="180" cy="170" rx="130" ry="30"/><path d="M50 170 L82 400 A98 22 0 0 0 278 400 L310 170"/></g>
+</svg>`;
+}
+let pileN = PILE.length;
+function setPile(n) {
+  pileN = Math.max(0, Math.min(PILE.length, n));
+  document.querySelectorAll('#bucket .ps').forEach((g) => { g.style.display = +g.dataset.i < pileN ? '' : 'none'; });
+}
+// Where the top slip of the pile is on screen, in px from the top of the window.
+function pileTop() {
+  const svg = document.getElementById('bucket');
+  if (!svg) return innerHeight * .55;
+  const r = svg.getBoundingClientRect();
+  const top = pileN ? Math.min(...PILE.slice(0, pileN).map((p) => p[1])) + 12 : 372;
+  return r.top + top / 450 * r.height;
+}
+
+// ---------- fitting a bar's name in a box (uppercase Anton, whole words, as big as it fits)
+const fitCache = {};
+function fitSize(name, width, maxH, big, small) {
+  const k = [name, width, maxH, big].join('|');
+  if (fitCache[k]) return fitCache[k];
+  const m = $('measure');
+  m.style.width = width + 'px'; m.textContent = name;
+  let s = big;
+  for (; s > small; s -= 2) { m.style.fontSize = s + 'px'; if (m.scrollWidth <= width && m.offsetHeight <= maxH) break; }
+  return (fitCache[k] = s);
+}
+
+// ---------- screens
+let S = null, lastJSON = '', screen = '', seen = -1, sawOpen = false;
+const queue = []; let revealing = false, pulling = false, picking = false, joinErr = '';
+
+function show(name) {
+  if (screen !== name) { screen = name; window.scrollTo(0, 0); BUILD[name](); }
+  if (UPDATE[name]) UPDATE[name]();
+}
+
+function apply() {
+  if (!CODE) return show('nocode');
+  if (!S) return show('gone');
+  if (!S.joined) return show(S.state === 'open' ? 'join' : 'started');
+  if (S.state === 'open') { sawOpen = true; return show('open'); }
+  const pulls = S.pulls || [];
+  if (seen < 0) seen = sawOpen ? 0 : pulls.length;
+  if (pulls.length > seen) { queue.push(...pulls.slice(seen)); seen = pulls.length; }
+  if (S.state === 'done' && !queue.length && !revealing) return show('done');
+  show('pulling');
+  runQueue();
+}
+
+const foot = () => `<div class="foot">Bopsy · Go out more, spend less.</div>`;
+function message(title, line, withApp) {
+  $app.innerHTML = `<div class="msg"><div class="hero">${bucketSVG(150)}</div><div class="eyebrow">LAST BAR STANDING</div><h1>${title}</h1><p class="lede">${line}</p>
+  ${withApp ? `<a class="btn red" href="${APP_STORE}">Get Bopsy</a>` : ''}</div>${foot()}`;
+  setPile(7);
+}
+
+const BUILD = {
+  nocode() { message('This link is missing its code', 'Ask whoever sent it to send the bucket link again.', true); },
+  gone() { message('This bucket is gone', 'It ended or the link is old. Buckets only last the night. Start a new one in Bopsy.', true); },
+  started() { message('Too late for this one', `${esc(S.host_name)}'s bucket already started. Catch the next one.`, true); },
+  full() { message('This bucket is full', `${esc(S && S.host_name || 'The host')}'s bucket has everyone it can fit. Start your own in Bopsy.`, true); },
+  removed() { message('You\'re out of this bucket', 'The host took you out. Start your own in Bopsy.', true); },
+
+  join() {
+    $app.innerHTML = `<div class="hero">${bucketSVG(170)}</div>
+    <div class="eyebrow center">LAST BAR STANDING</div>
+    <h1 class="center"><span class="g">${esc(S.host_name)}</span> started a bucket</h1>
+    <p class="lede center">Everyone drops one bar in, in secret. Take turns pulling slips out. The last bar left is where you're going.</p>
+    <button class="btn red" id="app1" style="margin-top:24px">Play in the app</button>
+    <div class="or">or play here</div>
+    <form id="jf" autocomplete="off"><input class="field" id="nm" maxlength="16" placeholder="Your first name" autocapitalize="words" enterkeyhint="go">
+    <button class="btn goldline" id="jb" style="margin-top:12px">Join</button></form>
+    <div class="err" id="err"></div>${foot()}`;
+    setPile(9);
+    $('app1').onclick = openApp;
+    $('jf').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $('nm').value.replace(/\s+/g, ' ').trim();
+      const err = $('err');
+      if (!name) { err.textContent = 'Type your first name.'; return; }
+      if (name.length > 16) { err.textContent = 'Keep it to 16 letters.'; return; }
+      if (hasBadWord(name)) { err.textContent = 'Keep it clean. Everyone in the bucket sees your name.'; return; }
+      $('jb').disabled = true; err.textContent = '';
+      try { await api.join(name); poke(); await refresh(true); }
+      catch (x) {
+        const m = niceError(x.message);
+        if (['started', 'full', 'gone', 'removed'].includes(m)) { screen = m; BUILD[m](); return; }
+        err.textContent = m;
+      } finally { const b = $('jb'); if (b) b.disabled = false; }
+    };
+  },
+
+  open() {
+    $app.innerHTML = `<div class="eyebrow">LAST BAR STANDING</div>
+    <h1 style="font-size:40px"><span class="g">${esc(S.host_name)}</span>'s bucket</h1>
+    <div id="slipsec"></div>
+    <div class="sec" id="picksec"><div class="sechead"><h2>Pick your bar</h2><button class="link" id="cancel" hidden>Cancel</button></div>
+      <div class="search"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#F6EEE8" stroke-width="2"/><path d="M11 11l4 4" stroke="#F6EEE8" stroke-width="2" stroke-linecap="round"/></svg>
+      <input class="field" id="q" placeholder="Search places" autocomplete="off" enterkeyhint="search"></div>
+      <div class="list" id="list"></div></div>
+    <div class="sec"><div class="sechead"><h2>In the bucket</h2><span class="muted" id="count"></span></div><div class="players" id="players"></div></div>
+    <div class="wait"><span class="dot"></span><span id="waitline"></span></div>
+    <button class="leave" id="leave">Leave this bucket</button>${foot()}`;
+    $('q').oninput = drawList;
+    $('cancel').onclick = () => { picking = false; UPDATE.open(); };
+    $('leave').onclick = async () => {
+      if (!confirm('Leave this bucket? Your slip comes out.')) return;
+      try { await api.leave(); poke(); await refresh(true); } catch (x) { toast(niceError(x.message)); }
+    };
+    $('list').onclick = async (e) => {
+      const b = e.target.closest('.row'); if (!b) return;
+      const id = b.dataset.id;
+      try { await api.drop(id); poke(); picking = false; await refresh(true); toast('Your slip is in'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (x) { toast(niceError(x.message)); }
+    };
+    drawList();
+  },
+
+  pulling() {
+    $app.innerHTML = `<div class="eyebrow center">LAST BAR STANDING</div>
+    <div class="turn" id="turn"></div><div class="tally" id="tally"></div>
+    <div id="wrap">${bucketSVG(300)}</div>
+    <div class="hint" id="hint"></div>
+    <button class="btn red" id="pullbtn">Pull a slip</button>
+    <div class="outs"><div class="sechead"><h2>Out of the bucket</h2><span class="muted" id="outn"></span></div><div class="players" id="outs"></div></div>${foot()}`;
+    $('wrap').onclick = doPull; $('pullbtn').onclick = doPull;
+  },
+
+  done() {
+    const w = S.winner || {}; const v = venue(w.venue);
+    const mine = S.me && w.venue && S.me.slip === w.venue;
+    const size = fitSize(v.name, 346, 250, 96, 40);
+    const dir = v.lat != null ? `https://maps.apple.com/?daddr=${v.lat},${v.lng}&q=${encodeURIComponent(v.name)}` : '';
+    $app.innerHTML = `<div class="going"><div class="eyebrow">LAST BAR STANDING</div>
+    <div class="eyebrow" style="color:var(--ink);text-shadow:none;margin-top:22px">WE'RE GOING TO</div>
+    <div class="win" style="font-size:${size}px">${esc(v.name)}</div>
+    ${v.neighborhood ? `<div class="hoodline">${esc(v.neighborhood)}</div>` : ''}</div>
+    ${v.headline ? `<div class="deal"><small>THE DEAL</small><p>${esc(v.headline)}</p></div>` : ''}
+    ${dir ? `<a class="btn red" style="margin-top:18px" href="${dir}">Directions</a>` : ''}
+    <div class="whose">${mine ? '<b>Your</b> slip' : `<b>${esc(w.by || 'Someone')}</b>'s slip`}</div>
+    ${S.invite ? `<div class="invite"><div class="ring">${esc((S.host_name || '?')[0].toUpperCase())}</div>
+      <h3><span class="g">${esc(S.host_name)}</span> got you into Bopsy</h3><p>Every happy hour in town, and games like this one.</p>
+      <a class="btn red" href="https://bopsyapp.com/i/?c=${encodeURIComponent(S.invite)}">accept</a></div>` : ''}
+    <a class="quiet" href="${APP_STORE}"><u>Get Bopsy</u> to start the next one</a>${foot()}`;
+  },
+};
+
+function drawList() {
+  const q = ($('q') && $('q').value || '').trim().toLowerCase();
+  const all = townPlaces(S.city);
+  const mine = S.me && S.me.slip;
+  const hits = q ? all.filter((v) => (v.name + ' ' + (v.neighborhood || '')).toLowerCase().includes(q)) : all;
+  $('list').innerHTML = hits.length ? hits.map((v) => `<button class="row${v.id === mine ? ' on' : ''}" data-id="${esc(v.id)}"><div class="t"><b>${esc(v.name)}</b><span>${esc(v.neighborhood || '')}</span></div><span class="drop">${v.id === mine ? 'In' : 'Drop'}</span></button>`).join('')
+    : `<div class="empty">${all.length ? 'No places match that.' : 'No places in this town yet.'}</div>`;
+}
+
+const UPDATE = {
+  open() {
+    const mine = S.me && S.me.slip;
+    const showPick = !mine || picking;
+    $('picksec').hidden = !showPick;
+    $('cancel').hidden = !(mine && picking);
+    if (mine) {
+      const v = venue(mine);
+      $('slipsec').innerHTML = `<div class="sec"><div class="slipcard"><div class="top"><span>Your secret slip · only you can see it</span><button class="chg" id="chg">${picking ? '' : 'Change'}</button></div>
+        <div class="nm">${esc(v.name)}</div><div class="hood">${esc(v.neighborhood || '')}</div></div></div>`;
+      $('chg').onclick = () => { picking = true; UPDATE.open(); setTimeout(() => $('q').focus(), 50); };
+    } else $('slipsec').innerHTML = '';
+    drawList();
+    const ps = S.players || [];
+    $('players').innerHTML = ps.map((p) => {
+      const me = S.me && p.seat === S.me.seat;
+      const line = me ? (p.in ? 'Your slip is in' : 'Pick a bar to drop yours in') : (p.in ? `${esc(p.name)}'s slip is in` : `waiting on ${esc(p.name)}`);
+      const slip = me && mine ? `<div class="mini yours">YOURS</div>` : `<div class="mini${p.in ? '' : ' no'}">? ? ?</div>`;
+      return `<div class="pl${p.in ? ' in' : ''}"><div class="av">${esc((p.name || '?')[0].toUpperCase())}</div><div class="t"><b>${esc(p.name)}${me ? ' (you)' : ''}${p.host ? '<span class="tag">HOST</span>' : ''}</b><span>${line}</span></div>${slip}</div>`;
+    }).join('');
+    const n = ps.filter((p) => p.in).length;
+    $('count').textContent = `${n} of ${ps.length} slips in`;
+    $('waitline').textContent = `Waiting for ${S.host_name} to start`;
+  },
+  pulling() {
+    const mine = isMyTurn();
+    const left = S.left ?? 0;
+    $('turn').textContent = S.state === 'done' ? 'LAST ONE LEFT' : mine ? 'YOUR PULL' : `${String(S.turn_name || '').toUpperCase()}'S PULL`;
+    $('turn').className = 'turn' + (mine ? '' : ' them');
+    $('tally').textContent = `${left} slip${left === 1 ? '' : 's'} left · nobody knows what's in them`;
+    $('hint').textContent = mine ? (pulling ? 'Pulling...' : 'Tap the bucket') : S.state === 'pulling' ? `Waiting on ${S.turn_name}` : '';
+    $('pullbtn').hidden = !mine;
+    $('pullbtn').disabled = pulling;
+    $('wrap').classList.toggle('tap', mine);
+    if (!revealing) setPile(left);
+    const outs = S.pulls || [];
+    $('outn').textContent = outs.length ? `${outs.length} out` : '';
+    const shown = outs.slice(0, outs.length - queue.length - (revealing ? 1 : 0));
+    $('outs').innerHTML = shown.length ? shown.slice().reverse().map((p) => { const v = venue(p.venue);
+      return `<div class="out"><div class="n">${p.n}</div><div class="t"><b>${esc(v.name)}</b><span>pulled by ${esc(p.by)}</span></div><div class="x">NOT GOING</div></div>`; }).join('')
+      : `<div class="empty">Nothing pulled yet</div>`;
+  },
+};
+
+function isMyTurn() { return !!(S && S.state === 'pulling' && S.me && S.turn === S.me.seat); }
+
+async function doPull() {
+  if (!isMyTurn() || pulling || revealing) return;
+  pulling = true; UPDATE.pulling();
+  const w = $('wrap'); w.classList.remove('wiggle'); void w.offsetWidth; w.classList.add('wiggle');
+  try { await api.pull(); poke(); await refresh(true); }
+  catch (x) { toast(niceError(x.message)); }
+  finally { pulling = false; if (screen === 'pulling') UPDATE.pulling(); }
+}
+
+// ---------- the reveal: shake, a slip lifts out and flies up, unfolds, "WE ARE NOT GOING TO" lands
+const ease = (t) => 1 - Math.pow(1 - t, 3), easeIO = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t, cl = (t) => Math.max(0, Math.min(1, t));
+const back = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+let R = null;
+function frame(t) {
+  const slip = $('slip'), st = slip.style;
+  const w = $('wrap');
+  if (w) w.style.transform = t < 420 ? `rotate(${Math.sin(t / 420 * Math.PI * 2) * -5}deg)` : '';
+  if (R.pileAfter != null && t >= 350) setPile(R.pileAfter);
+  const a = ease(cl((t - 350) / 800)), u = easeIO(cl((t - 1150) / 500));
+  const arc = Math.sin(a * Math.PI) * -70;
+  st.setProperty('--y', (lerp(R.startY, R.endY, a) + arc) + 'px');
+  st.setProperty('--r', (lerp(-4, 0, a) + Math.sin(a * Math.PI * 2) * 8) + 'deg');
+  st.setProperty('--s', lerp(.3, 1.08, a * a * a)); // stays small until it clears the rim
+  st.setProperty('--fold', lerp(-180, 0, u) + 'deg');
+  st.setProperty('--crease', u < 1 ? 1 : .6);
+  st.opacity = t < 350 ? 0 : 1;
+  $('dim').style.opacity = cl((t - 900) / 500);
+  const hp = cl((t - 1750) / 260);
+  $('head').style.opacity = cl((t - 1750) / 180);
+  $('head').style.transform = `scale(${lerp(1.6, 1, back(hp))})`;
+  $('by').style.opacity = cl((t - 2300) / 400);
+  $('skip').style.opacity = cl((t - 2600) / 400) * .9;
+  const fade = R.closing ? cl((performance.now() - R.closing) / 280) : 0;
+  $('reveal').style.opacity = 1 - fade;
+}
+function startReveal(p, freezeAt) {
+  const v = venue(p.venue);
+  document.querySelectorAll('#slip .sname').forEach((el) => { el.textContent = v.name; el.style.fontSize = fitSize(v.name, 270, 160, 62, 26) + 'px'; });
+  $('by').innerHTML = `Pulled by <b>${esc(p.by)}</b>`;
+  const startY = pileTop() - 90;
+  const endY = Math.max(190, Math.min(innerHeight * .5 - 70, 420));
+  $('head').style.top = (endY - 150) + 'px';
+  $('by').style.top = (endY + 210) + 'px';
+  R = { p, startY, endY, t0: performance.now(), closing: 0, pileAfter: Math.max(0, (S.left ?? 0) + queue.length) };
+  setPile(R.pileAfter + 1);
+  const rv = $('reveal'); rv.classList.add('on'); rv.style.opacity = 1;
+  if (freezeAt != null) { frame(freezeAt); return; }
+  const tick = (now) => {
+    if (!R) return;
+    const t = now - R.t0;
+    frame(Math.min(t, 2900));
+    if (R.closing && now - R.closing > 280) return endReveal();
+    if (!R.closing && t > 2900 + 3000) R.closing = now;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function endReveal() {
+  R = null; revealing = false;
+  const rv = $('reveal'); rv.classList.remove('on'); rv.style.opacity = 0;
+  if (screen === 'pulling') UPDATE.pulling();
+  if (queue.length) runQueue(); else apply();
+}
+$('reveal').onclick = () => { if (R && !R.closing && performance.now() - R.t0 > 1200) R.closing = performance.now(); };
+function runQueue() {
+  if (revealing || !queue.length || screen !== 'pulling') return;
+  revealing = true;
+  const p = queue.shift();
+  UPDATE.pulling();
+  startReveal(p);
+}
+
+// ---------- open in the app, else the App Store
+function openApp() {
+  let left = false;
+  const off = () => { left = true; };
+  document.addEventListener('visibilitychange', off, { once: true });
+  window.addEventListener('pagehide', off, { once: true });
+  location.href = 'happyhour://games/bucket/' + CODE;
+  setTimeout(() => { if (!left && document.visibilityState === 'visible') location.href = APP_STORE; }, 1500);
+}
+
+let toastT = 0;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+
+// ---------- keeping up with everyone else
+let busy = false;
+async function refresh(force) {
+  if (busy && !force) return;
+  busy = true;
+  try {
+    const st = await api.state();
+    const j = JSON.stringify(st);
+    if (j !== lastJSON || force) { lastJSON = j; S = st; apply(); }
+  } catch (e) { /* keep showing what we have; the next poll tries again */ }
+  finally { busy = false; }
+}
+
+async function start() {
+  if (!CODE) return apply();
+  try { await document.fonts.ready; } catch (e) {}
+  if (DEMO) api.onPing = () => refresh(true);
+  await refresh(true);
+  if (!DEMO && sb) {
+    chan = sb.channel('hh-bucket-' + CODE, { config: { broadcast: { self: false } } });
+    chan.on('broadcast', { event: 'poke' }, () => refresh(true)).subscribe();
+  }
+  if (!DEMO) setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 2500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(true); });
+  // ?demo&reveal=<ms>: show the reveal stopped at that moment, for screenshots.
+  if (DEMO && Q.has('reveal') && screen === 'pulling') {
+    revealing = true;
+    startReveal({ n: 2, venue: Q.get('rv') || 'pucketts-downtown', by: 'Kat' }, +Q.get('reveal'));
+  }
+}
+start();
+})();
+</script></body></html>
