@@ -48,11 +48,12 @@ main{position:relative;max-width:430px;margin:0 auto;padding:calc(28px + env(saf
 /* the story: each line flickers on as it scrolls in */
 .story{margin:70px 0 0;text-align:center}
 .ln{font:400 30px/1.02 Anton,Impact,sans-serif;letter-spacing:.5px;color:#EADBD5;margin:0 0 26px;opacity:0;text-wrap:balance}
-.ln.big{font-size:52px;color:#FFD8D3;text-shadow:0 0 4px var(--red),0 0 18px var(--red),0 0 40px rgba(255,90,78,.6)}
+.ln.big{font-size:clamp(36px,12.4vw,52px);white-space:nowrap;color:#FFD8D3;text-shadow:0 0 4px var(--red),0 0 18px var(--red),0 0 40px rgba(255,90,78,.6)}
 .ln.huge{font-size:clamp(92px,30vw,128px);line-height:.9;color:#FFD8D3;text-shadow:0 0 4px var(--red),0 0 18px var(--red),0 0 50px rgba(255,90,78,.75),0 0 100px rgba(255,90,78,.4);margin:10px 0 0}
 .ln.on{animation:on 1s steps(1) forwards}
 .scr{position:relative;display:block}
-.scr svg{position:absolute;left:-4%;top:6%;width:108%;height:80%;overflow:visible}
+.scr{width:max-content;margin-left:auto;margin-right:auto}
+.scr svg{position:absolute;left:-2%;top:8%;width:104%;height:80%;overflow:visible}
 .scr path{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--red));stroke-dasharray:420;stroke-dashoffset:420}
 .scr.on path{animation:scrib .55s ease-in .7s forwards}
 .scr.on span{animation:fade .4s ease-in 1.1s forwards}
