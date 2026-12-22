@@ -3,38 +3,55 @@
 <meta property="og:title" content="You're invited to Bopsy"><meta property="og:description" content="Bopsy is invite only. Every happy hour on right now, and where your friends are out."><meta property="og:image" content="https://bopsyapp.com/og.jpg">
 <style>
 @font-face{font-family:Anton;src:url(/fonts/Anton_400Regular.ttf)}@font-face{font-family:Sora;font-weight:400;src:url(/fonts/Sora_400Regular.ttf)}@font-face{font-family:Sora;font-weight:700;src:url(/fonts/Sora_700Bold.ttf)}
-html,body{margin:0;background:#140E0D;color:#F6EEEC;font:400 16px/1.5 Sora,system-ui,sans-serif;min-height:100%}
-main{max-width:440px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 24px 48px;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
-.big{font:400 76px/.98 Anton,Impact,sans-serif;color:#FF5A4E;margin:0;text-shadow:0 0 8px rgba(255,90,78,.8),0 0 28px rgba(255,90,78,.55)}
-.sub{font-weight:700;font-size:18px;margin:18px 0 0}
-.muted{color:#A3928D;font-size:14px}
-.code{display:flex;gap:6px;margin:28px 0 6px}
-.code span{flex:1;height:52px;border-radius:12px;background:#1F1715;border:1.5px solid rgba(242,179,61,.5);display:flex;align-items:center;justify-content:center;font:400 30px Anton,Impact,sans-serif;color:#F2B33D}
-.btn{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:18px;border-radius:18px;padding:17px 0;margin-top:14px}
+html,body{margin:0;background:#0A0706;color:#F6EEEC;font:400 16px/1.5 Sora,system-ui,sans-serif;min-height:100%}
+body{background:radial-gradient(70% 45% at 50% 30%,rgba(255,90,78,.16),transparent 70%),#0A0706}
+main{max-width:440px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top)) 24px 40px;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
+.roo{width:min(62vw,250px);display:block;transform:translateX(-12%);filter:drop-shadow(0 0 16px rgba(255,90,78,.75));overflow:visible}
+.g{opacity:0;animation:on .5s steps(1,end) forwards,tw 2.4s ease-in-out infinite}
+.g0{animation-delay:.05s,1.3s}.g1{animation-delay:.18s,1.7s}.g2{animation-delay:.31s,2.1s}.g3{animation-delay:.44s,1.5s}.g4{animation-delay:.57s,1.9s}.g5{animation-delay:.7s,2.3s}
+@keyframes on{0%{opacity:0}20%{opacity:1}40%{opacity:.3}60%,100%{opacity:1}}
+@keyframes tw{0%,100%{filter:none}50%{filter:brightness(1.35)}}
+.big{font:400 92px/.9 Anton,Impact,sans-serif;color:#FF5A4E;margin:26px 0 0;text-align:center;opacity:0;
+ text-shadow:-3px 0 rgba(242,179,61,.6),3px 0 rgba(255,90,78,.85),0 0 10px rgba(255,90,78,.8),0 0 30px rgba(255,90,78,.5);animation:flick .45s steps(1,end) .85s forwards}
+@keyframes flick{0%{opacity:1}15%{opacity:.15}30%{opacity:1}45%{opacity:.35}60%,100%{opacity:1}}
+.who{display:flex;align-items:center;gap:12px;margin-top:22px;opacity:0;animation:fade .4s ease 1.25s forwards;min-height:52px}
+.face{flex:none;width:46px;height:46px;border-radius:50%;border:2.5px solid #FF5A4E;box-shadow:0 0 14px rgba(255,90,78,.8);background:#3a2420 no-repeat;display:none}
+.who b{font-weight:700;font-size:17px}
+@keyframes fade{to{opacity:1}}
+.bar{width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:30px}
+.bar i{display:block;height:100%;width:0;background:#FF5A4E;box-shadow:0 0 10px #FF5A4E;animation:fill 2s linear forwards}
+@keyframes fill{to{width:100%}}
+.rest{width:100%;opacity:0;animation:fade .4s ease 1.5s forwards}
+.code{display:flex;gap:6px;margin:30px 0 6px}
+.code span{flex:1;min-width:0;height:50px;border-radius:12px;background:#1F1715;border:1.5px solid rgba(242,179,61,.5);display:flex;align-items:center;justify-content:center;font:400 28px Anton,Impact,sans-serif;color:#F2B33D}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:18px;border-radius:30px;padding:17px 0;margin-top:14px}
 .red{background:#FF5A4E;color:#140E0D;box-shadow:0 0 24px rgba(255,90,78,.45)}
-.gold{background:#F2B33D;color:#140E0D}
-.steps{margin:30px 0 0;padding:0;list-style:none;counter-reset:s}
+.gold{background:transparent;color:#F2B33D;border:1.5px solid rgba(242,179,61,.6)}
+.muted{color:#A3928D;font-size:14px}
+.steps{margin:26px 0 0;padding:0;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:15px}
 .steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:14px;border:1.5px solid #FF5A4E;color:#FF5A4E;font:400 16px/26px Anton,Impact,sans-serif;text-align:center}
-.bad{display:none}
-.foot{margin-top:auto;padding-top:40px}
+.bad{display:none;text-align:center}
+.foot{margin-top:auto;padding-top:36px;text-align:center}
 a.plain{color:#F2B33D}
+@media (prefers-reduced-motion:reduce){.g,.big,.who,.rest{animation:none;opacity:1}.bar i{animation:none;width:100%}}
 </style></head><body><main>
-<h1 class="big">YOU'RE<br>INVITED.</h1>
-<p class="sub">A friend wants you on Bopsy. It's invite only.</p>
-<p class="muted">Every happy hour on right now, games for the table, and where your friends are out.</p>
-<div id="ok">
-  <div class="code" id="code" aria-label="Your invite code"></div>
-  <p class="muted" style="margin:0" id="note">Your invite code</p>
+<svg class="roo" viewBox="16 28 362 336" aria-hidden="true"><defs><clipPath id="rc"><path transform="translate(10,4) scale(1.06)" d="M10.0 306.0 C64.0 282.0 112.0 254.0 150.0 230.0 C168.0 198.1 204.0 158.3 240.3 138.3 C253.6 129.1 264.6 118.1 268.7 108.2 C254.0 91.1 241.5 69.0 232.6 44.3 C254.1 60.5 270.1 79.8 277.5 96.7 C275.2 74.7 273.0 52.7 270.0 26.8 C290.3 47.3 301.1 71.7 303.0 91.7 C315.5 93.4 328.4 97.0 340.2 104.9 C336.2 115.8 323.6 124.4 310.2 129.0 C303.9 138.4 297.0 148.4 291.7 157.5 C288.9 166.2 287.5 172.4 286.8 178.5 C298.2 184.0 309.7 189.4 318.9 196.6 C309.9 203.5 296.1 201.8 284.6 196.4 C280.9 212.3 277.0 235.3 278.0 256.0 C290.0 266.0 296.0 280.0 292.0 292.0 C282.0 304.0 270.0 312.0 262.0 318.0 C280.0 318.0 298.0 320.0 312.0 324.0 C320.0 326.0 320.0 336.0 310.0 336.0 L216.0 336.0 C204.0 336.0 198.0 326.0 202.0 316.0 C176.0 306.0 162.0 284.0 164.0 262.0 C130.0 288.0 76.0 306.0 10.0 306.0 Z"/></clipPath></defs><g clip-path="url(#rc)"><g transform="translate(10,4) scale(1.06)"><g class="g g0"><path d="M72,0 L72,36 L36,36Z" fill="#FF7B6F"/><path d="M360,0 L396,0 L360,36Z" fill="#FF7B6F"/><path d="M0,36 L36,36 L0,72Z" fill="#FF5A4E"/><path d="M180,36 L180,72 L144,72Z" fill="#A82820"/><path d="M180,36 L216,36 L180,72Z" fill="#E8463C"/><path d="M252,36 L252,72 L216,72Z" fill="#FF7B6F"/><path d="M360,72 L360,108 L324,108Z" fill="#E8463C"/><path d="M72,108 L72,144 L36,144Z" fill="#A82820"/><path d="M144,108 L144,144 L108,144Z" fill="#FF9A8F"/><path d="M144,108 L180,108 L144,144Z" fill="#FF9A8F"/><path d="M288,108 L288,144 L252,144Z" fill="#C9342B"/><path d="M360,108 L360,144 L324,144Z" fill="#E8463C"/><path d="M36,144 L36,180 L0,180Z" fill="#A82820"/><path d="M216,144 L216,180 L180,180Z" fill="#C9342B"/><path d="M360,144 L396,144 L360,180Z" fill="#FF9A8F"/><path d="M396,144 L396,180 L360,180Z" fill="#C9342B"/><path d="M144,180 L180,180 L144,216Z" fill="#C9342B"/><path d="M180,180 L216,180 L180,216Z" fill="#FF5A4E"/><path d="M288,180 L324,180 L288,216Z" fill="#E8463C"/><path d="M360,180 L360,216 L324,216Z" fill="#C9342B"/><path d="M360,180 L396,180 L360,216Z" fill="#E8463C"/><path d="M0,216 L36,216 L0,252Z" fill="#C9342B"/><path d="M36,216 L36,252 L0,252Z" fill="#FF9A8F"/><path d="M72,252 L108,252 L72,288Z" fill="#E8463C"/><path d="M144,252 L180,252 L144,288Z" fill="#FF9A8F"/><path d="M180,252 L180,288 L144,288Z" fill="#A82820"/><path d="M36,288 L36,324 L0,324Z" fill="#E8463C"/><path d="M72,288 L72,324 L36,324Z" fill="#A82820"/><path d="M144,288 L144,324 L108,324Z" fill="#FF7B6F"/><path d="M252,288 L288,288 L252,324Z" fill="#FF5A4E"/><path d="M288,288 L324,288 L288,324Z" fill="#FF7B6F"/><path d="M144,324 L144,360 L108,360Z" fill="#FF5A4E"/><path d="M216,324 L216,360 L180,360Z" fill="#FF9A8F"/><path d="M216,324 L252,324 L216,360Z" fill="#FF7B6F"/><path d="M252,324 L288,324 L252,360Z" fill="#FF5A4E"/><path d="M144,360 L180,360 L144,396Z" fill="#C9342B"/><path d="M216,360 L252,360 L216,396Z" fill="#A82820"/><path d="M252,360 L252,396 L216,396Z" fill="#A82820"/><path d="M252,360 L288,360 L252,396Z" fill="#E8463C"/></g><g class="g g1"><path d="M36,0 L72,0 L36,36Z" fill="#FF5A4E"/><path d="M72,0 L108,0 L72,36Z" fill="#E8463C"/><path d="M108,0 L144,0 L108,36Z" fill="#FF5A4E"/><path d="M144,0 L144,36 L108,36Z" fill="#A82820"/><path d="M252,0 L288,0 L252,36Z" fill="#E8463C"/><path d="M324,0 L360,0 L324,36Z" fill="#FF9A8F"/><path d="M36,36 L36,72 L0,72Z" fill="#E8463C"/><path d="M0,72 L36,72 L0,108Z" fill="#FF9A8F"/><path d="M144,72 L144,108 L108,108Z" fill="#FF5A4E"/><path d="M144,72 L180,72 L144,108Z" fill="#FF5A4E"/><path d="M180,72 L216,72 L180,108Z" fill="#C9342B"/><path d="M288,72 L288,108 L252,108Z" fill="#E8463C"/><path d="M396,72 L396,108 L360,108Z" fill="#FF7B6F"/><path d="M180,108 L180,144 L144,144Z" fill="#FF5A4E"/><path d="M288,144 L288,180 L252,180Z" fill="#C9342B"/><path d="M288,144 L324,144 L288,180Z" fill="#FF7B6F"/><path d="M360,144 L360,180 L324,180Z" fill="#FF5A4E"/><path d="M108,180 L144,180 L108,216Z" fill="#FF7B6F"/><path d="M324,180 L360,180 L324,216Z" fill="#FF5A4E"/><path d="M216,216 L252,216 L216,252Z" fill="#E8463C"/><path d="M288,216 L288,252 L252,252Z" fill="#A82820"/><path d="M0,252 L36,252 L0,288Z" fill="#E8463C"/><path d="M144,252 L144,288 L108,288Z" fill="#A82820"/><path d="M216,252 L216,288 L180,288Z" fill="#C9342B"/><path d="M288,252 L288,288 L252,288Z" fill="#FF9A8F"/><path d="M324,252 L324,288 L288,288Z" fill="#E8463C"/><path d="M396,252 L396,288 L360,288Z" fill="#E8463C"/><path d="M0,288 L36,288 L0,324Z" fill="#FF5A4E"/><path d="M36,288 L72,288 L36,324Z" fill="#E8463C"/><path d="M108,288 L108,324 L72,324Z" fill="#FF5A4E"/><path d="M324,288 L360,288 L324,324Z" fill="#FF7B6F"/><path d="M360,288 L360,324 L324,324Z" fill="#C9342B"/><path d="M36,324 L36,360 L0,360Z" fill="#FF7B6F"/><path d="M108,324 L108,360 L72,360Z" fill="#FF9A8F"/><path d="M108,324 L144,324 L108,360Z" fill="#FF5A4E"/><path d="M180,324 L180,360 L144,360Z" fill="#FF7B6F"/><path d="M180,324 L216,324 L180,360Z" fill="#E8463C"/><path d="M360,324 L360,360 L324,360Z" fill="#FF5A4E"/><path d="M180,360 L180,396 L144,396Z" fill="#E8463C"/><path d="M288,360 L288,396 L252,396Z" fill="#A82820"/><path d="M324,360 L360,360 L324,396Z" fill="#FF5A4E"/></g><g class="g g2"><path d="M180,0 L180,36 L144,36Z" fill="#E8463C"/><path d="M288,0 L288,36 L252,36Z" fill="#FF7B6F"/><path d="M288,0 L324,0 L288,36Z" fill="#C9342B"/><path d="M36,36 L72,36 L36,72Z" fill="#A82820"/><path d="M144,36 L144,72 L108,72Z" fill="#FF7B6F"/><path d="M216,36 L216,72 L180,72Z" fill="#FF7B6F"/><path d="M324,36 L324,72 L288,72Z" fill="#E8463C"/><path d="M108,72 L108,108 L72,108Z" fill="#FF7B6F"/><path d="M216,72 L216,108 L180,108Z" fill="#FF9A8F"/><path d="M252,72 L288,72 L252,108Z" fill="#E8463C"/><path d="M0,108 L36,108 L0,144Z" fill="#FF7B6F"/><path d="M36,108 L72,108 L36,144Z" fill="#A82820"/><path d="M72,108 L108,108 L72,144Z" fill="#A82820"/><path d="M216,108 L216,144 L180,144Z" fill="#E8463C"/><path d="M252,108 L288,108 L252,144Z" fill="#C9342B"/><path d="M324,108 L324,144 L288,144Z" fill="#A82820"/><path d="M108,144 L144,144 L108,180Z" fill="#A82820"/><path d="M216,144 L252,144 L216,180Z" fill="#FF9A8F"/><path d="M324,144 L324,180 L288,180Z" fill="#FF5A4E"/><path d="M72,180 L108,180 L72,216Z" fill="#FF5A4E"/><path d="M108,180 L108,216 L72,216Z" fill="#E8463C"/><path d="M216,180 L216,216 L180,216Z" fill="#FF5A4E"/><path d="M288,180 L288,216 L252,216Z" fill="#FF5A4E"/><path d="M108,216 L144,216 L108,252Z" fill="#FF5A4E"/><path d="M144,216 L144,252 L108,252Z" fill="#FF5A4E"/><path d="M180,216 L180,252 L144,252Z" fill="#FF7B6F"/><path d="M216,216 L216,252 L180,252Z" fill="#FF9A8F"/><path d="M288,216 L324,216 L288,252Z" fill="#FF9A8F"/><path d="M72,252 L72,288 L36,288Z" fill="#E8463C"/><path d="M108,252 L144,252 L108,288Z" fill="#C9342B"/><path d="M252,252 L288,252 L252,288Z" fill="#A82820"/><path d="M288,288 L288,324 L252,324Z" fill="#E8463C"/><path d="M288,324 L288,360 L252,360Z" fill="#C9342B"/><path d="M324,324 L360,324 L324,360Z" fill="#A82820"/><path d="M0,360 L36,360 L0,396Z" fill="#FF5A4E"/><path d="M72,360 L72,396 L36,396Z" fill="#FF5A4E"/><path d="M216,360 L216,396 L180,396Z" fill="#FF9A8F"/><path d="M288,360 L324,360 L288,396Z" fill="#C9342B"/><path d="M324,360 L324,396 L288,396Z" fill="#E8463C"/><path d="M360,360 L360,396 L324,396Z" fill="#FF7B6F"/></g><g class="g g3"><path d="M0,0 L36,0 L0,36Z" fill="#E8463C"/><path d="M180,0 L216,0 L180,36Z" fill="#FF7B6F"/><path d="M252,0 L252,36 L216,36Z" fill="#FF5A4E"/><path d="M324,0 L324,36 L288,36Z" fill="#FF5A4E"/><path d="M72,36 L72,72 L36,72Z" fill="#FF7B6F"/><path d="M72,36 L108,36 L72,72Z" fill="#E8463C"/><path d="M108,36 L108,72 L72,72Z" fill="#FF9A8F"/><path d="M288,36 L288,72 L252,72Z" fill="#C9342B"/><path d="M360,36 L396,36 L360,72Z" fill="#FF7B6F"/><path d="M72,72 L108,72 L72,108Z" fill="#FF5A4E"/><path d="M180,72 L180,108 L144,108Z" fill="#E8463C"/><path d="M216,72 L252,72 L216,108Z" fill="#A82820"/><path d="M108,108 L144,108 L108,144Z" fill="#C9342B"/><path d="M288,108 L324,108 L288,144Z" fill="#FF7B6F"/><path d="M0,144 L36,144 L0,180Z" fill="#E8463C"/><path d="M72,144 L72,180 L36,180Z" fill="#E8463C"/><path d="M72,144 L108,144 L72,180Z" fill="#FF5A4E"/><path d="M108,144 L108,180 L72,180Z" fill="#C9342B"/><path d="M144,144 L180,144 L144,180Z" fill="#FF5A4E"/><path d="M180,144 L180,180 L144,180Z" fill="#FF5A4E"/><path d="M252,144 L252,180 L216,180Z" fill="#A82820"/><path d="M252,144 L288,144 L252,180Z" fill="#FF7B6F"/><path d="M216,180 L252,180 L216,216Z" fill="#FF9A8F"/><path d="M324,180 L324,216 L288,216Z" fill="#E8463C"/><path d="M36,216 L72,216 L36,252Z" fill="#FF7B6F"/><path d="M180,216 L216,216 L180,252Z" fill="#FF5A4E"/><path d="M252,216 L288,216 L252,252Z" fill="#FF9A8F"/><path d="M396,216 L396,252 L360,252Z" fill="#E8463C"/><path d="M216,252 L252,252 L216,288Z" fill="#E8463C"/><path d="M324,252 L360,252 L324,288Z" fill="#C9342B"/><path d="M360,252 L360,288 L324,288Z" fill="#C9342B"/><path d="M144,288 L180,288 L144,324Z" fill="#FF7B6F"/><path d="M180,288 L180,324 L144,324Z" fill="#FF9A8F"/><path d="M72,324 L108,324 L72,360Z" fill="#A82820"/><path d="M252,324 L252,360 L216,360Z" fill="#FF5A4E"/><path d="M288,324 L324,324 L288,360Z" fill="#E8463C"/><path d="M324,324 L324,360 L288,360Z" fill="#FF9A8F"/><path d="M360,324 L396,324 L360,360Z" fill="#E8463C"/><path d="M36,360 L72,360 L36,396Z" fill="#A82820"/><path d="M108,360 L108,396 L72,396Z" fill="#FF7B6F"/><path d="M108,360 L144,360 L108,396Z" fill="#E8463C"/><path d="M396,360 L396,396 L360,396Z" fill="#C9342B"/></g><g class="g g4"><path d="M108,0 L108,36 L72,36Z" fill="#FF9A8F"/><path d="M144,0 L180,0 L144,36Z" fill="#FF9A8F"/><path d="M360,0 L360,36 L324,36Z" fill="#E8463C"/><path d="M396,0 L396,36 L360,36Z" fill="#FF5A4E"/><path d="M108,36 L144,36 L108,72Z" fill="#C9342B"/><path d="M252,36 L288,36 L252,72Z" fill="#FF5A4E"/><path d="M324,36 L360,36 L324,72Z" fill="#FF5A4E"/><path d="M360,36 L360,72 L324,72Z" fill="#A82820"/><path d="M396,36 L396,72 L360,72Z" fill="#A82820"/><path d="M36,72 L72,72 L36,108Z" fill="#C9342B"/><path d="M72,72 L72,108 L36,108Z" fill="#FF9A8F"/><path d="M108,72 L144,72 L108,108Z" fill="#E8463C"/><path d="M288,72 L324,72 L288,108Z" fill="#E8463C"/><path d="M324,72 L324,108 L288,108Z" fill="#A82820"/><path d="M360,72 L396,72 L360,108Z" fill="#FF7B6F"/><path d="M36,108 L36,144 L0,144Z" fill="#C9342B"/><path d="M216,108 L252,108 L216,144Z" fill="#FF7B6F"/><path d="M252,108 L252,144 L216,144Z" fill="#E8463C"/><path d="M396,108 L396,144 L360,144Z" fill="#E8463C"/><path d="M144,144 L144,180 L108,180Z" fill="#FF7B6F"/><path d="M324,144 L360,144 L324,180Z" fill="#FF5A4E"/><path d="M180,180 L180,216 L144,216Z" fill="#FF5A4E"/><path d="M252,180 L288,180 L252,216Z" fill="#E8463C"/><path d="M72,216 L72,252 L36,252Z" fill="#E8463C"/><path d="M72,216 L108,216 L72,252Z" fill="#FF5A4E"/><path d="M108,216 L108,252 L72,252Z" fill="#A82820"/><path d="M324,216 L360,216 L324,252Z" fill="#FF5A4E"/><path d="M360,216 L360,252 L324,252Z" fill="#A82820"/><path d="M360,216 L396,216 L360,252Z" fill="#FF9A8F"/><path d="M36,252 L36,288 L0,288Z" fill="#A82820"/><path d="M36,252 L72,252 L36,288Z" fill="#A82820"/><path d="M108,252 L108,288 L72,288Z" fill="#C9342B"/><path d="M180,252 L216,252 L180,288Z" fill="#FF9A8F"/><path d="M252,252 L252,288 L216,288Z" fill="#FF5A4E"/><path d="M108,288 L144,288 L108,324Z" fill="#C9342B"/><path d="M216,288 L216,324 L180,324Z" fill="#FF5A4E"/><path d="M252,288 L252,324 L216,324Z" fill="#FF9A8F"/><path d="M0,324 L36,324 L0,360Z" fill="#C9342B"/><path d="M36,324 L72,324 L36,360Z" fill="#E8463C"/><path d="M396,324 L396,360 L360,360Z" fill="#FF7B6F"/><path d="M72,360 L108,360 L72,396Z" fill="#FF9A8F"/><path d="M144,360 L144,396 L108,396Z" fill="#FF7B6F"/></g><g class="g g5"><path d="M36,0 L36,36 L0,36Z" fill="#FF9A8F"/><path d="M216,0 L216,36 L180,36Z" fill="#C9342B"/><path d="M216,0 L252,0 L216,36Z" fill="#FF9A8F"/><path d="M144,36 L180,36 L144,72Z" fill="#FF7B6F"/><path d="M216,36 L252,36 L216,72Z" fill="#FF9A8F"/><path d="M288,36 L324,36 L288,72Z" fill="#E8463C"/><path d="M36,72 L36,108 L0,108Z" fill="#E8463C"/><path d="M252,72 L252,108 L216,108Z" fill="#FF7B6F"/><path d="M324,72 L360,72 L324,108Z" fill="#E8463C"/><path d="M108,108 L108,144 L72,144Z" fill="#A82820"/><path d="M180,108 L216,108 L180,144Z" fill="#FF7B6F"/><path d="M324,108 L360,108 L324,144Z" fill="#FF5A4E"/><path d="M360,108 L396,108 L360,144Z" fill="#FF9A8F"/><path d="M36,144 L72,144 L36,180Z" fill="#FF9A8F"/><path d="M180,144 L216,144 L180,180Z" fill="#C9342B"/><path d="M0,180 L36,180 L0,216Z" fill="#E8463C"/><path d="M36,180 L36,216 L0,216Z" fill="#FF5A4E"/><path d="M36,180 L72,180 L36,216Z" fill="#FF7B6F"/><path d="M72,180 L72,216 L36,216Z" fill="#E8463C"/><path d="M144,180 L144,216 L108,216Z" fill="#FF7B6F"/><path d="M252,180 L252,216 L216,216Z" fill="#FF5A4E"/><path d="M396,180 L396,216 L360,216Z" fill="#C9342B"/><path d="M144,216 L180,216 L144,252Z" fill="#FF7B6F"/><path d="M252,216 L252,252 L216,252Z" fill="#E8463C"/><path d="M324,216 L324,252 L288,252Z" fill="#E8463C"/><path d="M288,252 L324,252 L288,288Z" fill="#FF9A8F"/><path d="M360,252 L396,252 L360,288Z" fill="#FF9A8F"/><path d="M72,288 L108,288 L72,324Z" fill="#FF9A8F"/><path d="M180,288 L216,288 L180,324Z" fill="#FF7B6F"/><path d="M216,288 L252,288 L216,324Z" fill="#A82820"/><path d="M324,288 L324,324 L288,324Z" fill="#FF9A8F"/><path d="M360,288 L396,288 L360,324Z" fill="#FF7B6F"/><path d="M396,288 L396,324 L360,324Z" fill="#A82820"/><path d="M72,324 L72,360 L36,360Z" fill="#E8463C"/><path d="M144,324 L180,324 L144,360Z" fill="#E8463C"/><path d="M36,360 L36,396 L0,396Z" fill="#C9342B"/><path d="M180,360 L216,360 L180,396Z" fill="#FF7B6F"/><path d="M360,360 L396,360 L360,396Z" fill="#FF5A4E"/></g></g></g></svg>
+<h1 class="big" id="head">YOU'RE<br>IN.</h1>
+<div class="who" id="who"><div class="face" id="face"></div><b id="name">A friend got you into Bopsy</b></div>
+<div class="bar" id="bar"><i></i></div>
+<div class="rest" id="ok">
   <a class="btn red" id="get" href="https://apps.apple.com/app/id6848408589">Get Bopsy</a>
   <a class="btn gold" id="open" href="#">I have it: open my invite</a>
+  <div class="code" id="code" aria-label="Your invite code"></div>
+  <p class="muted" style="margin:0" id="note">Your invite code</p>
   <ol class="steps">
     <li>Get Bopsy and sign up.</li>
     <li>Come back here and tap "I have it: open my invite". You and your friend are friends on Bopsy.</li>
   </ol>
 </div>
 <div class="bad" id="bad">
-  <p class="sub">This invite link is missing its code.</p>
+  <p style="font-weight:700;font-size:18px">This invite link is missing its code.</p>
   <p class="muted">Ask your friend to send it again.</p>
 </div>
 <p class="muted foot">Bopsy lists bar deals. For 21 and over. <a class="plain" href="/">bopsyapp.com</a></p>
@@ -51,14 +68,31 @@ var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
     document.getElementById('note').style.display = 'none';
     document.getElementById('open').style.display = 'none';
     document.querySelector('.steps').style.display = 'none';
+    document.getElementById('head').innerHTML = 'GET<br>BOPSY.';
+    document.getElementById('name').textContent = 'Every happy hour in town.';
     if (/iPhone|iPad|iPod/.test(navigator.userAgent)) setTimeout(function () { location.href = store; }, 2000);
     return;
   }
   if (!/^[A-Z2-9]{8}$/.test(c)) {
     document.getElementById('ok').style.display = 'none';
     document.getElementById('bad').style.display = 'block';
+    document.getElementById('who').style.display = 'none';
+    document.getElementById('bar').style.display = 'none';
     return;
   }
+  var FN = 'https://qoozewegrylwfwygkinu.supabase.co/functions/v1/invite-card?c=' + c;
+  // The invite worker on bopsyapp.com/i already puts the friend's name in the page title ("Zach got you into Bopsy").
+  var tm = document.title.match(/^(.{1,20}) got you into Bopsy$/);
+  if (tm) document.getElementById('name').textContent = tm[1] + ' got you into Bopsy';
+  var im = new Image();
+  im.onload = function () {
+    var f = document.getElementById('face'), s = 41 / 520;
+    f.style.backgroundImage = 'url(' + FN + ')';
+    f.style.backgroundSize = (1200 * s) + 'px ' + (1250 * s) + 'px';
+    f.style.backgroundPosition = (-340 * s) + 'px ' + (-125 * s) + 'px';
+    f.style.display = 'block';
+  };
+  im.src = FN;
   var box = document.getElementById('code');
   c.split('').forEach(function (ch) { var s = document.createElement('span'); s.textContent = ch; box.appendChild(s); });
   // Bopsy installed: iOS opens this page's link in the app (universal link). Opened in Safari anyway: the app's own link.
@@ -71,7 +105,7 @@ var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
   var t0 = Date.now();
   var go = function () { if (!gone) { gone = true; location.href = store; } };
   var after2 = function () { setTimeout(go, Math.max(0, 2000 - (Date.now() - t0))); };
-  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) { document.getElementById('bar').style.display = 'none'; return; }
   fetch('https://qoozewegrylwfwygkinu.supabase.co/rest/v1/rpc/invite_tap', {
     method: 'POST',
     keepalive: true,
