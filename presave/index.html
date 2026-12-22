@@ -26,12 +26,18 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 /* tap in */
 #tap{cursor:pointer;background:radial-gradient(60% 40% at 50% 45%,rgba(255,90,78,.12),transparent 70%)}
-#tap .sign{font:400 76px/.9 Anton,Impact,sans-serif;letter-spacing:1px;text-align:center;animation:on 1.2s steps(1) .3s both}
+#tap .sign{font:400 76px/.9 Anton,Impact,sans-serif;letter-spacing:1px;text-align:center;animation:on 1.2s steps(1) .3s both;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),text-shadow .35s;
+  background:linear-gradient(110deg,#FFD8D3 0 42%,#fff 50%,#FFD8D3 58% 100%) 120% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text}
+/* hover (or touch): it rises a little, glows more, and a shine runs across it */
+#tap:hover .sign,#tap:active .sign,#tap:focus-visible .sign{transform:translateY(-8px) scale(1.03);color:transparent;
+  text-shadow:0 0 6px var(--red),0 0 22px var(--red),0 0 56px rgba(255,90,78,.9),0 0 120px rgba(255,90,78,.55);animation:shine 1.5s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-20% 0}}
+#tap:focus{outline:none}
 #tap .sub{margin-top:18px;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:3px;color:var(--mute)}
 #tap .sub b{color:var(--gold);font-weight:400}
 
 /* the film: the app's intro, full screen */
-#film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .25s}
+#film{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .25s}
 #film.on{opacity:1}
 /* covers the app's own "skip" that's in the recording (the page has its own) */
 #mask{position:absolute;pointer-events:none;background:#1B1312}
