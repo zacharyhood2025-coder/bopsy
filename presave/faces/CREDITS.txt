@@ -1,0 +1,10 @@
+Sample profile pictures for Bopsy's demo screens. Each is CC0 (public domain) on Wikimedia Commons, originally from Unsplash:
+kat.jpg   Smiling in a cornfield (Unsplash).jpg
+jess.jpg  Young woman in Brazil sitting on steps (cropped).jpg
+mia.jpg   Outdoor portrait (Unsplash).jpg
+sam.jpg   Man with crossed arms (Unsplash).jpg
+ana.jpg   Closed eye smile in field (Unsplash).jpg
+theo.jpg  Sitting And Smiling (Unsplash).jpg
+lu.jpg    Smiling woman with a phone (Unsplash).jpg
+drew.jpg  Stockholm man with headphones (Unsplash).jpg
+https://commons.wikimedia.org/wiki/File:<name>
