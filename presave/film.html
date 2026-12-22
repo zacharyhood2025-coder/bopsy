@@ -37,10 +37,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #tap .sub b{color:var(--gold);font-weight:400}
 
 /* the film: the app's intro, full screen */
-#film{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .25s}
-#film.on{opacity:1}
-/* covers the app's own "skip" that's in the recording (the page has its own) */
-#mask{position:absolute;pointer-events:none;background:#1B1312}
+/* the film is drawn onto a canvas by the page, and the page around it is painted from the same pixels, so they always match
+   (computers and phones draw a <video> in slightly different colors from the page) */
+#film{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#filmc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
+#filmc.on{opacity:1}
 
 /* inside the app: a caption and the real screens in a phone */
 #inside{justify-content:flex-start;padding-top:calc(34px + env(safe-area-inset-top));opacity:0;transition:opacity .4s}
@@ -92,8 +93,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="sub"><b>SOUND ON</b></div>
   </div>
 
-  <video id="film" src="film.mp4" muted playsinline preload="auto"></video>
-  <div id="mask" hidden></div>
+  <video id="film" src="film.mp4?v=2" muted playsinline preload="auto"></video>
+  <canvas id="filmc"></canvas>
 
   <div class="layer" id="inside" hidden>
     <div class="cap neon" id="cap"></div>
@@ -150,11 +151,11 @@ const fmt = (n) => n.toLocaleString('en-US');
 const music = $('music'), film = $('film');
 
 // ---- timing, in seconds of the track (120 BPM: a click is 0.5 s) ----
-const FILM_END = 30.6;   // film.mp4 ends holding NOT HERE (it lands on 29.0)
-const INSIDE = 30.5;     // the app screens come in over the last of NOT HERE
+const FILM_END = 32.9;   // film.mp4 ends holding NOT HERE (lit from ~29.8)
+const INSIDE = 32.5;     // NOT HERE holds ~2.5 s (Zach, Dec 22: "one second longer"), then the app screens
 // what's inside: [caption, clip, start, gold caption]; each lasts 4 s (8 clicks)
-const SCENES = [['EVERY HAPPY<br>HOUR.', 'v-spots', 31], ['YOUR<br>PEOPLE.', 'v-friends', 35], ['THE GROUP<br>CHAT.', 'v-chat', 39], ['GAMES AT<br>THE TABLE.', 'v-games', 43]];
-const END = 47;
+const SCENES = [['EVERY HAPPY<br>HOUR.', 'v-spots', 33], ['YOUR<br>PEOPLE.', 'v-friends', 37], ['THE GROUP<br>CHAT.', 'v-chat', 41], ['GAMES AT<br>THE TABLE.', 'v-games', 45]];
+const END = 49;
 const SKIP_FROM = 3;
 
 let t0 = 0, running = false, usingAudio = false, scene = -1;
@@ -170,9 +171,8 @@ function frame() {
     if (Math.abs(film.currentTime - t) > 0.12) { try { film.currentTime = t; } catch {} }
     if (film.paused) film.play().catch(() => {});
   } else if (!film.paused) film.pause();
-  $('mask').hidden = !(t > 3 && t < INSIDE);
-  if (t < INSIDE) matchFilm(); else { document.body.style.backgroundColor = ''; document.body.classList.add('night'); }
-  film.classList.toggle('on', t < INSIDE + 0.5);
+  if (t < INSIDE) drawFilm(); else { document.body.style.backgroundColor = ''; document.body.classList.add('night'); }
+  $('filmc').classList.toggle('on', t < INSIDE + 0.5);
   if (t >= INSIDE && t < END) {
     if ($('inside').hidden) { show('inside'); requestAnimationFrame(() => { $('inside').classList.add('on'); $('phone').classList.add('up'); }); }
     let k = 0; while (k < SCENES.length - 1 && t >= SCENES[k + 1][2]) k++;
@@ -181,29 +181,26 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-// The page around the film takes the film's own corner color (it fades from black to night, and browsers draw video
-// colors a touch differently from page colors), so the film never shows an edge.
-const px = document.createElement('canvas'); px.width = px.height = 1;
-const pxc = px.getContext('2d', { willReadFrequently: true });
-let lastPx = 0;
-function matchFilm() {
-  const n = performance.now();
-  if (n - lastPx < 80 || film.readyState < 2) return;
-  lastPx = n;
-  try {
-    pxc.drawImage(film, 4, 4, 2, 2, 0, 0, 1, 1);
-    const [r, g, b] = pxc.getImageData(0, 0, 1, 1).data;
-    document.body.style.backgroundColor = $('mask').style.backgroundColor = `rgb(${r},${g},${b})`;
-  } catch {}
+// Draws the film to fit the screen (whole width or whole height), paints everything around it with the film's own corner
+// color, and covers the app's own "skip" that's in the recording (the page has its own).
+const fc = $('filmc'), fx = fc.getContext('2d');
+function drawFilm() {
+  if (film.readyState < 2 || !film.videoWidth) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = fc.clientWidth, H = fc.clientHeight;
+  if (fc.width !== Math.round(W * dpr) || fc.height !== Math.round(H * dpr)) { fc.width = Math.round(W * dpr); fc.height = Math.round(H * dpr); }
+  const vw = film.videoWidth, vh = film.videoHeight, k = Math.min(fc.width / vw, fc.height / vh);
+  const w = vw * k, h = vh * k, x = (fc.width - w) / 2, y = (fc.height - h) / 2;
+  fx.drawImage(film, x, y, w, h);
+  const [r, g, b] = fx.getImageData(Math.round(x + 3), Math.round(y + 3), 1, 1).data;
+  const col = `rgb(${r},${g},${b})`;
+  fx.fillStyle = col;
+  if (y > 0) { fx.fillRect(0, 0, fc.width, Math.ceil(y)); fx.fillRect(0, Math.floor(y + h), fc.width, fc.height); }
+  if (x > 0) { fx.fillRect(0, 0, Math.ceil(x), fc.height); fx.fillRect(Math.floor(x + w), 0, fc.width, fc.height); }
+  const ft = film.currentTime;
+  if (ft < 29.2) fx.fillRect(x + w * 0.8, y, w * 0.2, h * 0.055); // the recording's own skip
+  if (ft > 28.9) fx.fillRect(x, y + h * 0.9, w, h * 0.1);       // the app's phone box under NOT HERE
+  document.body.style.backgroundColor = col;
 }
-
-// Where the film is drawn (it fits the width or the height), to put the patch over the recording's own "skip".
-function placeMask() {
-  const W = innerWidth > 520 ? 520 : innerWidth, H = innerHeight, k = Math.min(W / 720, H / 1164);
-  const w = 720 * k, h = 1164 * k, x = (W - w) / 2, y = (H - h) / 2, m = $('mask').style;
-  m.left = x + w * 0.82 + 'px'; m.top = y + h * 0.045 + 'px'; m.width = w * 0.16 + 'px'; m.height = h * 0.065 + 'px';
-}
-addEventListener('resize', placeMask); placeMask();
 
 function startScene(k) {
   scene = k;
@@ -220,7 +217,7 @@ function startScene(k) {
 
 function toEnd() {
   running = false; $('skip').classList.remove('on');
-  film.pause(); film.classList.remove('on');
+  film.pause(); $('filmc').classList.remove('on');
   for (const v of $('phone').querySelectorAll('video')) v.pause();
   document.body.style.backgroundColor = ''; document.body.classList.add('night');
   // Keep the music going on the track's loop part.
