@@ -33,6 +33,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 /* the film: the app's intro, full screen */
 #film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .25s}
 #film.on{opacity:1}
+/* covers the app's own "skip" that's in the recording (the page has its own) */
+#mask{position:absolute;pointer-events:none;background:#1B1312}
 
 /* inside the app: a caption and the real screens in a phone */
 #inside{justify-content:flex-start;padding-top:calc(34px + env(safe-area-inset-top));opacity:0;transition:opacity .4s}
@@ -86,6 +88,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </div>
 
   <video id="film" src="film.mp4" muted playsinline preload="auto"></video>
+  <div id="mask" hidden></div>
 
   <div class="layer" id="inside" hidden>
     <div class="cap neon" id="cap"></div>
@@ -163,6 +166,7 @@ function frame() {
     if (Math.abs(film.currentTime - t) > 0.12) { try { film.currentTime = t; } catch {} }
     if (film.paused) film.play().catch(() => {});
   } else if (!film.paused) film.pause();
+  $('mask').hidden = !(t > 3 && t < INSIDE);
   if (t < INSIDE) matchFilm(); else { document.body.style.backgroundColor = ''; document.body.classList.add('night'); }
   film.classList.toggle('on', t < INSIDE + 0.5);
   if (t >= INSIDE && t < END) {
@@ -185,9 +189,17 @@ function matchFilm() {
   try {
     pxc.drawImage(film, 4, 4, 2, 2, 0, 0, 1, 1);
     const [r, g, b] = pxc.getImageData(0, 0, 1, 1).data;
-    document.body.style.backgroundColor = `rgb(${r},${g},${b})`;
+    document.body.style.backgroundColor = $('mask').style.backgroundColor = `rgb(${r},${g},${b})`;
   } catch {}
 }
+
+// Where the film is drawn (it fits the width or the height), to put the patch over the recording's own "skip".
+function placeMask() {
+  const W = innerWidth > 520 ? 520 : innerWidth, H = innerHeight, k = Math.min(W / 720, H / 1164);
+  const w = 720 * k, h = 1164 * k, x = (W - w) / 2, y = (H - h) / 2, m = $('mask').style;
+  m.left = x + w * 0.82 + 'px'; m.top = y + h * 0.045 + 'px'; m.width = w * 0.16 + 'px'; m.height = h * 0.065 + 'px';
+}
+addEventListener('resize', placeMask); placeMask();
 
 function startScene(k) {
   scene = k;
