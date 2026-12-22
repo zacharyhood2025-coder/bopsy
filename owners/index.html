@@ -14,235 +14,363 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="../fonts/Sora-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/Sora-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/Comfortaa-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Comfortaa:wght@700&family=Sora:wght@400;600;700&display=swap">
 <style>
-  @font-face { font-family: Comfortaa; src: url(../fonts/Comfortaa-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
-  @font-face { font-family: Sora; src: url(../fonts/Sora-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
-  @font-face { font-family: Sora; src: url(../fonts/Sora-600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
-  @font-face { font-family: Sora; src: url(../fonts/Sora-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+  /* Fallback copies on our own site, used only if Google Fonts doesn't load. */
+  @font-face { font-family: BopsyComfortaa; src: url(../fonts/Comfortaa-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: BopsySora; src: url(../fonts/Sora-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: BopsySora; src: url(../fonts/Sora-600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: BopsySora; src: url(../fonts/Sora-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: BopsyAnton; src: url(../fonts/Anton-Regular.ttf) format('truetype'); font-weight: 400; font-display: swap; }
 
-  /* Same "Diner red" as the app: red lights the sign, violet is what's on and what you can do. */
+  /* The app's "Classic" look (src/theme/tokens.ts), same as the admin page: night, warm raised surfaces,
+     red lights the signs, gold second. No purple. */
   :root {
-    --night: #140E0D; --raised: #1F1715; --raised2: #2A201E; --line: #3A2D2B; --text: #F7F1EE; --muted: #A3928D;
-    --red: #FF5A4E; --red-light: #FFC0BC; --violet: #B88CFF; --violet-light: #E8DCFF; --violet-dim: rgba(184,140,255,.14);
+    --night: #140E0D; --raised: #1F1715; --raised2: #2A201E; --line: #33272A; --text: #F7F1EE; --muted: #A3928D;
+    --red: #FF5A4E; --red-light: #FFC0BC; --gold: #F2B33D; --gold-light: #FFE3A8; --gold-dim: rgba(242,179,61,.13);
+    --dim: rgba(247,241,238,.35);
+    --shout: Anton, BopsyAnton, Impact, sans-serif;
+    --sign: Comfortaa, BopsyComfortaa, sans-serif;
+    --body: Sora, BopsySora, -apple-system, system-ui, sans-serif;
+    --glow-red: 0 0 12px rgba(255,90,78,.85);
     --top: env(safe-area-inset-top); --bottom: env(safe-area-inset-bottom);
     --bar: 64px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
-  html { background: var(--night); color: var(--text); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html { background: var(--night); color: var(--text); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
-    margin: 0; min-height: 100dvh; overscroll-behavior-y: none;
-    font: 16px/1.45 Sora, -apple-system, system-ui, sans-serif;
+    margin: 0; min-height: 100dvh; overscroll-behavior-y: none; font: 16px/1.45 var(--body);
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(255,90,78,.13), transparent 60%),
+      radial-gradient(80% 40% at 100% 0%, rgba(242,179,61,.05), transparent 70%),
+      var(--night);
+    background-attachment: fixed;
   }
-  main { max-width: 520px; margin: 0 auto; padding: calc(var(--top) + 22px) 20px calc(var(--bottom) + var(--bar) + 28px); }
-  body.out main { padding-bottom: calc(var(--bottom) + 28px); }
-  h1, h2, p { margin: 0; }
+  main { max-width: 540px; margin: 0 auto; padding: calc(var(--top) + 20px) 20px calc(var(--bottom) + var(--bar) + 32px); }
+  body.out main { padding-bottom: calc(var(--bottom) + 32px); }
+  h1, h2, h3, p { margin: 0; }
   button, input, textarea, select { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; background: none; padding: 0; }
-  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 10px; }
-
-  .sign {
-    font: 700 40px/1.05 Comfortaa, sans-serif; letter-spacing: -1px; color: var(--red-light);
-    text-shadow: 0 0 2px var(--red), 0 0 10px var(--red), 0 0 28px rgba(255,90,78,.5);
-    padding: 4px 0;
-  }
-  .sign.small { font-size: 24px; letter-spacing: -.5px; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+  a { color: var(--gold); }
   .muted { color: var(--muted); }
   .small { font-size: 14px; }
+
+  /* Signs: Comfortaa lowercase neon, like the app's little signs */
+  .sign {
+    font: 700 40px/1.05 var(--sign); letter-spacing: -1px; color: var(--red-light);
+    text-shadow: 0 0 2px var(--red), 0 0 10px var(--red), 0 0 28px rgba(255,90,78,.5); padding: 4px 0;
+  }
+  .sign.small { font-size: 22px; letter-spacing: -.4px; }
+  /* Big ALL CAPS words: the lit one red with a glow, the rest dim */
+  .shout { font: 400 clamp(58px, 17vw, 92px)/.92 var(--shout); text-transform: uppercase; color: var(--text); letter-spacing: .5px; margin: 0; }
+  .shout .lit { color: var(--red); text-shadow: var(--glow-red), 0 0 34px rgba(255,90,78,.45); }
+  .shout .dim { color: var(--dim); }
+  .kicker { font: 700 15px/1 var(--sign); color: var(--red-light); text-shadow: 0 0 2px var(--red), 0 0 10px rgba(255,90,78,.7); }
 
   /* Buttons: big thumbs, sink a little under the finger like the app */
   .btn {
     display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px;
     padding: 0 20px; border-radius: 16px; font-weight: 700; font-size: 17px;
-    background: var(--red); color: #1A0E0C; transition: transform .12s ease, opacity .12s;
-    touch-action: manipulation; user-select: none; text-decoration: none; -webkit-user-select: none;
+    background: var(--red); color: #1A0E0C; box-shadow: 0 0 22px rgba(255,90,78,.28);
+    transition: transform .12s ease, opacity .12s; touch-action: manipulation; user-select: none; -webkit-user-select: none; text-decoration: none;
   }
   .btn:active { transform: scale(.97); }
-  .btn.ghost { background: transparent; color: var(--violet); box-shadow: inset 0 0 0 2px var(--violet); }
-  .btn.quiet { background: var(--raised2); color: var(--text); }
+  .btn.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1.5px rgba(242,179,61,.7); }
+  .btn.quiet { background: var(--raised2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
   .btn.slim { min-height: 44px; font-size: 15px; border-radius: 13px; }
+  .btn.huge { min-height: 64px; font-size: 19px; border-radius: 18px; box-shadow: 0 0 0 1px rgba(255,192,188,.25), 0 0 34px rgba(255,90,78,.38); }
+  .btn .plus { width: 22px; height: 22px; flex: none; }
   .btn[disabled] { opacity: .45; pointer-events: none; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
+  .linkbtn { color: var(--gold); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 2px; }
+  .linkbtn.red { color: var(--red-light); }
 
-  label.field { display: block; margin-top: 20px; }
-  label.field > span { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
-  label.field > small { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
+  /* Fields */
+  label.field, .field { display: block; margin-top: 22px; }
+  label.field > span, .field > .lab { display: block; font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  label.field > small, .field > small { display: block; color: var(--muted); font-size: 13px; margin-top: 7px; }
   input[type=email], input[type=text], input[type=number], input[type=datetime-local], textarea {
-    width: 100%; min-height: 54px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line);
-    background: var(--raised); font-size: 17px; outline: none; -webkit-appearance: none; appearance: none;
+    width: 100%; min-height: 56px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line);
+    background: rgba(31,23,21,.85); font-size: 17px; outline: none; -webkit-appearance: none; appearance: none; transition: border-color .15s, box-shadow .15s;
   }
   textarea { min-height: 120px; resize: vertical; line-height: 1.4; }
-  input:focus, textarea:focus { border-color: var(--violet); }
+  input:focus, textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,90,78,.15), 0 0 18px rgba(255,90,78,.18); }
   input::placeholder, textarea::placeholder { color: #6E5F5B; }
   input[type=datetime-local] { color-scheme: dark; }
+  .err { color: var(--red-light); font-size: 15px; margin-top: 12px; }
+  .err:empty { margin: 0; }
+  .ok { color: var(--gold-light); font-size: 15px; margin-top: 12px; }
 
-  .err { color: var(--red-light); font-size: 15px; margin-top: 12px; min-height: 0; }
-  .ok { color: var(--violet-light); font-size: 15px; margin-top: 12px; }
-
-  /* Sign in */
-  .signin { min-height: calc(100dvh - var(--top) - var(--bottom) - 50px); display: flex; flex-direction: column; }
-  .signin .grow { flex: 1; }
-  .code-input { text-align: center; font: 700 30px/1 Sora, sans-serif !important; letter-spacing: 10px; padding-left: 26px !important; }
+  /* Signed out: the pitch */
+  .hero { padding-top: 4vh; }
+  .hero .shout { margin-top: 14px; }
+  .hero .lead { margin-top: 18px; font-size: 18px; line-height: 1.45; max-width: 32ch; }
+  .hero .lead b { color: var(--text); }
+  .hero .cta { display: grid; gap: 10px; margin-top: 24px; }
+  .free-line { margin-top: 12px; color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .free-line::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); flex: none; }
+  .sect { margin-top: 44px; }
+  .sect > h2 { font: 400 34px/1 var(--shout); text-transform: uppercase; letter-spacing: .4px; color: var(--text); }
+  .sect > h2 .lit { color: var(--red); text-shadow: var(--glow-red); }
+  .sect > p.sub { color: var(--muted); margin-top: 8px; font-size: 15px; }
+  .steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+  .steps li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; padding: 16px; border-radius: 20px; border: 1px solid var(--line);
+    background: linear-gradient(160deg, #241A18, var(--raised) 60%); position: relative; overflow: hidden; }
+  .steps li::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,90,78,.5), transparent); }
+  .steps .num { font: 400 48px/.9 var(--shout); color: var(--red); text-shadow: var(--glow-red), 0 0 26px rgba(255,90,78,.4); text-align: center; }
+  .steps b { display: block; font-size: 17px; line-height: 1.3; }
+  .steps span { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .steps .mini { display: inline-flex; gap: 4px; margin-top: 10px; font: 400 22px/1 var(--shout); letter-spacing: 4px; color: var(--gold-light);
+    padding: 7px 10px 7px 14px; border-radius: 10px; background: var(--gold-dim); box-shadow: inset 0 0 0 1px rgba(242,179,61,.4); }
+  .plans { display: grid; gap: 10px; margin-top: 18px; }
+  .plan { border-radius: 20px; padding: 18px; border: 1px solid var(--line); background: var(--raised); }
+  .plan.free { border-color: rgba(255,90,78,.45); box-shadow: 0 0 0 1px rgba(255,90,78,.15), 0 0 30px rgba(255,90,78,.1); }
+  .plan .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .plan .ph b { font: 400 26px/1 var(--shout); text-transform: uppercase; letter-spacing: .4px; }
+  .plan.free .ph b { color: var(--red); text-shadow: var(--glow-red); }
+  .plan .ph em { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .plan.free .ph em { color: var(--gold-light); }
+  .plan ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  .plan li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 15px; line-height: 1.4; }
+  .plan li::before { content: ''; width: 14px; height: 8px; margin-top: 5px; border-left: 2.5px solid var(--gold); border-bottom: 2.5px solid var(--gold); transform: rotate(-45deg); filter: drop-shadow(0 0 3px rgba(242,179,61,.6)); }
+  .plan.soon li::before { width: 8px; height: 8px; margin: 6px 0 0 3px; border: 1.5px solid var(--muted); border-radius: 50%; transform: none; filter: none; }
+  .plan li b { font-weight: 700; }
+  .plan li span { color: var(--muted); }
+  .plan .fine { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .signbox { margin-top: 44px; scroll-margin-top: 20px; padding: 20px; border-radius: 24px; background: var(--raised); border: 1px solid var(--line); }
+  .signbox h2 { font: 400 30px/1 var(--shout); text-transform: uppercase; letter-spacing: .4px; }
+  .signbox .field { margin-top: 16px; }
+  .signbox .or { color: var(--muted); font-size: 14px; margin-top: 16px; text-align: center; }
+  .foot-note { color: var(--muted); font-size: 13px; margin-top: 18px; }
+  .code-input { text-align: center; font: 400 40px/1 var(--shout) !important; letter-spacing: 12px; padding-left: 28px !important; min-height: 76px !important; }
 
   /* Signed in header */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-  .place { font-weight: 700; font-size: 22px; line-height: 1.2; margin-top: 2px; }
-  .place-pick { display: inline-flex; align-items: center; gap: 6px; color: var(--violet); font-weight: 600; font-size: 15px; min-height: 36px; }
-  .demo-note {
-    margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--violet-dim);
-    color: var(--violet-light); font-size: 14px;
-  }
-  h2.title { font: 700 26px/1.15 Comfortaa, sans-serif; letter-spacing: -.5px; margin: 26px 0 14px; color: var(--text); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .place { font: 400 34px/1.02 var(--shout); text-transform: uppercase; letter-spacing: .4px; margin-top: 8px; overflow-wrap: anywhere; }
+  .place-pick { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-weight: 600; font-size: 15px; min-height: 44px; }
+  .demo-note { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--gold-dim); color: var(--gold-light); font-size: 14px; box-shadow: inset 0 0 0 1px rgba(242,179,61,.3); }
+  h2.title { font: 700 24px/1.15 var(--sign); letter-spacing: -.4px; margin: 30px 0 14px; color: var(--red-light);
+    text-shadow: 0 0 2px var(--red), 0 0 12px rgba(255,90,78,.6); }
+  .lede { color: var(--muted); font-size: 15px; margin: -4px 0 16px; }
 
-  /* Offer cards */
-  .card { background: var(--raised); border-radius: 20px; padding: 18px; margin-bottom: 14px; border: 1.5px solid var(--line); }
-  .card.on { border-color: var(--violet); box-shadow: 0 0 0 1px rgba(184,140,255,.25), 0 0 26px rgba(184,140,255,.16); }
-  .tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: var(--muted); }
-  .tag.on { color: var(--violet); }
-  .tag.on::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px var(--violet); }
-  .card h3 { margin: 8px 0 4px; font-size: 19px; line-height: 1.25; }
+  /* Offers */
+  .slots { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: var(--raised); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .slots .pips { display: flex; gap: 5px; flex: none; }
+  .slots .pips i { width: 12px; height: 12px; border-radius: 4px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line); }
+  .slots .pips i.on { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .slots b { color: var(--text); }
+  .card { position: relative; background: var(--raised); border-radius: 20px; padding: 18px; margin-bottom: 12px; border: 1px solid var(--line); }
+  .card.on { border-color: rgba(255,90,78,.7); box-shadow: 0 0 0 1px rgba(255,90,78,.2), 0 0 28px rgba(255,90,78,.16); background: linear-gradient(160deg, #2A1A17, var(--raised) 60%); }
+  .tag { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tag.on { color: var(--red-light); }
+  .tag.on::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .card h3 { margin: 8px 0 4px; font-size: 20px; line-height: 1.25; }
   .card .terms { color: var(--muted); font-size: 14px; }
-  .meter { margin: 14px 0 4px; }
-  .meter .bar { height: 8px; border-radius: 8px; background: var(--raised2); overflow: hidden; }
-  .meter .fill { height: 100%; background: var(--violet); border-radius: 8px; }
-  .meter .nums { display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px; }
+  .meter { margin: 16px 0 6px; }
+  .meter .top2 { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .meter .big { font: 400 44px/.9 var(--shout); color: var(--red); text-shadow: 0 0 10px rgba(255,90,78,.55); letter-spacing: .5px; }
+  .meter .big.zero { color: var(--text); text-shadow: none; }
+  .meter .big small { font: 600 14px/1 var(--body); color: var(--muted); letter-spacing: 0; text-shadow: none; margin-left: 6px; }
+  .meter .all { text-align: right; color: var(--muted); font-size: 13px; }
+  .meter .all b { display: block; font: 400 24px/1 var(--shout); color: var(--text); letter-spacing: .4px; }
+  .meter .bar { height: 8px; border-radius: 8px; background: var(--raised2); overflow: hidden; margin-top: 12px; }
+  .meter .fill { height: 100%; background: linear-gradient(90deg, #B8352C, var(--red)); box-shadow: 0 0 10px var(--red); border-radius: 8px; }
+  .card .until { color: var(--gold-light); font-size: 14px; margin-top: 8px; }
   .card .actions { margin-top: 14px; }
-  .empty { text-align: left; padding: 22px 18px; border-radius: 20px; border: 1.5px dashed var(--line); color: var(--muted); }
+  .empty { padding: 20px; border-radius: 20px; border: 1.5px dashed var(--line); color: var(--muted); }
   .empty b { color: var(--text); display: block; font-size: 17px; margin-bottom: 4px; }
+  .how { margin-top: 26px; display: grid; gap: 8px; }
+  .how div { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; font-size: 14px; color: var(--muted); }
+  .how div i { font: 400 26px/1 var(--shout); font-style: normal; color: var(--red); text-shadow: var(--glow-red); text-align: center; }
+  .how div b { color: var(--text); font-weight: 600; }
+  .past { background: var(--raised); border: 1px solid var(--line); border-radius: 20px; padding: 2px 16px; }
+
+  /* The offer as people see it in the app (OfferCard: gold ticket, gold border) */
+  .preview-wrap { margin-top: 4px; }
+  .preview-lab { font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .appcard { padding: 18px; border-radius: 20px; border: 1.5px solid var(--gold); background: var(--night);
+    box-shadow: 0 0 16px rgba(242,179,61,.35), inset 0 0 0 1px rgba(242,179,61,.1); }
+  .appcard .t { display: flex; align-items: center; gap: 6px; color: var(--gold); font-weight: 600; font-size: 14px; }
+  .appcard .t svg { width: 16px; height: 16px; }
+  .appcard h4 { margin: 8px 0 0; font-size: 21px; line-height: 1.28; font-weight: 700; overflow-wrap: anywhere; }
+  .appcard h4.ph { color: #6E5F5B; }
+  .appcard p { color: var(--muted); font-size: 15px; margin-top: 4px; overflow-wrap: anywhere; }
+  .appcard .w { color: var(--gold-light); font-weight: 600; font-size: 15px; margin-top: 8px; }
+  .appcard .use { margin-top: 12px; min-height: 50px; border-radius: 14px; background: var(--red); color: #1A0E0C; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(255,90,78,.3); }
+
+  /* New offer sheet: slides up over everything. The form scrolls; Save sits in its own bar under it
+     (a fixed button inside a scrolling box drifts on iPhone Safari). */
+  .sheet { position: fixed; inset: 0; z-index: 20; background: var(--night); display: flex; flex-direction: column; animation: up .26s cubic-bezier(.2,.8,.2,1) both; }
+  .sheet::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 50% at 50% -10%, rgba(255,90,78,.12), transparent 60%); }
+  .sheet .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; position: relative; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet .in { max-width: 540px; margin: 0 auto; padding: calc(var(--top) + 12px) 20px 28px; }
+  .sheet .head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .sheet .head button { color: var(--gold); font-weight: 600; min-height: 44px; padding: 0 4px; }
+  .sheet .foot { flex: none; position: relative; padding: 12px 20px calc(var(--bottom) + 12px); background: rgba(20,14,13,.96); border-top: 1px solid var(--line); }
+  .sheet .foot .in2 { max-width: 500px; margin: 0 auto; }
+  .sheet-title { font: 400 44px/.95 var(--shout); text-transform: uppercase; letter-spacing: .4px; margin-top: 6px; }
+  .sheet-title .lit { color: var(--red); text-shadow: var(--glow-red), 0 0 30px rgba(255,90,78,.4); }
+  .step-h { display: flex; align-items: center; gap: 12px; margin: 30px 0 10px; }
+  .step-h i { font: 400 30px/1 var(--shout); font-style: normal; color: var(--red); text-shadow: var(--glow-red); min-width: 20px; }
+  .step-h b { font-size: 18px; font-weight: 700; }
+  .step-h span { display: block; color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 2px; }
+  .ideas { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px -20px 0; padding: 2px 20px 4px; }
+  .ideas::-webkit-scrollbar { display: none; }
+  .ideas .chip { flex: none; min-height: 40px; font-size: 14px; font-weight: 600; }
+  .foodonly { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--gold-dim); color: var(--gold-light); font-size: 13.5px; box-shadow: inset 0 0 0 1px rgba(242,179,61,.25); }
+  .foodonly svg { width: 18px; height: 18px; margin-top: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--raised); font-weight: 600; font-size: 15px; color: var(--text); transition: color .15s, border-color .15s, box-shadow .15s; }
+  .chip[aria-pressed=true] { border-color: var(--red); color: var(--red-light); background: rgba(255,90,78,.1); box-shadow: 0 0 14px rgba(255,90,78,.25); }
+  .when { color: var(--gold-light); font-size: 14px; margin-top: 10px; font-weight: 600; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper input { text-align: center; flex: 1; font: 400 30px/1 var(--shout); letter-spacing: .5px; }
+  .stepper input::placeholder { font: 600 16px/1 var(--body); }
+  .stepper button { width: 56px; height: 56px; border-radius: 14px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line); font-size: 26px; font-weight: 700; flex: none; color: var(--gold); }
+  .stepper button:active { transform: scale(.95); }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 10px 16px;
+    border-radius: 14px; background: var(--raised); border: 1px solid var(--line); margin-top: 20px; }
+  .switch input { width: 51px; height: 31px; appearance: none; -webkit-appearance: none; border-radius: 16px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line);
+    position: relative; flex: none; transition: background .2s; }
+  .switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .switch input:checked { background: var(--red); box-shadow: 0 0 12px rgba(255,90,78,.45); }
+  .switch input:checked::after { transform: translateX(20px); }
+  .rules { margin-top: 26px; padding: 14px 16px; border-radius: 16px; background: var(--raised); border: 1px solid var(--line); display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+  .rules b { color: var(--text); font-weight: 600; }
+  .rule { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+  details.more { margin-top: 22px; border-radius: 16px; border: 1px solid var(--line); background: var(--raised); padding: 0 16px; }
+  details.more summary { list-style: none; min-height: 54px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary span { color: var(--muted); font-weight: 400; font-size: 14px; }
+  details.more summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(45deg); margin: -4px 4px 0 10px; transition: transform .2s; flex: none; }
+  details.more[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.more > div { padding-bottom: 16px; }
+  details.more label.field:first-child { margin-top: 4px; }
 
   /* Check a pass */
   .check-box { margin-top: 8px; }
   .pass-input {
-    text-align: center; text-transform: uppercase; font: 700 44px/1 Sora, sans-serif !important;
-    letter-spacing: 18px; padding: 22px 0 22px 18px !important; min-height: 96px !important; border-radius: 20px !important;
+    text-align: center; text-transform: uppercase; font: 400 64px/1 var(--shout) !important; color: var(--red) !important;
+    text-shadow: var(--glow-red); letter-spacing: 22px; padding: 22px 0 22px 22px !important; min-height: 116px !important; border-radius: 22px !important;
+    background: radial-gradient(100% 120% at 50% 0%, #2A1612, var(--raised)) !important; border-color: rgba(255,90,78,.45) !important;
   }
-  .result { margin-top: 18px; border-radius: 20px; padding: 20px; }
-  .result.good { background: var(--violet-dim); border: 1.5px solid var(--violet); }
-  .result.bad { background: rgba(255,90,78,.10); border: 1.5px solid var(--red); }
-  .result.warn { background: rgba(255,192,188,.07); border: 1.5px solid var(--red-light); }
-  .result .big { font-weight: 700; font-size: 22px; line-height: 1.2; }
-  .result .big.good { color: var(--violet-light); }
+  .pass-input::placeholder { color: rgba(255,90,78,.25); text-shadow: none; }
+  .result { margin-top: 18px; border-radius: 20px; padding: 20px; animation: pop .22s ease-out both; }
+  .result.good { background: var(--gold-dim); border: 1.5px solid var(--gold); box-shadow: 0 0 24px rgba(242,179,61,.2); }
+  .result.bad { background: rgba(255,90,78,.10); border: 1.5px solid var(--red); box-shadow: 0 0 24px rgba(255,90,78,.18); }
+  .result.warn { background: rgba(255,192,188,.06); border: 1.5px solid var(--red-light); }
+  .result .big { font: 400 30px/1.05 var(--shout); text-transform: uppercase; letter-spacing: .4px; }
+  .result .big.good { color: var(--gold-light); text-shadow: 0 0 12px rgba(242,179,61,.5); }
   .result .big.bad, .result .big.warn { color: var(--red-light); }
   .result p { margin-top: 6px; }
   @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .result { animation: pop .22s ease-out both; }
+  .tips { margin-top: 22px; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+  .tips div { display: grid; grid-template-columns: 14px 1fr; gap: 10px; }
+  .tips div::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 6px var(--red); margin-top: 7px; }
 
-  /* Numbers */
-  .stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 2px; border-bottom: 1px solid var(--line); }
-  .stat:last-of-type { border-bottom: 0; }
+  /* Numbers: big glitchy neon numbers, like the admin page */
+  @keyframes glitch {
+    0%, 93%, 100% { transform: none; text-shadow: var(--glow-red), -1.5px 0 rgba(242,179,61,.35), 1.5px 0 rgba(255,192,188,.25); }
+    94% { transform: translateX(-2px) skewX(-6deg); text-shadow: var(--glow-red), -4px 0 rgba(242,179,61,.6), 3px 0 rgba(255,192,188,.5); }
+    95% { transform: translateX(2px); opacity: .7; }
+    96% { transform: none; opacity: 1; }
+  }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { position: relative; overflow: hidden; border-radius: 20px; padding: 16px; border: 1px solid var(--line); background: linear-gradient(160deg, #241A18, var(--raised) 60%); }
+  .kpi::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,90,78,.5), transparent); }
+  .kpi.wide { grid-column: 1 / -1; }
+  .kpi .sl { font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .kpi .sn { display: block; margin-top: 10px; font: 400 52px/1 var(--shout); color: var(--text); letter-spacing: .5px; font-variant-numeric: tabular-nums; }
+  .kpi.lit .sn { color: var(--red); text-shadow: var(--glow-red), -1.5px 0 rgba(242,179,61,.35), 1.5px 0 rgba(255,192,188,.25); animation: glitch 7s steps(1) infinite; }
+  .kpi.wide .sn { font-size: 76px; }
+  .kpi .sh { color: var(--muted); font-size: 12.5px; margin-top: 6px; line-height: 1.35; }
+  .chg { display: inline-block; font-size: 12px; font-weight: 700; margin-top: 10px; padding: 3px 8px; border-radius: 8px; background: var(--raised2); color: var(--muted); }
+  .chg.up { color: var(--gold-light); background: var(--gold-dim); }
+  .chg.down { color: var(--red-light); background: rgba(255,90,78,.12); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 16px; }
+  .stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .past > .stat:last-child { border-bottom: 0; }
   .stat .what { font-weight: 600; }
   .stat .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .stat .n { font: 700 30px/1 Comfortaa, sans-serif; color: var(--text); text-align: right; }
-  .stat .n.lit { color: var(--violet-light); text-shadow: 0 0 12px rgba(184,140,255,.45); }
-  .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .stat .n { font: 400 28px/1 var(--shout); color: var(--text); text-align: right; letter-spacing: .4px; }
 
   /* Bottom tab bar, like the app */
   nav.tabs {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    padding: 6px 10px calc(var(--bottom) + 6px); background: rgba(20,14,13,.92);
+    padding: 6px 10px calc(var(--bottom) + 6px); background: rgba(20,14,13,.9);
     -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px);
     border-top: 1px solid var(--line);
   }
-  nav.tabs .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+  nav.tabs .in { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
   nav.tabs button {
     display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center;
-    color: var(--muted); font-size: 11.5px; font-weight: 600; border-radius: 14px;
+    color: var(--muted); font-size: 11.5px; font-weight: 600; border-radius: 14px; transition: color .15s;
   }
   nav.tabs button svg { width: 25px; height: 25px; }
-  nav.tabs button[aria-selected=true] { color: var(--violet); }
+  nav.tabs button[aria-selected=true] { color: var(--red); text-shadow: 0 0 10px rgba(255,90,78,.6); }
+  nav.tabs button[aria-selected=true] svg { filter: drop-shadow(0 0 5px rgba(255,90,78,.8)); }
   nav.tabs button:active { background: var(--raised); }
-
-  /* New offer sheet: slides up over everything. The form scrolls; Save sits in its own bar under it
-     (a fixed button inside a scrolling box drifts on iPhone Safari). */
-  .sheet {
-    position: fixed; inset: 0; z-index: 20; background: var(--night); display: flex; flex-direction: column;
-    animation: up .26s cubic-bezier(.2,.8,.2,1) both;
-  }
-  .sheet .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-  .sheet .in { max-width: 520px; margin: 0 auto; padding: calc(var(--top) + 14px) 20px 28px; }
-  .sheet .head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-  .sheet .head button { color: var(--violet); font-weight: 600; min-height: 44px; padding: 0 4px; }
-  .sheet .foot {
-    flex: none; padding: 12px 20px calc(var(--bottom) + 12px); background: var(--night);
-    border-top: 1px solid var(--line);
-  }
-  .sheet .foot .in2 { max-width: 480px; margin: 0 auto; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--raised);
-    font-weight: 600; font-size: 15px; color: var(--text);
-  }
-  .chip[aria-pressed=true] { border-color: var(--violet); color: var(--violet-light); background: var(--violet-dim); }
-  .when { color: var(--violet-light); font-size: 14px; margin-top: 8px; }
-  .stepper { display: flex; align-items: center; gap: 10px; }
-  .stepper input { text-align: center; font-weight: 700; flex: 1; }
-  .stepper button { width: 54px; height: 54px; border-radius: 14px; background: var(--raised2); font-size: 24px; font-weight: 700; flex: none; }
-  .stepper button:active { transform: scale(.95); }
-  .switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 54px; padding: 10px 16px;
-    border-radius: 14px; background: var(--raised); border: 1.5px solid var(--line); margin-top: 20px; }
-  .switch input { width: 51px; height: 31px; appearance: none; -webkit-appearance: none; border-radius: 16px; background: var(--raised2);
-    position: relative; flex: none; transition: background .2s; }
-  .switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
-    background: #fff; transition: transform .2s; }
-  .switch input:checked { background: var(--violet); }
-  .switch input:checked::after { transform: translateX(20px); }
-  .rule { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--raised); color: var(--muted); font-size: 13.5px; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(var(--bottom) + var(--bar) + 18px); transform: translateX(-50%); z-index: 30;
-    background: var(--violet); color: #1A1030; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
-    animation: toast .2s ease-out both;
+    background: var(--gold); color: #1F160A; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
+    box-shadow: 0 0 24px rgba(242,179,61,.4); animation: toast .2s ease-out both;
   }
   @keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
   .spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(0,0,0,.2); border-top-color: currentColor; animation: r .7s linear infinite; }
   @keyframes r { to { transform: rotate(360deg); } }
-  .loading { padding: 40px 0; display: flex; justify-content: center; color: var(--violet); }
-  .loading .spin { border-color: var(--raised2); border-top-color: var(--violet); }
-  a { color: var(--violet); }
+  .loading { padding: 48px 0; display: flex; justify-content: center; color: var(--red); }
+  .loading .spin { border-color: var(--raised2); border-top-color: var(--red); }
   .links { margin-top: 28px; display: grid; gap: 10px; }
 
+  /* Your listing */
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   .days .chip { padding: 0; min-height: 44px; border-radius: 12px; font-size: 14px; }
   .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .times label span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--muted); }
+  .times label span { display: block; font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; color: var(--muted); }
   input[type=time] { color-scheme: dark; width: 100%; min-height: 54px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line);
-    background: var(--raised); font-size: 17px; -webkit-appearance: none; appearance: none; }
+    background: rgba(31,23,21,.85); font-size: 17px; -webkit-appearance: none; appearance: none; outline: none; }
+  input[type=time]:focus { border-color: var(--red); }
   .hh-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
-  .hh-head b { font-size: 17px; }
-  .linkbtn { color: var(--violet); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 2px; }
-  .linkbtn.red { color: var(--red-light); }
+  .hh-head b { font: 400 22px/1 var(--shout); text-transform: uppercase; letter-spacing: .4px; }
+
+  /* Claim */
   .search-list { margin-top: 12px; }
   .search-list button { display: block; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; background: var(--raised);
-    border: 1.5px solid var(--line); margin-bottom: 8px; min-height: 60px; }
+    border: 1px solid var(--line); margin-bottom: 8px; min-height: 60px; transition: border-color .15s; }
+  .search-list button:active { border-color: var(--red); }
   .search-list button b { display: block; font-size: 16px; }
   .search-list button span { color: var(--muted); font-size: 14px; }
   .pick { display: grid; gap: 10px; }
-  .pick button { text-align: left; padding: 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--raised); min-height: 64px; }
-  .pick button[aria-pressed=true] { border-color: var(--violet); background: var(--violet-dim); }
+  .pick button { text-align: left; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--raised); min-height: 64px; }
+  .pick button[aria-pressed=true] { border-color: var(--red); background: rgba(255,90,78,.08); box-shadow: 0 0 18px rgba(255,90,78,.2); }
   .pick button b { display: block; font-size: 16px; }
   .pick button span { color: var(--muted); font-size: 14px; }
   .pick button[disabled] { opacity: .45; }
-  .admin-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .admin-row:last-child { border-bottom: 0; }
-  .admin-row .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--violet-dim); color: var(--violet-light); }
-  .badge.gray { background: var(--raised2); color: var(--muted); }
-  .badge.red { background: rgba(255,90,78,.16); color: var(--red-light); }
-  .shot { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; background: var(--raised2); margin-top: 10px; }
-  .shot-now { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
-  .shot-now img { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--raised2); flex: none; }
-  .admin-row .row.wrap { flex-wrap: wrap; }
+  .claim-steps { display: flex; gap: 6px; margin-top: 16px; }
+  .claim-steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--raised2); }
+  .claim-steps i.on { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--gold-dim); color: var(--gold-light); }
 
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  @media (min-width: 700px) {
-    main { padding-top: calc(var(--top) + 64px); }
-    .signin { min-height: 0; }
-    .signin .grow { flex: none; height: 36px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+  @media (min-width: 760px) {
+    main { padding-top: calc(var(--top) + 48px); }
+    .hero { padding-top: 0; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .steps li { grid-template-columns: 1fr; }
+    .steps .num { text-align: left; }
+    .plans { grid-template-columns: 1fr 1fr; }
+    body.out main { max-width: 860px; }
+    body.out .hero .lead { max-width: 40ch; }
+    body.out .hero .cta { grid-template-columns: 1fr 1fr; max-width: 520px; }
+    body.out .signbox { max-width: 520px; }
   }
 </style>
 </head>
@@ -426,37 +554,80 @@
   // ---------- sign in: email, then the code from the email (iPhone offers to fill it in)
   function renderSignIn(step, email, err) {
     document.body.classList.add('out'); $tabs.hidden = true;
-    $app.innerHTML = `
-      <section class="signin">
-        <h1 class="sign">bopsy<br>for owners</h1>
-        <p class="muted" style="margin-top:14px">Put an offer in front of people deciding where to go tonight, check guest passes and see how many find you on Bopsy.</p>
-        <div class="grow"></div>
-        ${step === 'email' ? `
-          <form id="f-email" novalidate>
-            <label class="field"><span>Your work email</span>
-              <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@yourplace.com" value="${esc(email || '')}" required>
-            </label>
-            <p class="err" id="err">${esc(err || '')}</p>
-            <button class="btn" style="margin-top:16px" id="send">Email me a sign-in link</button>
-          </form>
-          <div class="card" style="margin-top:22px">
-            <p><b>Run a restaurant or bar?</b></p>
-            <p class="muted small" style="margin-top:4px">Your happy hour is probably already on Bopsy. Claim it free to edit your times and deals and post offers.</p>
-            <button type="button" class="btn ghost slim" style="margin-top:12px" id="claim">Claim your place</button>
+    $app.innerHTML = step === 'email' ? `
+      <section class="hero">
+        <p class="kicker">bopsy for restaurants</p>
+        <h1 class="shout" aria-label="Fill your happy hour">Fill your<br><span class="lit">happy hour</span></h1>
+        <p class="lead muted">People in your town open <b>Bopsy</b> to find happy hours on right now. Your place is probably on it already. Claim it free and make it count.</p>
+        <div class="cta">
+          <button type="button" class="btn huge" id="claim">Claim your place free</button>
+          <button type="button" class="btn quiet" id="to-signin">I already have a login</button>
+        </div>
+        <p class="free-line">Free. About 2 minutes. No card.</p>
+      </section>
+
+      <section class="sect" aria-labelledby="h-how">
+        <h2 id="h-how">How it <span class="lit">works</span></h2>
+        <ol class="steps">
+          <li><span class="num">1</span><div><b>Claim your place</b><span>A quick check that you work there, through your place's own website email or phone. Then your listing is yours to run, and your word beats ours.</span></div></li>
+          <li><span class="num">2</span><div><b>Post a food offer</b><span>Like "Free queso with any entree". Takes under a minute. It puts a ticket on your map pin and a card on your page.</span></div></li>
+          <li><span class="num">3</span><div><b>Watch people use it</b><span>Guests show a moving pass with a 4-letter code. Staff just look, or check it here.</span><span class="mini" aria-hidden="true">K7QM</span></div></li>
+        </ol>
+      </section>
+
+      <section class="sect" aria-labelledby="h-free">
+        <h2 id="h-free">What it <span class="lit">costs</span></h2>
+        <div class="plans">
+          <div class="plan free">
+            <div class="ph"><b>Free</b><em>Always</em></div>
+            <ul>
+              <li><div><b>Your listing.</b> <span>People find you when they're picking a spot.</span></div></li>
+              <li><div><b>Claiming it.</b> <span>Your word replaces ours.</span></div></li>
+              <li><div><b>Fixing hours and deals.</b> <span>Nobody shows up for a deal that ended.</span></div></li>
+              <li><div><b>Photos.</b> <span>People scroll fast. A real photo of your place is what makes them stop. Send us one and we put it up.</span></div></li>
+              <li><div><b>Food offers.</b> <span>A reason to pick you tonight.</span></div></li>
+              <li><div><b>Pass checks.</b> <span>Know a pass is real in a second.</span></div></li>
+              <li><div><b>Your numbers.</b> <span>See what's working, week by week.</span></div></li>
+            </ul>
           </div>
-          <p class="muted small" style="margin-top:10px">We use your email only to sign you in and to reach you about your place. You stay signed in on this device. No tracking or ads. <a href="../#privacy">Privacy</a></p>
-        ` : `
-          <form id="f-code" novalidate>
-            <p>We emailed <b>${esc(email)}</b>. Tap the sign-in link in it, or type the code if the email has one.</p>
-            <p class="muted small" style="margin-top:6px">Not there? Check spam. It can take a minute.</p>
-            <label class="field"><span>Code</span>
-              <input type="text" id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="••••••" required>
-            </label>
-            <p class="err" id="err">${esc(err || '')}</p>
-            <button class="btn" style="margin-top:16px" id="verify">Sign in</button>
-            <button type="button" class="btn ghost slim" style="margin-top:10px" id="back">Use a different email</button>
-          </form>
-        `}
+          <div class="plan soon">
+            <div class="ph"><b>Coming soon</b><em>Optional</em></div>
+            <ul>
+              <li><div><b>Featured.</b> <span>The big billboard at the top of Bopsy for a month, labeled Featured.</span></div></li>
+              <li><div><b>Drops.</b> <span>A heads-up to people nearby who turned on deals. Limited, so nobody gets spammed.</span></div></li>
+            </ul>
+            <p class="fine">No prices yet. Nothing is charged today, and being listed is never paid.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="signbox" id="signin" aria-labelledby="h-in">
+        <h2 id="h-in">Sign in</h2>
+        <p class="muted small" style="margin-top:6px">For places that are already set up. We'll email you a link.</p>
+        <form id="f-email" novalidate>
+          <label class="field"><span>Your work email</span>
+            <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@yourplace.com" value="${esc(email || '')}" required>
+          </label>
+          <p class="err" id="err">${esc(err || '')}</p>
+          <button class="btn" style="margin-top:14px" id="send">Email me a sign-in link</button>
+        </form>
+        <p class="or">New here? <button type="button" class="linkbtn" id="claim2">Claim your place first</button></p>
+      </section>
+      <p class="foot-note">We use your email only to sign you in and to reach you about your place. You stay signed in on this device. No tracking or ads. <a href="../#privacy">Privacy</a></p>`
+    : `
+      <section class="hero">
+        <p class="kicker">bopsy for restaurants</p>
+        <h1 class="shout" style="font-size:clamp(52px,15vw,80px)">Check your<br><span class="lit">email</span></h1>
+        <form id="f-code" novalidate style="margin-top:22px">
+          <p>We emailed <b>${esc(email)}</b>. Tap the link in it, or type the code from it here.</p>
+          <p class="muted small" style="margin-top:6px">Not there? Check spam. It can take a minute.</p>
+          <label class="field"><span>Code</span>
+            <input type="text" id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="······" required>
+          </label>
+          <p class="err" id="err">${esc(err || '')}</p>
+          <button class="btn" style="margin-top:16px" id="verify">Sign in</button>
+          <button type="button" class="btn ghost slim" style="margin-top:10px" id="back">Use a different email</button>
+        </form>
       </section>`;
     if (step === 'email') {
       const f = document.getElementById('f-email');
@@ -478,6 +649,12 @@
         renderSignIn('code', v);
       });
       document.getElementById('claim').onclick = () => renderClaim({ step: 'find' });
+      document.getElementById('claim2').onclick = () => renderClaim({ step: 'find' });
+      document.getElementById('to-signin').onclick = () => {
+        document.getElementById('signin').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => document.getElementById('email').focus({ preventScroll: true }), 350);
+      };
+      if (err) document.getElementById('signin').scrollIntoView({ block: 'start' });
     } else {
       const input = document.getElementById('code');
       input.focus();
@@ -538,7 +715,7 @@
 
   function header() {
     const many = S.venues.length > 1;
-    return `<div class="top"><h1 class="sign small">bopsy</h1>
+    return `<div class="top"><h1 class="sign small">bopsy for owners</h1>
         ${many ? `<button class="place-pick" id="pick">Switch place <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>` : ''}
       </div>
       <p class="place">${esc(DEMO ? 'Your restaurant' : placeName(S.venue))}</p>
@@ -549,7 +726,7 @@
     if (!p) return;
     p.onclick = () => {
       openSheet(`<div class="head"><span></span><button id="x">Done</button></div>
-        <h2 class="title" style="margin-top:6px">your places</h2>
+        <h2 class="sheet-title">Your <span class="lit">places</span></h2>
         <div class="chips" style="flex-direction:column">${S.venues.map((v) => `<button class="chip" style="text-align:left;min-height:54px" aria-pressed="${v.venue_id === S.venue}" data-v="${esc(v.venue_id)}">${esc(placeName(v.venue_id))}</button>`).join('')}</div>`);
       document.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => {
         S.venue = b.dataset.v; localStorage.setItem('bopsy-owner-venue', S.venue); S.offers = S.stats = null; closeSheet(); show(S.tab);
@@ -585,13 +762,27 @@
     const live = S.offers.filter((o) => new Date(o.ends_at) > Date.now());
     const past = S.offers.filter((o) => new Date(o.ends_at) <= Date.now());
     const ev = S.events[0];
+    // Same count the server uses: active and not ended (3 at once).
+    const slotsUsed = live.filter((o) => o.active).length;
     $app.innerHTML = header() + `
       ${ev ? `<div class="card on" style="margin-top:18px"><span class="tag on">${esc(ev.title)}</span>
         <p style="margin-top:6px">${new Date(ev.starts_at) > Date.now() ? `Starts ${dayWord(new Date(ev.starts_at))}` : `On now until ${dayWord(new Date(ev.ends_at))}`}. Offers in it get the banner on everyone's Now screen.</p></div>` : ''}
       <h2 class="title">your offers</h2>
-      ${live.length ? live.map(offerCard).join('') : `<div class="empty"><b>No offers running</b>Make one in under a minute. It shows on your place in the app right away.</div>`}
-      <button class="btn" id="new" style="margin-top:16px">New offer</button>
-      ${past.length ? `<h2 class="title" style="font-size:20px">ended</h2>${past.slice(0, 8).map(pastRow).join('')}` : ''}
+      <p class="lede">An offer puts a ticket on your map pin and a card on your page. It's a reason to pick you tonight.</p>
+      <button class="btn huge" id="new" ${slotsUsed >= 3 ? 'disabled' : ''}><svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>New offer</button>
+      <div class="slots" style="margin-top:12px">
+        <span class="pips" aria-hidden="true">${[0, 1, 2].map((k) => `<i class="${k < slotsUsed ? 'on' : ''}"></i>`).join('')}</span>
+        <span>${slotsUsed >= 3 ? '<b>All 3 spots in use.</b> End one to post another.' : `<b>${slotsUsed} of 3</b> on or coming up. Each runs up to 60 days.`}</span>
+      </div>
+      ${live.length ? live.map(offerCard).join('') : `
+        <div class="empty"><b>No offers running yet</b>Here's how one looks to people in the app:</div>
+        <div style="margin-top:12px">${appCard({ title: 'Free queso with any entree', terms: 'Dine in. One per table.', when: 'Until 11:59pm' })}</div>
+        <div class="how">
+          <div><i>1</i><span><b>You post it here.</b> It's on your place in the app right away.</span></div>
+          <div><i>2</i><span><b>A guest taps Use it now</b> when they order. They get a moving pass with 4 letters.</span></div>
+          <div><i>3</i><span><b>Your staff looks at the pass,</b> or types the letters on Check a pass.</span></div>
+        </div>`}
+      ${past.length ? `<h2 class="title" style="font-size:20px">ended</h2><div class="past">${past.slice(0, 8).map(pastRow).join('')}</div>` : ''}
     `;
     bindHeader();
     document.getElementById('new').onclick = () => offerSheet(null);
@@ -615,10 +806,10 @@
       <h3>${esc(o.title)}</h3>
       ${o.terms ? `<p class="terms">${esc(o.terms)}</p>` : ''}
       <div class="meter">
+        <div class="top2"><span class="big ${o.used_today ? '' : 'zero'}">${o.used_today}<small>${cap ? `of ${cap} ` : ''}used today</small></span><span class="all"><b>${o.used_total}</b>in all</span></div>
         ${cap ? `<div class="bar"><div class="fill" style="width:${pct}%"></div></div>` : ''}
-        <div class="nums"><span><b>${o.used_today}</b>${cap ? ` of ${cap}` : ''} used today</span><span class="muted">${o.used_total} in all</span></div>
       </div>
-      <p class="muted small">Until ${esc(when(new Date(o.ends_at)))}${o.total_cap ? `, ${o.total_cap} in all` : ''}</p>
+      <p class="until">Until ${esc(when(new Date(o.ends_at)))}${o.total_cap ? `, ${o.total_cap} in all` : ''}</p>
       <div class="row actions">
         <button class="btn quiet slim" data-edit="${esc(o.id)}">Change</button>
         <button class="btn quiet slim" data-pause="${esc(o.id)}">${o.active ? 'Pause' : 'Turn on'}</button>
@@ -627,7 +818,17 @@
     </article>`;
   }
   function pastRow(o) {
-    return `<div class="stat"><div><div class="what">${esc(o.title)}</div><div class="sub">Ended ${esc(dayWord(new Date(o.ends_at)))}</div></div><div class="n" style="font-size:22px">${o.used_total}<div class="sub" style="font-family:Sora">used</div></div></div>`;
+    return `<div class="stat"><div><div class="what">${esc(o.title)}</div><div class="sub">Ended ${esc(dayWord(new Date(o.ends_at)))}</div></div><div class="n">${o.used_total}<div class="sub" style="font-family:var(--body)">used</div></div></div>`;
+  }
+  // The offer card as people see it in the app (src/components/OfferCard.tsx).
+  function appCard(p) {
+    return `<div class="appcard" aria-label="How your offer looks in the app">
+      <div class="t"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>Bopsy offer</div>
+      <h4 class="${p.ph ? 'ph' : ''}" data-pv="title">${esc(p.title)}</h4>
+      <p data-pv="terms" ${p.terms ? '' : 'hidden'}>${esc(p.terms)}</p>
+      <p class="w" data-pv="when">${esc(p.when)}</p>
+      <div class="use" aria-hidden="true">Use it now</div>
+    </div>`;
   }
 
   // New or changed offer, on a full-screen sheet with Save at the thumb.
@@ -646,44 +847,59 @@
       ['pick', 'Pick', null],
     ].filter(([k]) => k !== 'event' || S.events[0]);
     const ev = S.events[0];
+    const IDEAS = ['Free queso with any entree', 'Half off any appetizer', 'Free dessert with two entrees', 'Free side of fries', '$5 off any shareable plate'];
+    const FINE = ['Dine in. One per table.', 'Dine in.', 'One per guest.', 'With any entree.'];
     openSheet(`
-      <div class="head"><button id="x">Cancel</button></div>
-      <h2 class="title" style="margin-top:6px">${o ? 'change your offer' : 'new offer'}</h2>
+      <div class="head"><button id="x">Cancel</button><span class="muted small">${o ? '' : 'Takes under a minute'}</span></div>
+      <h2 class="sheet-title">${o ? 'Change your <span class="lit">offer</span>' : 'New <span class="lit">offer</span>'}</h2>
       <form id="f-offer" novalidate>
-        <label class="field"><span>What do they get?</span>
-          <input type="text" id="o-title" maxlength="80" placeholder="Free queso with any entree" value="${esc(f.title)}" autocomplete="off" enterkeyhint="next">
-          <small><span id="o-count">${f.title.length}</span>/80. Food only, like a free side or half off an appetizer.</small>
-        </label>
-        <label class="field"><span>Fine print</span>
-          <input type="text" id="o-terms" maxlength="240" placeholder="Dine in. One per table." value="${esc(f.terms)}" autocomplete="off" enterkeyhint="done">
-        </label>
+        <div class="step-h"><i>1</i><div><b>What do they get?</b><span>Short and clear. This is the big line people see.</span></div></div>
+        <input type="text" id="o-title" maxlength="80" placeholder="Free queso with any entree" value="${esc(f.title)}" autocomplete="off" enterkeyhint="next" aria-label="What do they get?">
+        <div class="ideas" role="group" aria-label="Ideas">${IDEAS.map((t) => `<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <small class="muted small" style="display:block;margin-top:6px"><span id="o-count">${f.title.length}</span>/80</small>
+        <div class="foodonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <span><b>Food only.</b> State alcohol rules limit drink discounts, so drink deals stay in your happy hour listing.</span></div>
 
-        <div class="field" style="margin-top:22px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Starts</span>
+        <div class="step-h"><i>2</i><div><b>Fine print</b><span>So staff and guests are on the same page.</span></div></div>
+        <input type="text" id="o-terms" maxlength="240" placeholder="Dine in. One per table." value="${esc(f.terms)}" autocomplete="off" enterkeyhint="done" aria-label="Fine print">
+        <div class="ideas" role="group" aria-label="Fine print ideas">${FINE.map((t) => `<button type="button" class="chip" data-fine="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+
+        <div class="preview-wrap" style="margin-top:22px"><p class="preview-lab"><span>How it looks in the app</span><span>Live preview</span></p>
+          <div id="o-preview">${appCard({ title: f.title || 'Free queso with any entree', ph: !f.title, terms: f.terms, when: '' })}</div></div>
+
+        <div class="step-h"><i>3</i><div><b>When?</b><span>Up to 60 days.</span></div></div>
+        <div class="field" style="margin-top:4px"><span class="lab">Starts</span>
           <div class="chips" id="o-start">
             <button type="button" class="chip" data-s="now" aria-pressed="${f.startNow}">Now</button>
             <button type="button" class="chip" data-s="pick" aria-pressed="${!f.startNow}">Pick a time</button>
           </div>
           <input type="datetime-local" id="o-starts" style="margin-top:10px" ${f.startNow ? 'hidden' : ''} value="${localInput(f.starts)}">
         </div>
-
-        <div class="field" style="margin-top:22px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Ends</span>
+        <div class="field" style="margin-top:18px"><span class="lab">Ends</span>
           <div class="chips" id="o-end">${endOptions.map(([k, l]) => `<button type="button" class="chip" data-e="${k}" aria-pressed="${f.endPick === k}">${l}</button>`).join('')}</div>
           <input type="datetime-local" id="o-ends" style="margin-top:10px" ${f.endPick === 'pick' ? '' : 'hidden'} value="${f.ends ? localInput(f.ends) : ''}">
           <p class="when" id="o-when"></p>
         </div>
 
-        <label class="field"><span>How many a day?</span>
-          <div class="stepper"><button type="button" data-d="-5" aria-label="5 fewer">−</button>
-            <input type="number" id="o-daily" inputmode="numeric" min="1" max="500" value="${f.dailyCap ?? ''}" placeholder="No limit">
-            <button type="button" data-d="5" aria-label="5 more">+</button></div>
-          <small>When they're gone, the app shows "All gone for today". It starts over at midnight Central time.</small>
-        </label>
-        <label class="field"><span>Most in all <span class="muted" style="font-weight:400">(optional)</span></span>
-          <input type="number" id="o-total" inputmode="numeric" min="1" max="5000" value="${f.totalCap ?? ''}" placeholder="No limit">
-        </label>
-        ${ev ? `<label class="switch"><span><b>Part of ${esc(ev.title)}</b><br><span class="muted small">Shows in the ${esc(ev.title)} list</span></span>
-          <input type="checkbox" id="o-event" ${f.eventId ? 'checked' : ''}></label>` : ''}
-        <p class="rule">Guests tap "Use it now" when they order and show a moving pass with a 4-letter code. Each phone gets it once. Check the code on the Check a pass tab, or just look at the pass.</p>
+        <div class="step-h"><i>4</i><div><b>How many a day?</b><span>When they're gone, the app says "All gone for today". It starts over at midnight Central.</span></div></div>
+        <div class="stepper"><button type="button" data-d="-5" aria-label="5 fewer">−</button>
+          <input type="number" id="o-daily" inputmode="numeric" min="1" max="500" value="${f.dailyCap ?? ''}" placeholder="No limit" aria-label="How many a day">
+          <button type="button" data-d="5" aria-label="5 more">+</button></div>
+
+        <details class="more" ${f.totalCap || ev ? 'open' : ''}><summary>More options <span>optional</span></summary><div>
+          <label class="field"><span>Most in all</span>
+            <input type="number" id="o-total" inputmode="numeric" min="1" max="5000" value="${f.totalCap ?? ''}" placeholder="No limit">
+            <small>Stops the offer after this many, whatever the day.</small>
+          </label>
+          ${ev ? `<label class="switch"><span><b>Part of ${esc(ev.title)}</b><br><span class="muted small">Shows in the ${esc(ev.title)} list</span></span>
+            <input type="checkbox" id="o-event" ${f.eventId ? 'checked' : ''}></label>` : ''}
+        </div></details>
+
+        <div class="rules">
+          <div><b>3 at once.</b> Up to 3 offers on or coming up at a time.</div>
+          <div><b>Up to 60 days</b> each. Pause, change or end it any time.</div>
+          <div><b>Once per phone.</b> Guests tap "Use it now" when they order and show a moving pass with 4 letters. Staff look at it, or check it on Check a pass.</div>
+        </div>
         <p class="err" id="o-err"></p>
       </form>
       <div class="foot"><div class="in2"><button class="btn" id="o-save">${o ? 'Save changes' : 'Put it on Bopsy'}</button></div></div>`);
@@ -695,8 +911,29 @@
       const e = f.endPick === 'pick' ? ($('o-ends').value ? new Date($('o-ends').value) : null) : opt[2]();
       f.ends = e;
       $('o-when').textContent = e && !isNaN(e) && !isNaN(s) ? `${f.startNow ? 'Now' : when(s)} until ${when(e).replace(/^T/, 't').replace(/^Y/, 'y')}` : '';
+      preview(s, e);
     };
-    $('o-title').addEventListener('input', (e) => { $('o-count').textContent = e.target.value.length; });
+    // Live preview, worded like the app's offer card.
+    const preview = (s, e) => {
+      const pv = $('o-preview'); if (!pv) return;
+      const t = $('o-title').value.trim(), terms = $('o-terms').value.trim();
+      const h = pv.querySelector('[data-pv=title]'); h.textContent = t || 'Free queso with any entree'; h.classList.toggle('ph', !t);
+      const p = pv.querySelector('[data-pv=terms]'); p.textContent = terms; p.hidden = !terms;
+      const daily = parseInt($('o-daily').value, 10);
+      let w = '';
+      if (s && e && !isNaN(s) && !isNaN(e)) {
+        const live = s <= new Date();
+        w = live ? `Until ${dayWord(e) === 'today' ? '' : dayWord(e) + ' at '}${clock(e)}` : `Starts ${dayWord(s)} at ${clock(s)}`;
+        if (daily > 0) w += `  ·  ${daily} left${live ? ' today' : ''}`;
+      }
+      pv.querySelector('[data-pv=when]').textContent = w;
+    };
+    const fill = (id, v) => { const i = $(id); i.value = v; i.dispatchEvent(new Event('input')); };
+    document.querySelectorAll('[data-idea]').forEach((b) => (b.onclick = () => fill('o-title', b.dataset.idea)));
+    document.querySelectorAll('[data-fine]').forEach((b) => (b.onclick = () => fill('o-terms', b.dataset.fine)));
+    $('o-title').addEventListener('input', (e) => { $('o-count').textContent = e.target.value.length; updateWhen(); });
+    $('o-terms').addEventListener('input', updateWhen);
+    $('o-daily').addEventListener('input', updateWhen);
     $('o-start').querySelectorAll('.chip').forEach((c) => (c.onclick = () => {
       f.startNow = c.dataset.s === 'now';
       $('o-start').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
@@ -713,7 +950,7 @@
     $('o-ends').addEventListener('input', updateWhen);
     document.querySelectorAll('[data-d]').forEach((b) => (b.onclick = () => {
       const i = $('o-daily'); const v = Math.max(1, Math.min(500, (parseInt(i.value, 10) || 0) + parseInt(b.dataset.d, 10)));
-      i.value = v;
+      i.value = v; updateWhen();
     }));
     updateWhen();
     $('x').onclick = closeSheet;
@@ -728,6 +965,7 @@
       if (isNaN(starts)) { err.textContent = 'Pick when it starts.'; return; }
       if (!f.ends || isNaN(f.ends)) { err.textContent = 'Pick when it ends.'; return; }
       if (f.ends <= starts) { err.textContent = 'The end has to be after the start.'; return; }
+      if (f.ends - starts > 60 * DAY) { err.textContent = 'Offers can run up to 60 days. Pick an earlier end.'; return; }
       const b = $('o-save'); busy(b, true);
       try {
         await api.save(S.venue, { id: o?.id, title, terms: $('o-terms').value.trim(), starts, ends: f.ends,
@@ -753,12 +991,17 @@
   function viewCheck() {
     $app.innerHTML = header() + `
       <h2 class="title">check a pass</h2>
-      <p class="muted">Type the 4 letters on the guest's pass. A real pass also moves: the clock ticks and a light sweeps across it.</p>
+      <p class="lede">Type the 4 letters on the guest's pass. You'll know in a second if it's real.</p>
       <form id="f-check" class="check-box" novalidate autocomplete="off">
         <input type="text" id="pass" class="pass-input" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go" placeholder="····" aria-label="Pass code">
         <button class="btn" style="margin-top:14px" id="go">Check</button>
       </form>
-      <div id="result" aria-live="polite"></div>`;
+      <div id="result" aria-live="polite"></div>
+      <div class="tips">
+        <div><span>A real pass moves: the clock ticks and a light sweeps across it. A screenshot sits still.</span></div>
+        <div><span>Each pass lasts 10 minutes after the guest taps Use it now, and each phone gets an offer once.</span></div>
+        <div><span>Busy? Just looking at the pass is fine. Checking here also tells you if that code was checked before.</span></div>
+      </div>`;
     bindHeader();
     const i = document.getElementById('pass');
     i.focus();
@@ -810,17 +1053,22 @@
       ['Saw your offer', 'Your offer card was on their screen', by.offer_view || z],
       ['Used your offer', 'Tapped Use it now', by.used || z],
     ];
-    const diff = (r) => {
-      if (!r.last_week) return r.week ? 'New this week' : '';
+    const chg = (r) => {
+      if (!r.last_week) return r.week ? '<span class="chg up">New this week</span>' : '';
       const p = Math.round(((r.week - r.last_week) / r.last_week) * 100);
-      return p === 0 ? 'Same as the week before' : `${p > 0 ? 'Up' : 'Down'} ${Math.abs(p)}% from the week before`;
+      return p === 0 ? '<span class="chg">Same as last week</span>' : `<span class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? 'Up' : 'Down'} ${Math.abs(p)}%</span>`;
     };
+    const why = ['People who opened your page in Bopsy', 'Tapped Get directions to you', 'Tapped Waymo, Uber or Lyft to you', 'Your offer card was on their screen', 'Tapped Use it now, the closest thing to a sure visit'];
+    const kpi = ([what, , r], i) => `<div class="kpi ${i === 0 || i === 4 ? 'wide' : ''} ${i === 0 || (i === 4 && r.week) ? 'lit' : ''}">
+        <div class="sl">${what}</div><span class="sn">${r.week.toLocaleString()}</span>
+        <div class="sh">${why[i]}. ${r.today} today.</div>${chg(r)}</div>`;
     $app.innerHTML = header() + `
       <h2 class="title">last 7 days</h2>
-      ${rows.map(([what, sub, r], i) => `<div class="stat"><div><div class="what">${what}</div>
-        <div class="sub">${sub}</div><div class="sub">${r.today} today${diff(r) ? `. ${diff(r)}` : ''}</div></div>
-        <div class="n ${i === 4 && r.week ? 'lit' : ''}">${r.week.toLocaleString()}</div></div>`).join('')}
-      <p class="note">Counted from the Bopsy app, one per phone per visit to your page. A tap on directions or a ride means they headed your way, not that they came in. Used offers are the closest thing to a sure visit.</p>`;
+      <p class="lede">See what's working. Up and down are compared with the 7 days before.</p>
+      <div class="kpis">${[rows[0], rows[1], rows[2]].map((x, i) => kpi(x, i)).join('')}</div>
+      <h2 class="title" style="font-size:20px">your offers</h2>
+      <div class="kpis">${kpi(rows[4], 4)}${kpi(rows[3], 3).replace('class="kpi ', 'class="kpi wide ')}</div>
+      <p class="note">Counted from the Bopsy app, one per phone per visit to your page. A tap on directions or a ride means they headed your way, not that they came in. Nothing here is guessed.</p>`;
     bindHeader();
   }
 
@@ -868,8 +1116,8 @@
     const render = () => {
       $app.innerHTML = header() + `
         <h2 class="title">your happy hours</h2>
-        <p class="muted">This is what Bopsy shows for your place. Saved changes show in the app within a few minutes.</p>
-        ${edit ? `<p class="small" style="margin-top:8px;color:var(--violet-light)">Last changed ${esc(ago(new Date(edit.updated_at)))} by ${esc(edit.email)}</p>`
+        <p class="lede">This is what Bopsy shows for your place. Keep it right so nobody shows up for a deal that ended. Saved changes are in the app within a few minutes.</p>
+        ${edit ? `<p class="small" style="margin-top:8px;color:var(--gold-light)">Last changed ${esc(ago(new Date(edit.updated_at)))} by ${esc(edit.email)}</p>`
           : `<p class="muted small" style="margin-top:8px">Right now it's what we read on your website.</p>`}
         <form id="f-list" novalidate>
           ${f.hours.map((h, i) => `
@@ -896,6 +1144,13 @@
           <button class="btn" style="margin-top:14px" id="l-save">Save changes</button>
         </form>
 
+        <h2 class="title" style="font-size:22px">your photo</h2>
+        <div class="card">
+          <p><b>People scroll fast. A real photo of your place is what makes them stop.</b></p>
+          <p class="muted small" style="margin-top:6px">Send us one you took: the room, the bar or a plate. We check it and put it at the top of your page.</p>
+          <a class="btn ghost slim" style="margin-top:12px" href="mailto:${SUPPORT}?subject=${encodeURIComponent('Photo for ' + (DEMO ? 'my place' : placeName(S.venue)))}">Email us a photo</a>
+        </div>
+
         <h2 class="title" style="font-size:22px">anything else?</h2>
         <form id="f-req" novalidate>
           <label class="field"><span>Send Bopsy a note</span>
@@ -921,7 +1176,7 @@
           <input type="text" data-headline="${key}" maxlength="80" value="${esc(o.headline)}" placeholder="$5 margaritas, half off wings">
           <small>Shown first in every list in the app.</small>
         </label>
-        <div class="field" style="margin-top:18px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Deals on</span>
+        <div class="field" style="margin-top:18px"><span class="lab">Deals on</span>
           <div class="chips">${TAGS.map(([t, l]) => `<button type="button" class="chip" data-tag="${key}:${t}" aria-pressed="${o.tags.includes(t)}">${l}</button>`).join('')}</div>
         </div>`;
     }
@@ -1005,9 +1260,10 @@
   function renderClaim(c) {
     document.body.classList.add('out'); $tabs.hidden = true; window.scrollTo(0, 0);
     const back = '<button type="button" class="linkbtn" id="c-back">Back</button>';
+    const bar = (n) => `<div class="claim-steps" aria-label="Step ${n} of 4">${[1, 2, 3, 4].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</div>`;
     if (c.step === 'find') {
-      $app.innerHTML = `${back}<h1 class="sign small" style="margin-top:10px">claim your place</h1>
-        <p class="muted" style="margin-top:10px">Free. Takes about 2 minutes. We'll check you really work there, then you can edit your happy hours and deals.</p>
+      $app.innerHTML = `${back}${bar(1)}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Claim your <span class="lit">place</span></h1>
+        <p class="muted" style="margin-top:12px">Free, about 2 minutes. We check you really work there, then your listing, offers and numbers are yours to run.</p>
         <label class="field"><span>Find your place</span>
           <input type="text" id="c-q" placeholder="Name of your restaurant or bar" autocomplete="off" autocorrect="off" enterkeyhint="search">
         </label>
@@ -1026,17 +1282,17 @@
       q.addEventListener('input', draw); q.focus();
     } else if (c.step === 'who') {
       const v = VENUES[c.venue], last4 = v[2], domain = v[3];
-      $app.innerHTML = `${back}<h1 class="sign small" style="margin-top:10px">claim your place</h1>
-        <p class="place" style="margin-top:12px">${esc(v[0])}</p>
+      $app.innerHTML = `${back}${bar(2)}<p class="kicker" style="margin-top:18px">claim your place</p>
+        <p class="place" style="margin-top:10px">${esc(v[0])}</p>
         <p class="muted small">${esc([v[1], TOWNS[v[4]] || ''].filter(Boolean).join(', '))}</p>
         <form id="c-form" novalidate>
           <label class="field"><span>Your name</span><input type="text" id="c-name" autocomplete="name" maxlength="80" value="${esc(c.name || '')}"></label>
-          <div class="field" style="margin-top:20px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Your role</span>
+          <div class="field" style="margin-top:20px"><span class="lab">Your role</span>
             <div class="chips" id="c-role">${ROLES.map(([k, l]) => `<button type="button" class="chip" data-r="${k}" aria-pressed="${c.role === k}">${l}</button>`).join('')}</div></div>
           <label class="field"><span>Your work email</span>
             <input type="email" id="c-email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.email || '')}" placeholder="${domain ? 'you@' + esc(domain) : 'you@yourplace.com'}">
             <small>You'll sign in with this.</small></label>
-          <div class="field" style="margin-top:22px"><span style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">How should we check it's you?</span>
+          <div class="field" style="margin-top:22px"><span class="lab">How should we check it's you?</span>
             <div class="pick" id="c-method">
               <button type="button" data-m="phone" aria-pressed="${c.method === 'phone'}" ${last4 ? '' : 'disabled'}>
                 <b>Call the restaurant</b><span>${last4 ? `We call your place's number, ending in ${last4}, and a recording reads a short code. Be by that phone.` : 'We don\'t have a phone number for this place.'}</span></button>
@@ -1065,7 +1321,7 @@
         } catch (x) { busy(b, false); err.textContent = x.message; }
       });
     } else if (c.step === 'code') {
-      $app.innerHTML = `${back}<h1 class="sign small" style="margin-top:10px">claim your place</h1>
+      $app.innerHTML = `${back}${bar(3)}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Type the <span class="lit">code</span></h1>
         <p style="margin-top:16px">${c.method === 'phone' ? `We're calling <b>${esc(c.to)}</b> now. Answer it and write down the code.` : `We emailed a code to <b>${esc(c.to)}</b>.`}</p>
         <form id="c-code" novalidate>
           <label class="field"><span>Code</span>
@@ -1084,10 +1340,10 @@
         catch (x) { busy(b, false); err.textContent = x.message; i.value = ''; }
       });
     } else {
-      $app.innerHTML = `<h1 class="sign small">you're checked</h1>
+      $app.innerHTML = `${bar(4)}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">You're <span class="lit">checked</span></h1>
         <div class="result good" style="margin-top:20px"><p class="big good">${esc(VENUES[c.venue][0])}</p>
           <p>Bopsy takes a last look, then emails <b>${esc(c.email)}</b> when you're in.</p></div>
-        <p class="muted small" style="margin-top:16px">Then sign in on this page with that email to edit your happy hours and deals.</p>
+        <p class="muted small" style="margin-top:16px">Then sign in on this page with that email. First thing to do: post a food offer. It puts a ticket on your map pin.</p>
         <button class="btn quiet" style="margin-top:20px" id="c-home">Done</button>`;
       document.getElementById('c-home').onclick = () => renderSignIn('email', c.email);
       return;
