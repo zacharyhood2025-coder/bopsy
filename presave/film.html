@@ -156,6 +156,8 @@ const INSIDE = 31.5;     // NOT HERE holds ~2.5 s (Zach, Dec 22: "one second lon
 // what's inside: [caption, clip, start, gold caption]; each lasts 4 s (8 clicks)
 const SCENES = [['EVERY HAPPY<br>HOUR.', 'v-spots', 32], ['YOUR<br>PEOPLE.', 'v-friends', 36], ['THE GROUP<br>CHAT.', 'v-chat', 40], ['GAMES AT<br>THE TABLE.', 'v-games', 44]];
 const END = 48;
+// [seconds after INSIDE, NOT HERE's brightness]: holds while the phone rises, sputters, dies
+const FIZZ = [[0, 1], [0.35, 0.55], [0.42, 1], [0.5, 0.3], [0.56, 0.85], [0.62, 0.15], [0.7, 0.6], [0.74, 0.08], [0.82, 0.35], [0.86, 0.04], [0.95, 0.18], [1.0, 0]];
 const SKIP_FROM = 3;
 
 let t0 = 0, running = false, usingAudio = false, scene = -1;
@@ -171,8 +173,10 @@ function frame() {
     if (Math.abs(film.currentTime - t) > 0.12) { try { film.currentTime = t; } catch {} }
     if (film.paused) film.play().catch(() => {});
   } else if (!film.paused) film.pause();
-  if (t < INSIDE) drawFilm(); else { document.body.style.backgroundColor = ''; document.body.classList.add('night'); }
-  $('filmc').classList.toggle('on', t < INSIDE + 0.5);
+  // NOT HERE stays behind the phone as it slides up, then fizzles out like a neon sign dying (Zach, Dec 22).
+  if (t < INSIDE + FIZZ[FIZZ.length - 1][0]) drawFilm(); else { document.body.style.backgroundColor = ''; document.body.classList.add('night'); }
+  if (t < INSIDE) { fc.style.transition = ''; fc.style.opacity = ''; fc.classList.add('on'); }
+  else { fc.style.transition = 'none'; let o = 0; for (const [at, v] of FIZZ) if (t - INSIDE >= at) o = v; else break; fc.style.opacity = o; }
   if (t >= INSIDE && t < END) {
     if ($('inside').hidden) { show('inside'); requestAnimationFrame(() => { $('inside').classList.add('on'); $('phone').classList.add('up'); }); }
     let k = 0; while (k < SCENES.length - 1 && t >= SCENES[k + 1][2]) k++;
