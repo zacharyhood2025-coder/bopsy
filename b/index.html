@@ -573,7 +573,7 @@ function frame(t) {
   const w = $('wrap');
   if (w) w.style.transform = t < 420 ? `rotate(${Math.sin(t / 420 * Math.PI * 2) * -5}deg)` : '';
   if (R.pileAfter != null && t >= 350) setPile(R.pileAfter);
-  const a = ease(cl((t - 350) / 800)), u = easeIO(cl((t - 1150) / 500));
+  const a = ease(cl((t - 350) / 800)), u = easeIO(cl((t - 1150) / 1200));
   const arc = Math.sin(a * Math.PI) * -70;
   st.setProperty('--y', (lerp(R.startY, R.endY, a) + arc) + 'px');
   st.setProperty('--r', (lerp(-4, 0, a) + Math.sin(a * Math.PI * 2) * 8) + 'deg');
@@ -582,11 +582,11 @@ function frame(t) {
   st.setProperty('--crease', u < .9 ? 1 - u : 0);
   st.opacity = t < 350 ? 0 : 1;
   $('dim').style.opacity = cl((t - 900) / 500);
-  const hp = cl((t - 1750) / 260);
-  $('head').style.opacity = cl((t - 1750) / 180);
+  const hp = cl((t - 2450) / 260);
+  $('head').style.opacity = cl((t - 2450) / 180);
   $('head').style.transform = `scale(${lerp(1.6, 1, back(hp))})`;
-  $('by').style.opacity = cl((t - 2300) / 400);
-  $('skip').style.opacity = cl((t - 2600) / 400) * .9;
+  $('by').style.opacity = cl((t - 3000) / 400);
+  $('skip').style.opacity = cl((t - 3300) / 400) * .9;
   const fade = R.closing ? cl((performance.now() - R.closing) / 280) : 0;
   $('reveal').style.opacity = 1 - fade;
 }
@@ -607,7 +607,7 @@ function startReveal(p, freezeAt) {
     const t = now - R.t0;
     frame(Math.min(t, 2900));
     if (R.closing && now - R.closing > 280) return endReveal();
-    if (!R.closing && t > 2900 + 3000) R.closing = now;
+    if (!R.closing && t > 3600 + 3000) R.closing = now;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
