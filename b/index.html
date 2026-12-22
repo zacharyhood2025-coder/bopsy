@@ -217,6 +217,9 @@ function niceError(m) {
   if (/no such bucket/i.test(m)) return 'gone';
   if (/removed/i.test(m)) return 'removed';
   if (/slow down/i.test(m)) return 'Slow down a sec, then try again.';
+  if (/name taken/i.test(m)) return 'Someone in this bucket already has that name.';
+  if (/need 2 bars/i.test(m)) return 'Everyone picked the same bar. Wait for a second one.';
+  if (/bad place/i.test(m)) return "That place isn't in this town.";
   if (/turn/i.test(m)) return 'It isn\'t your pull yet.';
   if (/fetch|network|failed/i.test(m)) return 'Couldn\'t reach Bopsy. Check your signal and try again.';
   return 'Something went wrong. Try again.';
