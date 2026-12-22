@@ -246,6 +246,7 @@
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--violet-dim); color: var(--gold-light); }
   .badge.gray { background: var(--raised2); color: var(--muted); }
   .badge.red { background: rgba(255,90,78,.15); color: var(--red-light); box-shadow: inset 0 0 0 1px rgba(255,90,78,.35); }
+  .badge.owner { background: var(--gold); color: #1F160A; box-shadow: 0 0 14px rgba(242,179,61,.45); }
   .shot { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 16px; background: var(--raised2); margin-top: 12px; }
   .shot.blurred { filter: blur(26px) brightness(.7); cursor: pointer; }
   .shot-now { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
@@ -1149,11 +1150,11 @@
     const again = () => loadPage('photos');
     const photos = (await fn('photo-admin', { action: 'list' })).photos || [];
     cache.counts = { ...(cache.counts || {}), photos: photos.length };
-    const html = `<p class="muted small" style="margin:6px 0 18px">Photos people sent from the app. Nothing shows in the app until you tap Keep. Each place has one photo.</p>
+    const html = `<p class="muted small" style="margin:6px 0 18px">Photos people sent from the app, and photos owners sent from the owners' page. Nothing shows in the app until you tap Keep. Each place has one photo.</p>
       ${photos.length ? photos.map((p) => `<div class="admin-row">
-          ${p.reports ? `<span class="badge red">Reported ${p.reports} time${p.reports === 1 ? '' : 's'}</span>` : '<span class="badge">New</span>'}
+          ${p.from_owner ? '<span class="badge owner">From the owner</span> ' : ''}${p.reports ? `<span class="badge red">Reported ${p.reports} time${p.reports === 1 ? '' : 's'}</span>` : (p.from_owner ? '' : '<span class="badge">New</span>')}
           <p style="margin-top:8px"><b>${esc(p.place || placeName(p.venue_id))}</b></p>
-          <p class="meta">${esc(town(p.city))}, sent ${esc(ago(new Date(p.created_at)))}</p>
+          <p class="meta">${esc(town(p.city))}, sent ${esc(ago(new Date(p.created_at)))}${p.from_owner && p.owner_email ? ` by ${esc(p.owner_email)}` : ''}</p>
           ${p.reasons && p.reasons.length ? `<p class="meta">Reasons: ${esc(p.reasons.map((r) => REASONS[r] || r).join(', '))}</p>` : ''}
           ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img class="shot" src="${esc(p.url)}" alt="Photo sent for ${esc(p.place || p.venue_id)}" loading="lazy"></a>` : '<p class="meta">Couldn\'t load the photo.</p>'}
           ${p.live_url ? `<div class="shot-now"><img src="${esc(p.live_url)}" alt="" loading="lazy"><p class="meta">Its photo now. Keep replaces it.</p></div>` : '<p class="meta">This place has no photo yet. Keep makes this its photo.</p>'}
@@ -1161,7 +1162,7 @@
             <button class="btn slim" data-pkeep="${p.id}">Keep</button>
             <button class="btn quiet slim" data-pdel="${p.id}">Remove</button>
           </div>
-          <button class="linkbtn red" data-pblock="${p.id}">Remove + block this person</button>
+          <button class="linkbtn red" data-pblock="${p.id}">${p.from_owner ? 'Remove + stop this owner sending photos' : 'Remove + block this person'}</button>
         </div>`).join('') : '<p class="muted" style="margin-top:20px">No photos waiting.</p>'}`;
     if (!fresh()) return;
     $p.innerHTML = html;

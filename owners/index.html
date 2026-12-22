@@ -359,6 +359,21 @@
   .claim-steps i.on { background: var(--red); box-shadow: 0 0 8px var(--red); }
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--gold-dim); color: var(--gold-light); }
 
+  /* Your photo (owners upload their place's one photo; Zach checks it on the admin page first) */
+  .ph-frame { position: relative; margin-top: 14px; border-radius: 16px; overflow: hidden; background: var(--raised2); aspect-ratio: 4 / 3; box-shadow: inset 0 0 0 1px var(--line); }
+  .ph-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ph-frame .ph-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px;
+    background: rgba(20,14,13,.82); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-light);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .ph-frame .ph-tag.live { color: var(--red-light); }
+  .ph-frame .ph-tag.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .ph-frame .ph-tag.wait::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: blink 1.6s ease-in-out infinite; }
+  .ph-empty { display: grid; place-items: center; align-content: center; gap: 8px; height: 100%; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; }
+  .ph-empty svg { width: 40px; height: 40px; color: var(--red); filter: drop-shadow(0 0 6px rgba(255,90,78,.7)); }
+  .ph-agree { margin-top: 12px; color: var(--muted); font-size: 13.5px; }
+  .ph-sent { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--gold-dim); color: var(--gold-light); font-size: 15px; box-shadow: inset 0 0 0 1px rgba(242,179,61,.3); }
+  label.btn { cursor: pointer; }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
   @media (min-width: 760px) {
     main { padding-top: calc(var(--top) + 48px); }
@@ -480,6 +495,9 @@
     // Place photos people send from the app (Dec 19). Off in the app until both owners say yes (USER_PHOTOS).
     adminPhotos: () => fn('photo-admin', { action: 'list' }, true).then((r) => r.photos || []),
     adminPhoto: (action, id) => fn('photo-admin', { action, photo_id: id }, true),
+    // The owner's own photo for their place (owner-photo, Dec 21): what's live now, theirs waiting, and sending one.
+    photoStatus: (v) => fn('owner-photo', { action: 'status', venue_id: v }, true),
+    sendPhoto: (v, image) => fn('owner-photo', { action: 'upload', venue_id: v, image }, true),
   };
 
   // Server functions (claim checks and approvals). Signed-in calls send the owner's token.
@@ -500,6 +518,8 @@
 
   function demoApi() {
     const now = Date.now();
+    const start = new URLSearchParams(location.search).get('photo');
+    let demoPhoto = { live_url: start === 'live' ? demoPicture() : null, waiting: start === 'waiting' ? { url: demoPicture(), created_at: new Date(now - 40 * 60e3).toISOString() } : null };
     const offers = [
       { id: 'd1', title: 'Free chips and queso with any entree', terms: 'Dine in. One per table.', starts_at: new Date(now - 2 * 3600e3).toISOString(),
         ends_at: new Date(now + 5 * DAY).toISOString(), daily_cap: 25, total_cap: null, active: true, event_id: 'demo-week', used_today: 9, used_total: 31 },
@@ -535,7 +555,22 @@
       claim: (b) => b.action === 'start'
         ? wait({ claim_id: 'demo', sent: b.method, to: b.method === 'phone' ? 'the number ending in 2772' : b.email })
         : (b.code === '123456' ? wait({ ok: true }) : Promise.reject(new Error('That code isn\'t right. In the demo, it\'s 123456.'))),
+      // No network: the photo stays in this page. ?demo&photo=live or ?demo&photo=waiting start with one.
+      photoStatus: () => wait(demoPhoto),
+      sendPhoto: (v, image) => new Promise((r) => setTimeout(() => {
+        demoPhoto = { ...demoPhoto, waiting: { url: 'data:image/jpeg;base64,' + image, created_at: new Date().toISOString() } }; r({ ok: true });
+      }, 900)),
     };
+  }
+
+  // A made-up picture for the demo (drawn here, nothing loaded): a warm room with a neon sign.
+  function demoPicture() {
+    const c = document.createElement('canvas'); c.width = 800; c.height = 600; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, 600); bg.addColorStop(0, '#2A1612'); bg.addColorStop(1, '#0E0908'); g.fillStyle = bg; g.fillRect(0, 0, 800, 600);
+    for (let i = 0; i < 6; i++) { const x = 90 + i * 125; const l = g.createRadialGradient(x, 80, 0, x, 80, 120); l.addColorStop(0, 'rgba(242,179,61,.55)'); l.addColorStop(1, 'rgba(242,179,61,0)'); g.fillStyle = l; g.fillRect(x - 120, 0, 240, 240); }
+    g.fillStyle = '#3A241C'; g.fillRect(0, 420, 800, 180); g.fillStyle = '#5A3626'; g.fillRect(0, 410, 800, 16);
+    g.font = '700 84px Comfortaa, sans-serif'; g.textAlign = 'center'; g.shadowColor = '#FF5A4E'; g.shadowBlur = 30; g.fillStyle = '#FFC0BC'; g.fillText('open', 400, 300);
+    return c.toDataURL('image/jpeg', .8);
   }
 
   // ---------- state
@@ -584,7 +619,7 @@
               <li><div><b>Your listing.</b> <span>People find you when they're picking a spot.</span></div></li>
               <li><div><b>Claiming it.</b> <span>Your word replaces ours.</span></div></li>
               <li><div><b>Fixing hours and deals.</b> <span>Nobody shows up for a deal that ended.</span></div></li>
-              <li><div><b>Photos.</b> <span>People scroll fast. A real photo of your place is what makes them stop. Send us one and we put it up.</span></div></li>
+              <li><div><b>Photos.</b> <span>People scroll fast. A real photo of your place is what makes them stop. Upload one and it's up after a quick check.</span></div></li>
               <li><div><b>Food offers.</b> <span>A reason to pick you tonight.</span></div></li>
               <li><div><b>Pass checks.</b> <span>Know a pass is real in a second.</span></div></li>
               <li><div><b>Your numbers.</b> <span>See what's working, week by week.</span></div></li>
@@ -1105,6 +1140,106 @@
     };
   }
 
+  // ---------- Your photo: the owner sets their place's one photo (owner-photo, Dec 21). Shrunk here to a 1600 px
+  // wide JPEG (re-drawn on a canvas, so the camera's location and other details are dropped), checked by Bopsy, then
+  // it replaces the place's photo in the app. Its state lives in S.photo so the listing can re-render around it.
+  const PHOTO_MAX_W = 1600, PHOTO_MIN_W = 600, PHOTO_MAX_B64 = Math.floor((1024 * 1024 * 4) / 3) - 200;
+  const CAMERA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+
+  function loadImage(file) {
+    return new Promise((ok, bad) => {
+      const url = URL.createObjectURL(file); const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('Couldn\'t open that photo. Try a different one, or one from your camera.')); };
+      img.src = url;
+    });
+  }
+  // Returns { url (data: URL for the preview), b64 (what's sent), w, h }.
+  async function shrinkPhoto(file) {
+    if (!file || !/^image\//.test(file.type || 'image/')) throw new Error('That isn\'t a photo. Pick a photo of your place.');
+    const img = await loadImage(file); // browsers turn it the right way up (EXIF orientation) when drawing
+    const w0 = img.naturalWidth, h0 = img.naturalHeight;
+    if (!w0 || !h0) throw new Error('Couldn\'t open that photo. Try a different one.');
+    if (w0 < PHOTO_MIN_W) throw new Error('That photo is too small. Try a bigger, sharper one.');
+    for (const [maxW, q] of [[PHOTO_MAX_W, 0.75], [PHOTO_MAX_W, 0.6], [1200, 0.6]]) {
+      const w = Math.min(maxW, w0), h = Math.round((h0 * w) / w0);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+      const url = c.toDataURL('image/jpeg', q);
+      const b64 = url.slice(url.indexOf(',') + 1);
+      if (b64.length <= PHOTO_MAX_B64) return { url, b64, w, h };
+    }
+    throw new Error('That photo is too big. Try another one.');
+  }
+
+  function photoState() {
+    if (!S.photo || S.photo.venue !== S.venue) S.photo = { venue: S.venue, loaded: false, live: null, waiting: null, pick: null, step: 'idle', err: '' };
+    return S.photo;
+  }
+  async function loadPhoto(P) {
+    try {
+      const r = await api.photoStatus(P.venue);
+      P.live = r.live_url || null; P.waiting = r.waiting && r.waiting.url ? r.waiting : null;
+    } catch (e) { P.err = e.message; }
+    P.loaded = true;
+    if (S.photo === P) mountPhoto();
+  }
+  function mountPhoto() {
+    const box = document.getElementById('photo-card'); if (!box) return;
+    const P = photoState();
+    if (!P.loaded && !P.loading) { P.loading = true; loadPhoto(P); }
+    const why = '<p><b>People scroll fast. A real photo of your place is what makes them stop.</b></p>';
+    const frame = (src, tag, cls) => `<div class="ph-frame">${src ? `<img src="${esc(src)}" alt="${esc(tag || 'Your photo')}">` : `<div class="ph-empty">${CAMERA_SVG}<span>No photo yet. Your page in the app shows none.</span></div>`}
+      ${src && tag ? `<span class="ph-tag ${cls || ''}">${esc(tag)}</span>` : ''}</div>`;
+    const err = `<p class="err" id="ph-err" role="alert">${esc(P.err)}</p>`;
+    const input = '<input type="file" accept="image/*" id="ph-file" hidden>';
+    const pickBtn = (label, cls) => `<label class="btn ${cls}" for="ph-file" style="margin-top:14px">${CAMERA_SVG.replace('<svg ', '<svg class="plus" ')}${label}</label>`;
+    let html;
+    if (!P.loaded) {
+      html = why + '<div class="loading" style="padding:28px 0"><div class="spin"></div></div>';
+    } else if (P.pick) {
+      // Preview before sending, the one-line agreement, then send.
+      const sending = P.step === 'sending';
+      html = why + frame(P.pick.url, 'Preview') + `
+        <p class="ph-agree">Only photos you own or took. Bopsy shows it on your page in the app.</p>
+        ${err}
+        <button class="btn huge" style="margin-top:12px${sending ? ';pointer-events:none;opacity:.8' : ''}" id="ph-send" ${sending ? 'aria-busy="true"' : ''}>${sending ? '<div class="spin"></div>Sending' : 'Send for a quick check'}</button>
+        ${sending ? '' : `<button class="btn quiet slim" style="margin-top:10px" id="ph-cancel">Pick a different photo</button>`}`;
+    } else if (P.waiting) {
+      html = why + frame(P.waiting.url, 'Waiting for a check', 'wait') + `
+        ${P.step === 'sent' ? `<p class="ph-sent" role="status"><b>Sent.</b> We'll check it soon, usually within a day.</p>`
+          : `<p class="muted small" style="margin-top:10px">Sent ${esc(ago(new Date(P.waiting.created_at)))}. We'll check it soon, usually within a day.${P.live ? ' Your current photo stays up until then.' : ''}</p>`}
+        ${err}${pickBtn('Send a different photo', 'ghost slim')}`;
+    } else {
+      html = why + frame(P.live, 'Live in the app', 'live') + `
+        <p class="muted small" style="margin-top:10px">${P.live ? 'Send a new one any time. It replaces this one after a quick check.' : 'One you took: the room, the bar or a plate. We check it, then it\'s at the top of your page in the app.'}</p>
+        ${err}${pickBtn('Upload a photo', 'huge')}`;
+    }
+    box.innerHTML = html + input;
+    const file = document.getElementById('ph-file');
+    file.onchange = async () => {
+      const f = file.files && file.files[0]; file.value = '';
+      if (!f) return;
+      P.err = ''; P.step = 'idle';
+      try { P.pick = await shrinkPhoto(f); } catch (e) { P.pick = null; P.err = e.message; }
+      mountPhoto();
+      document.getElementById('photo-card')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    const cancel = document.getElementById('ph-cancel');
+    if (cancel) cancel.onclick = () => { P.pick = null; P.err = ''; mountPhoto(); document.getElementById('ph-file')?.click(); };
+    const send = document.getElementById('ph-send');
+    if (send) send.onclick = async () => {
+      if (P.step === 'sending') return;
+      P.step = 'sending'; P.err = ''; mountPhoto();
+      try {
+        await api.sendPhoto(P.venue, P.pick.b64);
+        P.waiting = { url: P.pick.url, created_at: new Date().toISOString() }; P.pick = null; P.step = 'sent';
+        toast('Photo sent');
+      } catch (e) { P.step = 'idle'; P.err = e.message; }
+      if (S.photo === P) mountPhoto();
+    };
+  }
+
   async function viewListing() {
     $app.innerHTML = header() + '<div class="loading"><div class="spin"></div></div>'; bindHeader();
     let edit = null;
@@ -1145,11 +1280,7 @@
         </form>
 
         <h2 class="title" style="font-size:22px">your photo</h2>
-        <div class="card">
-          <p><b>People scroll fast. A real photo of your place is what makes them stop.</b></p>
-          <p class="muted small" style="margin-top:6px">Send us one you took: the room, the bar or a plate. We check it and put it at the top of your page.</p>
-          <a class="btn ghost slim" style="margin-top:12px" href="mailto:${SUPPORT}?subject=${encodeURIComponent('Photo for ' + (DEMO ? 'my place' : placeName(S.venue)))}">Email us a photo</a>
-        </div>
+        <div class="card" id="photo-card"></div>
 
         <h2 class="title" style="font-size:22px">anything else?</h2>
         <form id="f-req" novalidate>
@@ -1197,6 +1328,7 @@
     }
     function bind() {
       document.getElementById('out').onclick = signOut;
+      mountPhoto();
       $app.querySelectorAll('[data-h]').forEach((card) => {
         const h = f.hours[+card.dataset.h];
         card.querySelectorAll('[data-day]').forEach((b) => (b.onclick = () => {
