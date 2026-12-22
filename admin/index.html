@@ -100,6 +100,15 @@
   .signin .grow { flex: 1; min-height: 28px; }
   .signin .muted { max-width: 30ch; }
   .signin form, .signin > p { max-width: 460px; }
+  .signin > div, .signin .alt { max-width: 460px; }
+  .step { font: 700 13px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px; }
+  .signin .step { margin-bottom: 4px; }
+  .signin .field:first-of-type { margin-top: 14px; }
+  .howto { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 8px; }
+  .howto li::marker { color: var(--red); font-weight: 700; }
+  .linkbtn.alt { display: block; margin-top: 18px; text-align: left; color: var(--muted); font-weight: 400; font-size: 14px; line-height: 1.4; padding: 8px 0; }
+  .linkbtn.alt u { color: var(--gold); font-weight: 600; text-decoration-color: rgba(242,179,61,.5); text-underline-offset: 3px; }
+  .linkbtn.back { display: block; margin-top: 10px; padding: 0; }
 
   /* Header and section words */
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -194,7 +203,7 @@
   .chart-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 8px; }
 
   /* Live: the holo map */
-  .holo { position: relative; height: 440px; margin: 4px 0 0; border-radius: 24px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #2A1410 0%, #0A0706 60%);
+  .holo { position: relative; height: clamp(260px, 44dvh, 440px); margin: 4px 0 0; border-radius: 24px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #2A1410 0%, #0A0706 60%);
     box-shadow: 0 0 0 1px rgba(255,90,78,.35), 0 0 44px rgba(255,90,78,.18), inset 0 0 60px rgba(0,0,0,.6); }
   .holo #map { position: absolute; inset: 0; }
   .holo #map > p { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; }
@@ -260,6 +269,84 @@
   .loading { padding: 48px 0; display: flex; justify-content: center; color: var(--red); }
   .loading .spin { border-color: var(--raised2); border-top-color: var(--red); filter: drop-shadow(0 0 6px rgba(255,90,78,.7)); }
 
+  /* Layout A "swipe the tabs" (Zach, Dec 21): each section is one full-screen page in a sideways pager.
+     Scroll-snap moves exactly one page a swipe with the phone's own momentum; a page scrolls down on its own if it has to. */
+  body.in { height: 100dvh; overflow: hidden; }
+  main.admin { height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--top) + 12px) 0 calc(var(--bottom) + 4px); }
+  main.admin > .top { padding: 0 18px; flex: none; }
+  main.admin > .seg { position: static; flex: none; margin: 2px 0 2px; padding: 2px 18px 6px; background: none; box-shadow: none; clip-path: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none; }
+  main.admin > .seg { gap: 8px; }
+  main.admin > .seg button { font-size: clamp(18px, calc((100vw - 84px) * .066), 30px); }
+  main.admin > .seg .dot { min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; margin-left: 2px; margin-top: 5px; }
+  .pager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .pager::-webkit-scrollbar { display: none; }
+  .page { flex: 0 0 100%; width: 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior-y: contain; padding: 4px 18px 28px; }
+  .page > .seg.small:first-child { margin-top: 2px; }
+  .page > h2.title:first-child, .page > .holo:first-child { margin-top: 4px; }
+  .foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 4px; }
+  .hint { display: flex; gap: 14px; font: 600 12px/1 var(--body); color: var(--gold); letter-spacing: .06em; text-transform: uppercase; }
+  .hint button { min-height: 28px; padding: 0 6px; color: var(--gold); }
+  .hint button[hidden] { display: inline-flex !important; visibility: hidden; }
+  .dots { display: flex; justify-content: center; }
+  .dots button { width: 26px; height: 22px; display: grid; place-items: center; }
+  .dots button::before { content: ''; width: 6px; height: 6px; border-radius: 3px; background: rgba(247,241,238,.28); transition: width .2s, background .2s; }
+  .dots button[aria-current=true]::before { width: 22px; background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .holo .maplibregl-cooperative-gesture-screen { display: none !important; }
+
+  /* Numbers: one hero card with the daily bars, then a 2x2 of smaller cards, then the lists as sheets */
+  .kpi.hero { padding-bottom: 12px; }
+  .kpi.hero .sn { font-size: clamp(64px, 20vw, 104px); margin-top: 6px; }
+  .kpi.hero .chart { height: clamp(54px, 9dvh, 120px); margin-top: 10px; padding: 0; border: 0; border-radius: 0; gap: 2px;
+    background: repeating-linear-gradient(0deg, rgba(247,241,238,.05) 0 1px, transparent 1px 24px); }
+  .kpi.hero .chart-foot { margin-top: 6px; font-size: 11px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .grid4 .kpi { padding: 12px 13px 11px; min-width: 0; }
+  .grid4 .kpi .sh, .grid4 .kpi .chg, .rides3 .kpi .sh, .rides3 .kpi .chg { margin-top: 4px; }
+  .grid4 .kpi .sn { font-size: clamp(40px, 12vw, 58px); margin-top: 4px; }
+  .grid4 .kpi:nth-child(2) .sn { animation-delay: -2.3s; } .grid4 .kpi:nth-child(3) .sn { animation-delay: -4.1s; } .grid4 .kpi:nth-child(4) .sn { animation-delay: -5.5s; }
+  .kpi.tap { cursor: pointer; transition: transform .12s ease, border-color .15s, box-shadow .15s; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .kpi.tap:active { transform: scale(.97); }
+  .kpi.tap[aria-expanded=true] { border-color: rgba(255,90,78,.7); box-shadow: 0 0 22px rgba(255,90,78,.25); }
+  .kpi .go { position: absolute; right: 12px; top: 12px; font: 700 12px/1 var(--body); color: var(--gold); letter-spacing: .04em; }
+  .kpi .sn.gold { color: var(--gold); text-shadow: 0 0 12px rgba(242,179,61,.7), -1.5px 0 rgba(255,90,78,.3), 1.5px 0 rgba(255,227,168,.25); }
+  .grid4 .rbar { height: 5px; margin-top: 10px; }
+  .grid4 .kpi.rides { margin-bottom: 0; }
+  .morerow { display: flex; gap: 8px; margin-top: 10px; }
+  .morerow button { flex: 1; min-height: 44px; border-radius: 14px; font: 600 14px/1 var(--body); color: var(--gold); background: var(--raised);
+    box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+  .morerow button:active { transform: scale(.97); }
+
+  /* Bottom sheet (rides, to do, the lists), same look as the cards */
+  .sheet-bg { position: fixed; inset: 0; z-index: 20; background: rgba(10,7,6,.62); animation: fade .2s ease-out both; }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 760px; margin: 0 auto; max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px 18px calc(var(--bottom) + 22px); border-radius: 26px 26px 0 0; border: 1px solid var(--line); border-bottom: 0;
+    background: linear-gradient(180deg, #2A1C19, var(--night) 70%); box-shadow: 0 -10px 50px rgba(0,0,0,.6), 0 -1px 24px rgba(255,90,78,.18);
+    animation: up .26s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes up { from { transform: translateY(100%); } }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(247,241,238,.25); margin: 0 auto 6px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .sheet-head .x { width: 44px; height: 44px; border-radius: 22px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line); font: 400 26px/1 var(--body); color: var(--text); }
+  .rides3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .rides3 .kpi { padding: 14px 12px; }
+  .rides3 .kpi .sn { font-size: clamp(44px, 14vw, 64px); margin-top: 6px; }
+  .rides3 .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .sw.w { background: linear-gradient(90deg, #2ED3A0, #3B82F6); } .sw.u { background: var(--text); } .sw.l { background: var(--gold); }
+  .rtotal { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .rtotal .sn { font-size: 64px; margin: 0; }
+
+  @media (min-width: 700px) {
+    main.admin { padding-left: 0; padding-right: 0; }
+    main.admin > .top, .page { padding-left: 28px; padding-right: 28px; }
+    main.admin > .seg { margin: 2px 0; padding: 2px 28px 6px; gap: 26px; }
+    main.admin > .seg button { font-size: 36px; }
+    .grid4 { grid-template-columns: repeat(4, 1fr); }
+    .grid4 .kpi .sn { font-size: 64px; }
+    .kpi.hero .sn { font-size: 112px; }
+    .sheet { padding-left: 28px; padding-right: 28px; }
+  }
   @media (min-width: 700px) {
     main { padding-left: 28px; padding-right: 28px; }
     .seg { margin-left: -28px; margin-right: -28px; padding-left: 28px; padding-right: 28px; gap: 26px; justify-content: flex-start; }
@@ -269,7 +356,7 @@
     .sign.small { font-size: 26px; }
     .kpi .sn { font-size: 84px; }
     .big-now b { font-size: 96px; }
-    .holo { height: 520px; }
+    .holo { height: clamp(300px, 52dvh, 520px); }
     .signin { min-height: 0; padding-top: 10vh; }
     .signin .grow { flex: none; height: 40px; }
   }
@@ -338,63 +425,83 @@
   // ---------- sign in
   // Username + password (Zach, Dec 19). The admin-login function looks up the username's email on the server, so no
   // email shows here, and it limits wrong guesses. The emailed link stays for the first time and a forgotten password.
+  // Dec 21 (Zach: "i tried logging in and it was a bit confusing"): one thing on screen at a time. The default is
+  // username + password; the link is a small switch under it, with its own two steps and a way back. After signing in
+  // with the link, the page goes straight to setting a password.
+  const head = `<h1 class="shout" aria-label="Bopsy admin"><span class="lit">bopsy</span><br>admin</h1>
+        <p class="muted" style="margin-top:14px">For Bopsy's team only. Restaurants use the owners' page.</p>
+        <div class="grow"></div>`;
+  function signedOutPage() { stopLive(); document.body.classList.remove('in'); document.body.classList.add('out'); $app.className = ''; }
   function renderSignIn(err, sent) {
     if (!sent && !renderSignIn.email) return renderPassword(err);
-    document.body.classList.add('out');
+    signedOutPage();
     const email = localStorage.getItem('bopsy-owner-email') || '';
     $app.innerHTML = `<section class="signin">
-        <h1 class="shout" aria-label="Bopsy admin"><span class="lit">bopsy</span><br>admin</h1>
-        <p class="muted" style="margin-top:14px">For Bopsy's team only. Restaurants use the owners' page.</p>
-        <div class="grow"></div>
-        ${sent ? `<p>We emailed <b>${esc(sent)}</b>. Tap the sign-in link in it on this phone.</p>
-          <p class="muted small" style="margin-top:6px">Not there? Check spam. It can take a minute.</p>
-          <button class="btn ghost slim" style="margin-top:16px" id="again">Use a different email</button>` : `
+        ${head}
+        ${sent ? `<div>
+          <p class="step">Step 2 of 2 · Check your email</p>
+          <p>We sent a sign-in link to <b>${esc(sent)}</b>.</p>
+          <ol class="howto">
+            <li>Open that email on this phone.</li>
+            <li>Tap the sign-in link. It opens this page, signed in.</li>
+            <li>Set a password here. From then on, just use your username and password.</li>
+          </ol>
+          <p class="muted small" style="margin-top:12px">Not there? Check spam. It can take a minute.</p>
+          <button class="btn ghost slim" style="margin-top:18px" id="again">Use a different email</button>
+          <button type="button" class="linkbtn back" id="usepw">‹ Back to username and password</button>
+        </div>` : `
         <form id="f" novalidate>
+          <p class="step">Step 1 of 2 · Get a sign-in link</p>
+          <p class="muted small">First time here, or forgot your password? We'll email you a link that signs you in. Then you set a password.</p>
           <label class="field"><span>Your email</span>
-            <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(email)}" required>
+            <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(email)}" enterkeyhint="send" required>
           </label>
-          <p class="err" id="err">${esc(err || '')}</p>
-          <button class="btn" style="margin-top:16px" id="send">Email me a sign-in link</button>
-          <button type="button" class="btn ghost slim" style="margin-top:12px" id="usepw">Use username and password</button>
+          <p class="err" id="err" role="alert">${esc(err || '')}</p>
+          <button type="submit" class="btn" style="margin-top:16px" id="send">Email me a sign-in link</button>
+          <button type="button" class="linkbtn back" id="usepw">‹ Back to username and password</button>
         </form>`}
       </section>`;
-    const again = document.getElementById('again'); if (again) { again.onclick = () => renderSignIn(); return; }
     const back = document.getElementById('usepw'); if (back) back.onclick = () => { renderSignIn.email = false; renderPassword(); };
+    const again = document.getElementById('again'); if (again) { again.onclick = () => renderSignIn(); return; }
+    const box = document.getElementById('email'); if (!email) box.focus();
     document.getElementById('f').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const v = document.getElementById('email').value.trim().toLowerCase();
+      const v = box.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { document.getElementById('err').textContent = 'Check the email address.'; return; }
       const b = document.getElementById('send'); busy(b, true);
       const { error } = await sb.auth.signInWithOtp({ email: v, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
-      if (error) { busy(b, false); document.getElementById('err').textContent = /rate|seconds|too many/i.test(error.message) ? 'Too many emails for now. Wait a minute.' : 'That email can\'t sign in here.'; return; }
+      if (error) { busy(b, false); document.getElementById('err').textContent = /rate|seconds|too many/i.test(error.message) ? 'Too many emails for now. Wait a minute, then try again.' : 'That email can\'t sign in here. Use the email Bopsy has for you.'; return; }
       localStorage.setItem('bopsy-owner-email', v);
+      localStorage.setItem('bopsy-admin-setpw', '1'); // signing in with the link goes straight to "set your password"
       renderSignIn(null, v);
     });
   }
   function renderPassword(err) {
-    document.body.classList.add('out');
+    signedOutPage();
     $app.innerHTML = `<section class="signin">
-        <h1 class="shout" aria-label="Bopsy admin"><span class="lit">bopsy</span><br>admin</h1>
-        <p class="muted" style="margin-top:14px">For Bopsy's team only. Restaurants use the owners' page.</p>
-        <div class="grow"></div>
+        ${head}
         <form id="pf" novalidate>
+          <p class="step">Sign in</p>
           <label class="field"><span>Username</span>
-            <input id="user" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+            <input id="user" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
           </label>
           <label class="field" style="margin-top:12px"><span>Password</span>
-            <input type="password" id="pw" autocomplete="current-password" required>
+            <input type="password" id="pw" autocomplete="current-password" enterkeyhint="go" required>
           </label>
-          <p class="err" id="err">${esc(err || '')}</p>
-          <button class="btn" style="margin-top:16px" id="go">Sign in</button>
-          <button type="button" class="btn ghost slim" style="margin-top:12px" id="uselink">First time, or forgot your password? Email me a link</button>
+          <p class="err" id="err" role="alert">${esc(err || '')}</p>
+          <button type="submit" class="btn" style="margin-top:16px" id="go">Sign in</button>
         </form>
+        <button type="button" class="linkbtn alt" id="uselink">First time or forgot your password? <u>Get a sign-in link by email</u></button>
       </section>`;
     document.getElementById('uselink').onclick = () => { renderSignIn.email = true; renderSignIn(); };
+    const user = document.getElementById('user'), pw = document.getElementById('pw'), errEl = document.getElementById('err');
+    user.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !pw.value) { e.preventDefault(); pw.focus(); } });
+    [user, pw].forEach((i) => i.addEventListener('input', () => { errEl.textContent = ''; }));
     document.getElementById('pf').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const username = document.getElementById('user').value.trim().toLowerCase();
-      const password = document.getElementById('pw').value;
-      if (!username || !password) { document.getElementById('err').textContent = 'Type your username and password.'; return; }
+      const username = user.value.trim().toLowerCase();
+      const password = pw.value;
+      if (!username || !password) { errEl.textContent = !username ? 'Type your username.' : 'Type your password.'; (!username ? user : pw).focus(); return; }
       const b = document.getElementById('go'); busy(b, true);
       try {
         const r = await fetch(`${SUPABASE_URL}/functions/v1/admin-login`, {
@@ -402,105 +509,228 @@
           body: JSON.stringify({ username, password }),
         });
         const j = await r.json().catch(() => ({}));
+        if (r.status === 429) throw new Error('Too many tries. Wait 15 minutes, then try again.');
+        if (r.status === 401 || r.status === 400) throw new Error('Wrong username or password.');
         if (!r.ok || !j.access_token) throw new Error(j.error || 'Something went wrong. Try again.');
         const { error } = await sb.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token });
         if (error) throw new Error('Something went wrong. Try again.');
+        localStorage.removeItem('bopsy-admin-setpw');
         start();
       } catch (x) {
         busy(b, false);
-        document.getElementById('err').textContent = x.message === 'Failed to fetch' ? 'No connection. Try again.' : x.message;
+        errEl.textContent = x.message === 'Failed to fetch' ? 'No connection. Try again.' : x.message;
+        if (/Wrong/.test(x.message)) { errEl.insertAdjacentHTML('beforeend', '<span class="muted small" style="display:block;margin-top:4px">Never set a password? Use the email link below.</span>'); pw.select(); }
       }
     });
   }
   // Set your own password (signed in). At least 10 characters.
-  function renderSetPassword(msg) {
-    $app.innerHTML = `<div class="top"><h1 class="sign small">bopsy admin</h1><button class="linkbtn" id="back">Back</button></div>
-      <form id="sp" novalidate style="margin-top:24px">
-        <p>Set the password you'll use with your username. At least 10 characters.</p>
+  function renderSetPassword(msg, first) {
+    signedOutPage(); document.body.classList.remove('out');
+    $app.innerHTML = `<div class="top"><h1 class="sign small">bopsy admin</h1><button class="linkbtn" id="back">${first ? 'Later' : 'Back'}</button></div>
+      <form id="sp" novalidate style="margin-top:24px;max-width:460px">
+        <p class="step">${first ? 'Last step · Set your password' : 'Set your password'}</p>
+        <p>${first ? 'You\'re in. ' : ''}Pick the password you'll use with your username. At least 10 characters.</p>
         <label class="field" style="margin-top:14px"><span>New password</span>
-          <input type="password" id="np" autocomplete="new-password" minlength="10" required>
+          <input type="password" id="np" autocomplete="new-password" minlength="10" enterkeyhint="next" required>
         </label>
         <label class="field" style="margin-top:12px"><span>Same again</span>
-          <input type="password" id="np2" autocomplete="new-password" minlength="10" required>
+          <input type="password" id="np2" autocomplete="new-password" minlength="10" enterkeyhint="done" required>
         </label>
-        <p class="err" id="err">${esc(msg || '')}</p>
-        <button class="btn" style="margin-top:16px" id="save">Save password</button>
+        <p class="err" id="err" role="alert">${esc(msg || '')}</p>
+        <button type="submit" class="btn" style="margin-top:16px" id="save">Save password</button>
       </form>`;
     document.getElementById('back').onclick = () => render();
     document.getElementById('sp').addEventListener('submit', async (e) => {
       e.preventDefault();
       const a = document.getElementById('np').value, c = document.getElementById('np2').value;
       const err = document.getElementById('err');
+      err.style.color = '';
       if (a.length < 10) { err.textContent = 'Use at least 10 characters.'; return; }
       if (a !== c) { err.textContent = 'The two don\'t match.'; return; }
       const b = document.getElementById('save'); busy(b, true);
       const { error } = await sb.auth.updateUser({ password: a });
       busy(b, false);
       if (error) { err.textContent = /weak|pwned|leaked|known/i.test(error.message) ? 'That password is too easy to guess. Try another.' : /same/i.test(error.message) ? 'That\'s already your password.' : 'Couldn\'t save it. Try again.'; return; }
-      err.style.color = 'var(--violet, #F2B33D)'; err.textContent = 'Saved. Sign in with your username and this password from now on.';
+      err.style.color = 'var(--violet, #F2B33D)'; err.textContent = 'Saved. Next time, sign in with your username and this password.';
       document.getElementById('np').value = ''; document.getElementById('np2').value = '';
+      document.getElementById('back').textContent = 'Done';
+      b.outerHTML = '<button type="button" class="btn" style="margin-top:16px" id="done">Go to admin</button>';
+      document.getElementById('done').onclick = () => render();
     });
   }
   async function signOut() { await sb.auth.signOut(); renderSignIn.email = false; renderSignIn(); }
 
-  // ---------- the page
+  // ---------- the page: layout A "swipe the tabs" (Zach, Dec 21: "I like scrolling left to right more than I do down...
+  // make it user friendly and easy to maneuver"). Every section is one full-screen page in a sideways pager (CSS
+  // scroll-snap: one page a swipe, the phone's own momentum). The ALL CAPS words follow the swipe (lit red, kept in
+  // view); tapping a word goes to its page; dots at the bottom; arrow keys on a computer. #nights etc. still work.
   const SECTIONS = [['live', 'Live'], ['numbers', 'Numbers'], ['nights', 'Nights'], ['photos', 'Photos'], ['places', 'Owners']];
-  let tab = (location.hash.slice(1) || 'live');
-  if (!SECTIONS.some(([k]) => k === tab)) tab = 'live';
+  const KEYS = SECTIONS.map(([k]) => k);
+  const LABEL = Object.fromEntries(SECTIONS);
+  let tab = location.hash.slice(1) || localStorage.getItem('bopsy-admin-tab') || 'live';
+  if (!KEYS.includes(tab)) tab = 'live';
+  const pageEl = (k) => document.getElementById('pg-' + k);
+  const LOADING = '<div class="loading"><div class="spin"></div></div>';
 
   async function start() {
     document.body.classList.remove('out');
-    $app.innerHTML = '<div class="loading"><div class="spin"></div></div>';
+    $app.innerHTML = LOADING;
     const ok = await rpc('am_admin').catch(() => false);
     if (!ok) {
-      $app.innerHTML = `<h1 class="sign small">bopsy admin</h1><p style="margin-top:24px">This page is for Bopsy's team. This email can't open it.</p>
+      $app.innerHTML = `<h1 class="sign small">bopsy admin</h1><p style="margin-top:24px">This page is for Bopsy's team. This account can't open it.</p>
         <button class="btn quiet" style="margin-top:20px" id="out">Sign out</button>`;
       document.getElementById('out').onclick = signOut; return;
     }
+    if (localStorage.getItem('bopsy-admin-setpw')) { localStorage.removeItem('bopsy-admin-setpw'); return renderSetPassword(null, true); }
     render();
   }
 
-  function frame(inner, counts) {
-    return `<div class="top"><h1 class="sign small">bopsy admin</h1><span><button class="linkbtn" id="setpw">Password</button> <button class="linkbtn" id="out">Sign out</button></span></div>
-      <nav class="seg" aria-label="Sections">${SECTIONS.map(([k, label]) => `<button data-tab="${k}" aria-selected="${k === tab}">${label}${counts && counts[k] ? ` <span class="dot">${counts[k]}</span>` : ''}</button>`).join('')}</nav>
-      ${inner}`;
-  }
-  function bindFrame() {
+  let cache = {}, loaded = {}, loading = {}, loadSeq = {}, aimAt = null, aimTimer = 0, sheets = {};
+  function shell() {
+    stopLive();
+    document.body.classList.remove('out'); document.body.classList.add('in');
+    $app.className = 'admin';
+    loaded = {}; loading = {};
+    $app.innerHTML = `<div class="top"><h1 class="sign small">bopsy admin</h1><span><button class="linkbtn" id="setpw">Password</button> <button class="linkbtn" id="out">Sign out</button></span></div>
+      <nav class="seg" role="tablist" aria-label="Sections">${SECTIONS.map(([k, label]) => `<button role="tab" data-tab="${k}" aria-controls="pg-${k}" aria-selected="${k === tab}">${label}<span class="dot" data-count="${k}" hidden></span></button>`).join('')}</nav>
+      <div class="pager" id="pager">${SECTIONS.map(([k, label]) => `<section class="page" id="pg-${k}" role="tabpanel" aria-label="${label}">${LOADING}</section>`).join('')}</div>
+      <div class="foot"><p class="hint" id="hint"><button data-step="-1"></button><button data-step="1"></button></p>
+        <div class="dots" id="dots">${SECTIONS.map(([k, label]) => `<button data-dot="${k}" aria-label="${label}"></button>`).join('')}</div></div>
+      <div class="sheet-bg" id="sheetbg" hidden></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheett" hidden></div>`;
     document.getElementById('out').onclick = signOut;
     document.getElementById('setpw').onclick = () => renderSetPassword();
-    $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); render(); }));
+    $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+    $app.querySelectorAll('[data-dot]').forEach((b) => (b.onclick = () => go(b.dataset.dot)));
+    $app.querySelectorAll('[data-step]').forEach((b) => (b.onclick = () => go(KEYS[KEYS.indexOf(tab) + Number(b.dataset.step)])));
+    document.getElementById('sheetbg').onclick = closeSheet;
+    const pager = document.getElementById('pager');
+    pager.scrollLeft = KEYS.indexOf(tab) * pager.clientWidth;
+    pager.addEventListener('scroll', () => {
+      const i = Math.max(0, Math.min(KEYS.length - 1, Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth))));
+      if (aimAt) { if (KEYS[i] === aimAt) aimAt = null; return; } // a tapped word: don't light every word on the way
+      if (KEYS[i] !== tab) setTab(KEYS[i]);
+    }, { passive: true });
+    paintNav(true);
   }
-
-  let cache = {};
-  async function render() {
-    window.scrollTo(0, 0);
-    stopLive();
-    $app.innerHTML = frame('<div class="loading"><div class="spin"></div></div>', cache.counts);
-    bindFrame();
-    try {
-      if (tab === 'live') await viewLive();
-      else if (tab === 'numbers') await viewNumbers();
-      else if (tab === 'nights') await viewNights();
-      else if (tab === 'photos') await viewPhotos();
-      else await viewOwners();
-    } catch (e) {
-      $app.innerHTML = frame(`<p class="err" style="margin-top:24px">${esc(e.message)}</p><button class="btn quiet slim" style="margin-top:16px" id="retry">Try again</button>`, cache.counts);
-      bindFrame(); document.getElementById('retry').onclick = render;
+  // Go to a page (word, dot or arrow key): slide there, light its word at once.
+  function go(k) {
+    const pager = document.getElementById('pager');
+    if (!pager || !KEYS.includes(k)) return;
+    const left = KEYS.indexOf(k) * pager.clientWidth;
+    if (Math.abs(pager.scrollLeft - left) > 2) { aimAt = k; clearTimeout(aimTimer); aimTimer = setTimeout(() => { aimAt = null; }, 900); }
+    pager.scrollTo({ left, behavior: calm ? 'auto' : 'smooth' });
+    setTab(k);
+  }
+  function setTab(k) {
+    if (k === tab && loaded[k]) return paintNav();
+    tab = k;
+    history.replaceState(null, '', '#' + k);
+    localStorage.setItem('bopsy-admin-tab', k);
+    paintNav();
+    if (!loaded[k] && !loading[k]) loadPage(k);
+    if (k === 'live') liveShown();
+  }
+  function paintNav(instant) {
+    const seg = $app.querySelector('nav.seg'); if (!seg) return;
+    let lit = null;
+    seg.querySelectorAll('[data-tab]').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); if (on) lit = b; });
+    if (lit) { // keep the lit word in view in the word row
+      const want = lit.offsetLeft - (seg.clientWidth - lit.offsetWidth) / 2;
+      seg.scrollTo({ left: Math.max(0, want), behavior: instant || calm ? 'auto' : 'smooth' });
     }
+    $app.querySelectorAll('[data-dot]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.dot === tab)));
+    const i = KEYS.indexOf(tab);
+    $app.querySelectorAll('[data-step]').forEach((b) => {
+      const k = KEYS[i + Number(b.dataset.step)];
+      b.hidden = !k; b.textContent = k ? (b.dataset.step < 0 ? `‹ ${LABEL[k]}` : `${LABEL[k]} ›`) : '';
+      if (k) b.setAttribute('aria-label', `Go to ${LABEL[k]}`);
+    });
+    paintCounts();
+  }
+  function paintCounts() {
+    const c = cache.counts || {};
+    $app.querySelectorAll('[data-count]').forEach((s) => { const v = c[s.dataset.count]; s.hidden = !v; s.textContent = v ? String(v) : ''; });
   }
 
+  // Each page loads on its own: the one you're on first, then the rest in the background so a swipe lands on numbers.
+  const VIEWS = { live: (p, f) => viewLive(p, f), numbers: (p, f) => viewNumbers(p, f), nights: (p, f) => viewNights(p, f), photos: (p, f) => viewPhotos(p, f), places: (p, f) => viewOwners(p, f) };
+  async function loadPage(k) {
+    const $p = pageEl(k); if (!$p) return;
+    const my = (loadSeq[k] = (loadSeq[k] || 0) + 1);
+    const fresh = () => my === loadSeq[k] && pageEl(k) === $p;
+    loading[k] = true;
+    if (!loaded[k]) $p.innerHTML = LOADING;
+    const top = $p.scrollTop;
+    try {
+      await VIEWS[k]($p, fresh);
+      if (fresh()) { loaded[k] = true; $p.scrollTop = top; }
+    } catch (e) {
+      if (!fresh()) return;
+      $p.innerHTML = `<p class="err" style="margin-top:24px">${esc(e.message)}</p><button class="btn quiet slim" style="margin-top:16px" id="retry">Try again</button>`;
+      $p.querySelector('#retry').onclick = () => loadPage(k);
+    } finally { if (fresh()) loading[k] = false; }
+    paintCounts();
+  }
+  // Every action on a page reloads that page only.
+  async function render() {
+    if (!document.getElementById('pager')) {
+      shell();
+      await loadPage(tab);
+      for (const k of ['numbers', ...KEYS]) if (pageEl(k) && !loaded[k] && !loading[k]) await loadPage(k);
+    } else await loadPage(tab);
+  }
+  window.addEventListener('resize', () => {
+    const pager = document.getElementById('pager'); if (!pager) return;
+    pager.scrollLeft = KEYS.indexOf(tab) * pager.clientWidth;
+    paintNav(true);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('pager')) return;
+    if (e.key === 'Escape' && !document.getElementById('sheet').hidden) { closeSheet(); return; }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!document.getElementById('sheet').hidden) return;
+    const i = KEYS.indexOf(tab);
+    if (e.key === 'ArrowRight' && i < KEYS.length - 1) { e.preventDefault(); go(KEYS[i + 1]); }
+    if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); go(KEYS[i - 1]); }
+  });
+
+  // Bottom sheet: rides by service, to do, top places, towns, other. Built from what Numbers already loaded.
+  let sheetFrom = null;
+  function openSheet(key, from) {
+    const s = sheets[key]; if (!s) return;
+    const el = document.getElementById('sheet');
+    el.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sheet-head"><h2 class="sign small" id="sheett">${esc(s.title)}</h2><button class="x" id="sheetx" aria-label="Close">×</button></div>${s.html}`;
+    el.hidden = false; document.getElementById('sheetbg').hidden = false;
+    sheetFrom = from || null; if (sheetFrom) sheetFrom.setAttribute('aria-expanded', 'true');
+    document.getElementById('sheetx').onclick = closeSheet;
+    el.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { closeSheet(); go(b.dataset.go); }));
+    const all = document.getElementById('allp');
+    if (all) all.onclick = () => { el.querySelectorAll('.plist .more').forEach((r) => (r.hidden = false)); all.remove(); };
+    el.scrollTop = 0;
+    document.getElementById('sheetx').focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    const el = document.getElementById('sheet'); if (!el || el.hidden) return;
+    el.hidden = true; el.innerHTML = ''; document.getElementById('sheetbg').hidden = true;
+    if (sheetFrom) { sheetFrom.setAttribute('aria-expanded', 'false'); sheetFrom.focus({ preventScroll: true }); sheetFrom = null; }
+  }
   // ---------- live: people on Bopsy right now, by city (never an exact spot), and installs and opens per city.
   // Look (Zach, Dec 19: "way better. more sci fi futuristic"): a dark globe tilted toward the US with the atmosphere
   // glowing, a light pillar rising from each city (taller with more people), pulse rings, a radar sweep, scanlines
   // and HUD corners. MapLibre with OpenFreeMap's free tiles (no key, no per-view charge). Reduced motion: no spin,
   // pulse or sweep.
-  let liveTimer = null, map = null, liveRaf = 0, clockTimer = null;
+  let liveTimer = null, map = null, liveRaf = 0, clockTimer = null, liveLoop = null;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function stopLive() {
     if (liveTimer) clearInterval(liveTimer); liveTimer = null;
     if (clockTimer) clearInterval(clockTimer); clockTimer = null;
-    cancelAnimationFrame(liveRaf); liveRaf = 0;
+    cancelAnimationFrame(liveRaf); liveRaf = 0; liveLoop = null;
     if (map) { map.remove(); map = null; }
+  }
+  // The globe's page came into view: fit the map to its box again and start the pulse and drift (paused off-page).
+  function liveShown() {
+    if (map) requestAnimationFrame(() => { if (map) map.resize(); });
+    if (liveLoop && !liveRaf) liveRaf = requestAnimationFrame(liveLoop);
   }
   function loadMapLib() {
     if (window.maplibregl) return Promise.resolve();
@@ -548,7 +778,7 @@
       } catch { /* a layer without that property */ }
     }
   }
-  async function viewLive() {
+  async function viewLive($p, fresh) {
     let d;
     try { d = await rpc('admin_live', { p_days: period }); }
     catch (e) {
@@ -573,7 +803,7 @@
       </div>
       <div class="signal" id="livelist">${liveList(d)}</div>
 
-      <nav class="seg small" aria-label="Time" style="margin-top:22px">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
+      <nav class="seg small" aria-label="Time" style="margin-top:18px">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
       <div class="big">
         <div class="kpi"><p class="sl">New installs</p><p class="sn">${n(d.new.period)}</p><p class="sh">${n(d.new.all)} in all</p></div>
         <div class="kpi"><p class="sl">People who opened Bopsy</p><p class="sn">${n(d.opens.period)}</p><p class="sh">${period === 1 ? 'Each phone counts once a day' : 'Each phone counts once a day, added up'}</p></div>
@@ -592,17 +822,19 @@
 
       <p class="muted small" style="margin-top:28px">City only, never anyone's exact spot: the app sends the city it's in about once a minute while open, with a random ID that's new every time it opens. Live means the last 2 minutes. Apple's own download count is in
         <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>; here an install counts when it's first opened.</p>`;
-    $app.innerHTML = frame(html, cache.counts);
-    bindFrame();
-    $app.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.period); localStorage.setItem('bopsy-admin-period', String(period)); render(); }));
+    if (!fresh()) return;
+    stopLive();
+    $p.innerHTML = html;
+    $p.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => setPeriod(b.dataset.period)));
     const tick = () => { const c = document.getElementById('clk'); if (c) c.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }).toLowerCase() + ' central'; };
     tick(); clockTimer = setInterval(tick, 1000);
     try {
       await loadMapLib();
-      if (tab !== 'live' || !document.getElementById('map')) return;
+      if (!fresh() || !document.getElementById('map')) return;
+      // cooperativeGestures: one finger swipes the pages, two fingers move the globe (a computer: ctrl + scroll zooms).
       map = new maplibregl.Map({
         container: 'map', style: 'https://tiles.openfreemap.org/styles/dark', center: [-88, 36], zoom: 2.9, pitch: 42, bearing: -12,
-        attributionControl: { compact: true }, maxPitch: 70,
+        attributionControl: { compact: true }, maxPitch: 70, cooperativeGestures: true,
       });
       map.on('style.load', () => {
         try { map.setProjection({ type: 'globe' }); } catch { /* flat map on older engines */ }
@@ -642,17 +874,20 @@
         const t0 = performance.now();
         const loop = (now) => {
           if (!map) return;
+          if (tab !== 'live') { liveRaf = 0; return; } // paused while another page is showing
           const p = ((now - t0) / 2200) % 1, q = (p + 0.5) % 1;
           map.setPaintProperty('ring', 'circle-radius', 8 + p * 46); map.setPaintProperty('ring', 'circle-stroke-opacity', 0.7 * (1 - p));
           map.setPaintProperty('ring2', 'circle-radius', 8 + q * 46); map.setPaintProperty('ring2', 'circle-stroke-opacity', 0.45 * (1 - q));
           if (now > held && !map.isMoving()) map.setBearing(map.getBearing() + 0.012);
           liveRaf = requestAnimationFrame(loop);
         };
-        liveRaf = requestAnimationFrame(loop);
+        liveLoop = loop;
+        if (tab === 'live') liveRaf = requestAnimationFrame(loop);
       } catch (err) { console.error('live map', err); } });
     } catch { const m = document.getElementById('map'); if (m) m.innerHTML = '<p class="muted small" style="padding:20px">The map couldn\'t load. The counts below are still right.</p>'; }
     // Live counts refresh every 30 s while this tab is open.
     liveTimer = setInterval(async () => {
+      if (tab !== 'live' || document.hidden) return;
       try {
         const x = await rpc('admin_live', { p_days: period });
         const c = document.getElementById('nowc'); if (c) c.textContent = n(x.now);
@@ -683,25 +918,40 @@
       throw e;
     }
   }
-  function vs(now, before) {
+  function vs(now, before, short) {
     if (!before) return '';
     const p = Math.round(((now - before) / before) * 100);
+    if (short) return p === 0 ? '<p class="chg muted">same as last week</p>' : `<p class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%${short === 2 ? '' : ' vs last week'}</p>`;
     return p === 0 ? '<p class="chg muted">same as the week before</p>' : `<p class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% vs the week before</p>`;
   }
-  async function viewNumbers() {
+  // Today / 7 days / All time is shared by Live and Numbers: both pages reload, the one you're on first.
+  function setPeriod(v) {
+    period = Number(v); localStorage.setItem('bopsy-admin-period', String(period));
+    const other = tab === 'live' ? 'numbers' : 'live';
+    loadPage(tab).then(() => loadPage(other));
+  }
+  // Numbers, layout A (Zach, Dec 21): one big hero card (place opens with the daily bars), a 2x2 of smaller cards
+  // (Directions, Rides, Offers used, To do), and the long lists behind three buttons that open a bottom sheet.
+  // Rides opens Waymo, Uber and Lyft each big (Zach: "when you click rides u can see how many rides for each service").
+  async function viewNumbers($p, fresh) {
     const d = await numbers();
-    cache.counts = { photos: d.photos.waiting || 0, places: (d.owners.claims_waiting || 0) + (d.owners.messages || 0) };
+    if (!fresh()) return;
+    cache.counts = { ...(cache.counts || {}), photos: d.photos.waiting || 0, places: (d.owners.claims_waiting || 0) + (d.owners.messages || 0) };
     const key = PKEY[period];
     const k = Object.fromEntries(d.kinds.map((x) => [x.kind, x]));
     const get = (kind, f = key) => Number((k[kind] || {})[f] || 0);
     const waymo = get('waymo'), uber = get('uber'), lyft = get('lyft'), rides = waymo + uber + lyft;
+    const ridesBefore = get('waymo', 'last_week') + get('uber', 'last_week') + get('lyft', 'last_week');
     const used = period === 1 ? d.offers.used_today : period === 7 ? d.offers.used_week : d.offers.used_all;
     const wk = period === 7;
+    const word = (PERIODS.find(([v]) => v === period) || [0, ''])[1].toLowerCase();
     const pct = (x) => (rides ? Math.round((x / rides) * 100) : 0);
     const waymoPct = pct(waymo), uberPct = pct(uber), lyftPct = rides ? 100 - waymoPct - uberPct : 0;
+    const rbar = rides ? `<div class="rbar" aria-hidden="true"><span class="w" style="width:${waymoPct}%"></span><span class="u" style="width:${uberPct}%"></span><span class="l" style="width:${lyftPct}%"></span></div>` : '';
+    const todo = (d.photos.waiting || 0) + (d.owners.claims_waiting || 0) + (d.owners.messages || 0);
     const dayLabel = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
     const max = Math.max(1, ...d.days.map((x) => x.views));
-    const placesNote = d.old && period !== 7 ? '<p class="muted small">Places and towns show the last 7 days until the server update is on.</p>' : '';
+    const placesNote = d.old && period !== 7 ? '<p class="muted small" style="margin-bottom:10px">Places and towns show the last 7 days until the server update is on.</p>' : '';
     const placeRow = (name, sub, p) => `<div class="prow"><div class="pl"><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>
         <div class="pn"><b>${n(p.views)}</b><span>opens</span></div>
         <p class="pm">${d.old ? `${n(p.rides)} rides` : `${p.waymo ? `${n(p.waymo)} Waymo · ` : ''}${n(p.uber)} Uber · ${n(p.lyft)} Lyft`} · ${n(p.directions)} directions</p></div>`;
@@ -709,68 +959,74 @@
     const html = `
       <nav class="seg small" aria-label="Time">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
 
-      <div class="big">
-        <div class="kpi"><p class="sl">Place opens</p><p class="sn">${n(get('view'))}</p>${wk ? vs(get('view'), get('view', 'last_week')) : ''}<p class="sh">People opening a place's page</p></div>
-        <div class="kpi"><p class="sl">Directions</p><p class="sn">${n(get('directions'))}</p>${wk ? vs(get('directions'), get('directions', 'last_week')) : ''}<p class="sh">Taps on Get directions</p></div>
-      </div>
-
-      <div class="kpi rides">
-        <div class="rtop">
-          <div><p class="sl">Rides</p><p class="sn">${n(rides)}</p>${wk ? vs(rides, get('waymo', 'last_week') + get('uber', 'last_week') + get('lyft', 'last_week')) : ''}<p class="sh">Waymo, Uber and Lyft together</p></div>
-          <div class="rsplit">
-            <div><p class="sl">Waymo</p><p class="sn mid">${n(waymo)}</p>${wk ? vs(waymo, get('waymo', 'last_week')) : ''}</div>
-            <div><p class="sl">Uber</p><p class="sn mid">${n(uber)}</p>${wk ? vs(uber, get('uber', 'last_week')) : ''}</div>
-            <div><p class="sl">Lyft</p><p class="sn mid">${n(lyft)}</p>${wk ? vs(lyft, get('lyft', 'last_week')) : ''}</div>
-          </div>
+      <div class="kpi hero">
+        <p class="sl">Place opens · ${esc(word)}</p>
+        <p class="sn">${n(get('view'))}</p>${wk ? vs(get('view'), get('view', 'last_week')) : '<p class="sh">People opening a place\'s page</p>'}
+        <div class="chart" role="img" aria-label="Place opens each day for the last 30 days">
+          ${d.days.map((x) => `<div class="bar" title="${esc(dayLabel(x.day))}: ${x.views} opens"><span class="v" style="height:${(x.views / max) * 100}%"></span></div>`).join('')}
         </div>
-        ${rides ? `<div class="rbar" aria-hidden="true"><span class="w" style="width:${waymoPct}%"></span><span class="u" style="width:${uberPct}%"></span><span class="l" style="width:${lyftPct}%"></span></div>
-        <p class="sh">${waymoPct}% Waymo, ${uberPct}% Uber, ${lyftPct}% Lyft</p>` : ''}
+        <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>Every day, last 30</span><span>Today</span></div>
       </div>
 
-      <div class="big">
-        <div class="kpi"><p class="sl">Offers used</p><p class="sn">${n(used)}</p>${wk ? vs(used, d.offers.used_last_week) : ''}<p class="sh">${n(d.offers.live)} offer${d.offers.live === 1 ? '' : 's'} live now</p></div>
-        <div class="kpi"><p class="sl">Offers seen</p><p class="sn">${n(get('offer_view'))}</p>${wk ? vs(get('offer_view'), get('offer_view', 'last_week')) : ''}<p class="sh">Offer cards opened</p></div>
+      <div class="grid4">
+        <div class="kpi"><p class="sl">Directions</p><p class="sn">${n(get('directions'))}</p>${wk ? vs(get('directions'), get('directions', 'last_week'), 1) : '<p class="sh">Taps on Get directions</p>'}</div>
+        <div class="kpi rides tap" role="button" tabindex="0" data-sheet="rides" aria-haspopup="dialog" aria-expanded="false" aria-label="Rides: ${n(rides)}. Show Waymo, Uber and Lyft">
+          <span class="go" aria-hidden="true">By app ›</span>
+          <p class="sl">Rides</p><p class="sn">${n(rides)}</p>${wk ? vs(rides, ridesBefore, 1) : '<p class="sh">Waymo, Uber, Lyft</p>'}${rbar}
+        </div>
+        <div class="kpi"><p class="sl">Offers used</p><p class="sn">${n(used)}</p>${wk ? vs(used, d.offers.used_last_week, 1) : ''}<p class="sh">${n(get('offer_view'))} seen · ${n(d.offers.live)} live now</p></div>
+        <div class="kpi tap" role="button" tabindex="0" data-sheet="todo" aria-haspopup="dialog" aria-expanded="false" aria-label="To do: ${n(todo)}">
+          <span class="go" aria-hidden="true">Open ›</span>
+          <p class="sl">To do</p><p class="sn${todo ? ' gold' : ' mid'}">${n(todo)}</p><p class="sh">${todo ? `${n(d.photos.waiting)} photos · ${n((d.owners.claims_waiting || 0) + (d.owners.messages || 0))} owners` : 'All caught up'}</p>
+        </div>
       </div>
 
-      <h2 class="title">every day</h2>
-      <div class="chart" role="img" aria-label="Place opens each day for the last 30 days">
-        ${d.days.map((x) => `<div class="bar" title="${esc(dayLabel(x.day))}: ${x.views} opens"><span class="v" style="height:${(x.views / max) * 100}%"></span></div>`).join('')}
-      </div>
-      <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>Place opens, last 30 days</span><span>Today</span></div>
+      <div class="morerow">
+        <button data-sheet="places" aria-haspopup="dialog">Top places</button>
+        <button data-sheet="towns" aria-haspopup="dialog">Towns</button>
+        <button data-sheet="other" aria-haspopup="dialog">Other</button>
+      </div>`;
 
-      <h2 class="title">top places</h2>
-      ${placesNote}
-      ${places.length ? `<div class="plist">${places.map((p, i) => `<div${i >= 10 ? ' class="more" hidden' : ''}>${placeRow(p.name || placeName(p.venue_id), [VENUES[p.venue_id] && VENUES[p.venue_id][1], town(p.city)].filter(Boolean).join(', '), p)}</div>`).join('')}</div>
-        ${places.length > 10 ? `<button class="linkbtn" id="allp">Show all ${places.length} places</button>` : ''}` : '<p class="muted">Nothing yet for this time.</p>'}
-
-      <h2 class="title">towns</h2>
-      ${(d.cities || []).length ? `<div class="plist">${d.cities.map((c) => placeRow(town(c.city), '', { ...c, rides: c.trips })).join('')}</div>` : '<p class="muted">Nothing yet for this time.</p>'}
-
-      <h2 class="title">to do</h2>
-      <div class="todo">
-        <button data-go="photos"><span>Photos to check</span><b>${n(d.photos.waiting)}</b></button>
-        <button data-go="places"><span>Restaurant claims to approve</span><b>${n(d.owners.claims_waiting)}</b></button>
-        <button data-go="places"><span>Messages from restaurants</span><b>${n(d.owners.messages)}</b></button>
-      </div>
-
-      <h2 class="title">other</h2>
-      <div class="todo flat">
-        <div><span>Photos live in the app</span><b>${n(d.photos.live)}</b></div>
-        <div><span>Restaurants with access</span><b>${n(d.owners.owners)}</b></div>
-        <div><span>People who asked for their town</span><b>${n(d.town_asks)}</b></div>
-      </div>
-      ${d.towns.length ? `<details class="zips"><summary>Zip codes asking (${d.towns.length})</summary>${d.towns.map((t) => `<div><span>${esc(t.zip)}</span><b>${n(t.asks)}</b></div>`).join('')}</details>` : ''}
-
-      <p class="muted small" style="margin-top:28px">Counted from the app, Nashville time. Bopsy doesn't track people, so downloads and active users are in
-        <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>.</p>`;
-    $app.innerHTML = frame(html, cache.counts);
-    bindFrame();
-    $app.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.period); localStorage.setItem('bopsy-admin-period', String(period)); render(); }));
-    $app.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { tab = b.dataset.go; history.replaceState(null, '', '#' + tab); render(); }));
-    const all = document.getElementById('allp');
-    if (all) all.onclick = () => { $app.querySelectorAll('.plist .more').forEach((r) => (r.hidden = false)); all.remove(); };
+    sheets = {
+      rides: { title: `rides · ${word}`, html: `
+        <div class="kpi rtotal" style="margin-bottom:10px"><div><p class="sl">All rides</p>${wk ? vs(rides, ridesBefore) : '<p class="sh">Waymo, Uber and Lyft together</p>'}</div><p class="sn">${n(rides)}</p></div>
+        <div class="rides3">
+          <div class="kpi"><p class="sl"><i class="sw w"></i>Waymo</p><p class="sn">${n(waymo)}</p>${wk ? vs(waymo, get('waymo', 'last_week'), 2) : ''}<p class="sh">${waymoPct}% of rides</p></div>
+          <div class="kpi"><p class="sl"><i class="sw u"></i>Uber</p><p class="sn" style="animation-delay:-2.3s">${n(uber)}</p>${wk ? vs(uber, get('uber', 'last_week'), 2) : ''}<p class="sh">${uberPct}% of rides</p></div>
+          <div class="kpi"><p class="sl"><i class="sw l"></i>Lyft</p><p class="sn" style="animation-delay:-4.1s">${n(lyft)}</p>${wk ? vs(lyft, get('lyft', 'last_week'), 2) : ''}<p class="sh">${lyftPct}% of rides</p></div>
+        </div>
+        ${rbar ? `${rbar}<p class="sh" style="margin-top:8px">${waymoPct}% Waymo, ${uberPct}% Uber, ${lyftPct}% Lyft</p>` : '<p class="muted small" style="margin-top:12px">No rides yet for this time.</p>'}
+        <p class="muted small" style="margin-top:14px">Taps on Waymo, Uber or Lyft in the app${wk ? ', compared with the 7 days before' : ''}.</p>` },
+      todo: { title: 'to do', html: `
+        <div class="todo">
+          <button data-go="photos"><span>Photos to check</span><b>${n(d.photos.waiting)}</b></button>
+          <button data-go="places"><span>Restaurant claims to approve</span><b>${n(d.owners.claims_waiting)}</b></button>
+          <button data-go="places"><span>Messages from restaurants</span><b>${n(d.owners.messages)}</b></button>
+        </div>` },
+      places: { title: 'top places', html: `${placesNote}
+        ${places.length ? `<div class="plist">${places.map((p, i) => `<div${i >= 10 ? ' class="more" hidden' : ''}>${placeRow(p.name || placeName(p.venue_id), [VENUES[p.venue_id] && VENUES[p.venue_id][1], town(p.city)].filter(Boolean).join(', '), p)}</div>`).join('')}</div>
+          ${places.length > 10 ? `<button class="linkbtn" id="allp">Show all ${places.length} places</button>` : ''}` : '<p class="muted">Nothing yet for this time.</p>'}` },
+      towns: { title: 'towns', html: `${placesNote}
+        ${(d.cities || []).length ? `<div class="plist">${d.cities.map((c) => placeRow(town(c.city), '', { ...c, rides: c.trips })).join('')}</div>` : '<p class="muted">Nothing yet for this time.</p>'}` },
+      other: { title: 'other', html: `
+        <div class="todo flat">
+          <div><span>Offer cards opened</span><b>${n(get('offer_view'))}</b></div>
+          <div><span>Photos live in the app</span><b>${n(d.photos.live)}</b></div>
+          <div><span>Restaurants with access</span><b>${n(d.owners.owners)}</b></div>
+          <div><span>People who asked for their town</span><b>${n(d.town_asks)}</b></div>
+        </div>
+        ${d.towns.length ? `<details class="zips"><summary>Zip codes asking (${d.towns.length})</summary>${d.towns.map((t) => `<div><span>${esc(t.zip)}</span><b>${n(t.asks)}</b></div>`).join('')}</details>` : ''}
+        <p class="muted small" style="margin-top:18px">Counted from the app, Nashville time. Bopsy doesn't track people, so downloads and active users are in
+          <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>.</p>` },
+    };
+    $p.innerHTML = html;
+    $p.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => setPeriod(b.dataset.period)));
+    $p.querySelectorAll('[data-sheet]').forEach((b) => {
+      const open = () => { if (b.getAttribute('aria-expanded') === 'true') closeSheet(); else openSheet(b.dataset.sheet, b); };
+      b.onclick = open;
+      b.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && b.getAttribute('role') === 'button') { e.preventDefault(); open(); } };
+    });
   }
-
 
   // ---------- nights out (Social): only what needs a person. The app checks every photo and caption with OpenAI's
   // moderation model first; clean ones go live by themselves. Here: reported posts still showing (look within 24
@@ -804,7 +1060,8 @@
         ${extra || ''}
       </div>`;
   }
-  async function viewNights() {
+  async function viewNights($p, fresh) {
+    const again = () => loadPage('nights');
     const [q, chatReports] = await Promise.all([rpc('social_admin_queue'), rpc('chat_admin_reports').catch(() => [])]);
     const reports = q.reports || [], photos = q.photos || [], captions = q.captions || [], paused = q.paused || [];
     const urls = await signed([
@@ -866,15 +1123,16 @@
           <span><b>${esc(u.name)}</b> <span class="muted">${u.strikes} strikes</span></span>
           <button class="btn quiet slim" data-unpause="${u.id}">Turn posting on</button>
         </div>`).join('') : '<p class="muted none">Nobody.</p>'}`;
-    $app.innerHTML = frame(html, cache.counts);
-    bindFrame();
-    $app.querySelectorAll('img.blurred').forEach((img) => img.closest('a').addEventListener('click', (e) => {
+    if (!fresh()) return;
+    $p.innerHTML = html;
+    paintCounts();
+    $p.querySelectorAll('img.blurred').forEach((img) => img.closest('a').addEventListener('click', (e) => {
       if (img.classList.contains('blurred')) { e.preventDefault(); img.classList.remove('blurred'); }
     }));
-    const act = (sel, ask, run, done) => $app.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
+    const act = (sel, ask, run, done) => $p.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
       if (ask && !confirm(ask)) return;
       busy(b, true);
-      try { await run(b.getAttribute(sel)); toast(done); render(); }
+      try { await run(b.getAttribute(sel)); toast(done); again(); }
       catch (e) { busy(b, false); toast(e.message); }
     }));
     act('data-rkeep', null, (id) => rpc('social_admin_post', { p_post: id, p_keep: true }), 'Kept. It shows again.');
@@ -887,7 +1145,8 @@
   }
 
   // ---------- photos
-  async function viewPhotos() {
+  async function viewPhotos($p, fresh) {
+    const again = () => loadPage('photos');
     const photos = (await fn('photo-admin', { action: 'list' })).photos || [];
     cache.counts = { ...(cache.counts || {}), photos: photos.length };
     const html = `<p class="muted small" style="margin:6px 0 18px">Photos people sent from the app. Nothing shows in the app until you tap Keep. Each place has one photo.</p>
@@ -904,12 +1163,13 @@
           </div>
           <button class="linkbtn red" data-pblock="${p.id}">Remove + block this person</button>
         </div>`).join('') : '<p class="muted" style="margin-top:20px">No photos waiting.</p>'}`;
-    $app.innerHTML = frame(html, cache.counts);
-    bindFrame();
-    const act = (sel, action, ask, done) => $app.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
+    if (!fresh()) return;
+    $p.innerHTML = html;
+    paintCounts();
+    const act = (sel, action, ask, done) => $p.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
       if (ask && !confirm(ask)) return;
       busy(b, true);
-      try { await fn('photo-admin', { action, photo_id: b.getAttribute(sel) }); toast(done); render(); }
+      try { await fn('photo-admin', { action, photo_id: b.getAttribute(sel) }); toast(done); again(); }
       catch (e) { busy(b, false); toast(e.message); }
     }));
     act('data-pkeep', 'keep', null, 'Live in the app');
@@ -918,7 +1178,8 @@
   }
 
   // ---------- restaurant owners: claims, their edits, who has access
-  async function viewOwners() {
+  async function viewOwners($p, fresh) {
+    const again = () => loadPage('places');
     const [claims, edits, owners] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners')]);
     const summary = (d) => `${(d.windows || []).map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline || ''}`;
     const html = `
@@ -940,25 +1201,26 @@
       <h2 class="title">who has access</h2>
       ${owners.map((o) => `<div class="admin-row"><p><b>${esc(o.place || o.venue_id)}</b></p><p class="meta">${esc(o.email)}, since ${esc(new Date(o.added_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</p>
         <button class="linkbtn red" data-rmo="${esc(o.email)}|${esc(o.venue_id)}">Remove access</button></div>`).join('') || '<p class="muted">Nobody yet.</p>'}`;
-    $app.innerHTML = frame(html, cache.counts);
-    bindFrame();
-    $app.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = async () => {
+    if (!fresh()) return;
+    $p.innerHTML = html;
+    paintCounts();
+    $p.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = async () => {
       busy(b, true);
-      try { const r = await fn('admin-approve', { claim_id: b.dataset.ok }); toast(r.emailed ? 'Approved and emailed' : 'Approved. Email them yourself.'); render(); }
+      try { const r = await fn('admin-approve', { claim_id: b.dataset.ok }); toast(r.emailed ? 'Approved and emailed' : 'Approved. Email them yourself.'); again(); }
       catch (e) { busy(b, false); toast(e.message); }
     }));
-    $app.querySelectorAll('[data-no]').forEach((b) => (b.onclick = async () => {
+    $p.querySelectorAll('[data-no]').forEach((b) => (b.onclick = async () => {
       const note = prompt('Why? (only you see this)'); if (note === null) return;
-      busy(b, true); try { await rpc('admin_reject', { p_claim: b.dataset.no, p_note: note || null }); render(); } catch (e) { busy(b, false); toast(e.message); }
+      busy(b, true); try { await rpc('admin_reject', { p_claim: b.dataset.no, p_note: note || null }); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
-    $app.querySelectorAll('[data-undo]').forEach((b) => (b.onclick = async () => {
+    $p.querySelectorAll('[data-undo]').forEach((b) => (b.onclick = async () => {
       if (!confirm('Undo this edit? The app goes back to the one before it.')) return;
-      busy(b, true); try { await rpc('admin_undo_edit', { p_edit: b.dataset.undo }); render(); } catch (e) { busy(b, false); toast(e.message); }
+      busy(b, true); try { await rpc('admin_undo_edit', { p_edit: b.dataset.undo }); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
-    $app.querySelectorAll('[data-rmo]').forEach((b) => (b.onclick = async () => {
+    $p.querySelectorAll('[data-rmo]').forEach((b) => (b.onclick = async () => {
       const [email, v] = b.dataset.rmo.split('|');
       if (!confirm(`Remove ${email} from ${placeName(v)}? They can't change it anymore.`)) return;
-      busy(b, true); try { await rpc('admin_remove_owner', { p_email: email, p_venue: v }); render(); } catch (e) { busy(b, false); toast(e.message); }
+      busy(b, true); try { await rpc('admin_remove_owner', { p_email: email, p_venue: v }); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
   }
 
