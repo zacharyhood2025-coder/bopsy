@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/owners/icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pre-save Bopsy</title><meta name="description" content="Every happy hour in town, what it costs and when it ends. Pre-save Bopsy and get a text the day it drops.">
+<title>Pre-save Bopsy</title><meta name="description" content="Every happy hour in town, what it costs and when it ends. Pre-save Bopsy and get an email the day it drops.">
 <meta name="theme-color" content="#140E0D"><meta name="format-detection" content="telephone=no">
-<meta property="og:title" content="Pre-save Bopsy"><meta property="og:description" content="Go out more, spend less. Get a text the day it drops."><meta property="og:image" content="https://bopsyapp.com/og.jpg"><meta property="og:url" content="https://bopsyapp.com/presave/"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Pre-save Bopsy"><meta property="og:description" content="Go out more, spend less. Get an email the day it drops."><meta property="og:image" content="https://bopsyapp.com/og.jpg"><meta property="og:url" content="https://bopsyapp.com/presave/"><meta name="twitter:card" content="summary_large_image">
 <!-- Built by scripts/build-presave.mjs from web/presave/template.html in the app repo. Edit the template, not this file. -->
 <style>
 @font-face{font-family:Anton;src:url(../fonts/Anton_400Regular.ttf)}
@@ -49,16 +49,12 @@ main{position:relative;max-width:430px;margin:0 auto;padding:calc(28px + env(saf
 /* form */
 .card{margin-top:26px;border-radius:24px;background:linear-gradient(180deg,rgba(31,23,21,.92),rgba(24,17,16,.92));border:1px solid rgba(255,90,78,.22);padding:22px 20px 20px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04);opacity:0;animation:rise .7s ease-out 1.75s forwards}
 .step{font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:2.5px;color:var(--mute);margin:0 0 6px}
-.phone{position:relative;height:84px;margin:0 -4px}
-.phone input{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;caret-color:transparent}
-.phone .show{display:flex;align-items:center;height:100%;padding:0 4px;white-space:nowrap;overflow:hidden}
-.phone .show .glitch{font-size:clamp(40px,11.6vw,52px)}
-.phone .ph{font:400 clamp(40px,11.6vw,52px)/1 Anton,Impact,sans-serif;color:#3a2c29;letter-spacing:1px}
-.phone .caret{display:inline-block;width:4px;height:.8em;background:var(--red);margin-left:4px;box-shadow:0 0 10px var(--red);animation:blink 1s steps(1) infinite;vertical-align:-4px}
-@keyframes blink{50%{opacity:0}}
-.phone.focus .ph{color:#4a3733}
+.email{display:block;width:100%;height:64px;background:transparent;border:0;outline:none;padding:0;font:400 clamp(26px,7.6vw,34px)/1 Anton,Impact,sans-serif;letter-spacing:.5px;color:var(--red);text-shadow:0 0 14px rgba(255,90,78,.55);caret-color:var(--red)}
+.email::placeholder{color:#3a2c29;text-shadow:none}
+.email:focus::placeholder{color:#4a3733}
+.note{color:#8F817B;font-size:12.5px;line-height:1.5;margin:18px 0 0}
 .under{height:2px;border-radius:2px;background:rgba(255,90,78,.25);margin:2px 0 18px;transition:background .2s,box-shadow .2s}
-.phone.focus+.under{background:var(--red);box-shadow:0 0 12px var(--red)}
+.email:focus+.under{background:var(--red);box-shadow:0 0 12px var(--red)}
 .towns{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0}
 .chip{border-radius:20px;padding:8px 14px;font-weight:600;font-size:14px;color:#CDBFB9;border:1.5px solid rgba(255,255,255,.12);transition:all .15s}
 .chip.on{color:var(--night);background:var(--gold);border-color:var(--gold);box-shadow:0 0 16px rgba(242,179,61,.45)}
@@ -66,14 +62,6 @@ main{position:relative;max-width:430px;margin:0 auto;padding:calc(28px + env(saf
 .other{margin-top:10px;width:100%;height:50px;border-radius:14px;background:#140E0D;border:1.5px solid rgba(242,179,61,.35);padding:0 16px;font-size:16px;outline:none}
 .other:focus{border-color:var(--gold)}
 .other::placeholder{color:#76665F}
-.agree{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;cursor:pointer;color:#AFA19B;font-size:12.5px;line-height:1.5}
-.agree input{position:absolute;opacity:0;pointer-events:none}
-.box{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s}
-.box svg{opacity:0;transition:opacity .15s}
-.agree input:checked+.box{background:var(--red);border-color:var(--red);box-shadow:0 0 12px rgba(255,90,78,.6)}
-.agree input:checked+.box svg{opacity:1}
-.agree input:focus-visible+.box{outline:2px solid var(--gold);outline-offset:2px}
-.agree a{color:var(--gold)}
 .go{position:relative;display:block;width:100%;margin-top:20px;border-radius:32px;padding:19px 0;text-align:center;font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:2.5px;color:var(--night);background:var(--red);box-shadow:0 0 28px rgba(255,90,78,.55),inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .1s,opacity .2s;overflow:hidden}
 .go:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:sweep 3.4s ease-in-out 2.5s infinite}
 @keyframes sweep{0%{left:-60%}40%,100%{left:130%}}
@@ -105,14 +93,13 @@ main{position:relative;max-width:430px;margin:0 auto;padding:calc(28px + env(saf
     <div class="count" id="count" hidden><span class="glitch" id="countNum" data-t=""></span><span class="lbl">ALREADY PRE-SAVED</span></div>
 
     <form class="card" id="f" novalidate>
-      <div class="step">YOUR NUMBER</div>
-      <label class="phone" id="phone"><input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" aria-label="Your phone number"><div class="show" id="show"></div></label>
+      <div class="step">YOUR EMAIL</div>
+      <input class="email" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@email.com" aria-label="Your email">
       <div class="under"></div>
       <div class="step">YOUR TOWN</div>
       <div class="towns" id="towns"></div>
       <input class="other" id="other" placeholder="Which town?" maxlength="40" autocomplete="address-level2" hidden>
-      <label class="agree"><input type="checkbox" id="ok"><span class="box"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" stroke="#140E0D" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span id="consent">Text me when Bopsy drops. Bopsy may send a few automated texts about the launch to this number. Not required to buy anything. Msg &amp; data rates may apply. Reply STOP to stop.</span></label>
+      <p class="note">One email the day Bopsy drops, plus a few about the launch. Unsubscribe anytime.</p>
       <button class="go" id="go" type="submit" disabled>PRE-SAVE</button>
       <div class="err" id="err" role="alert"></div>
     </form>
@@ -122,8 +109,13 @@ main{position:relative;max-width:430px;margin:0 auto;padding:calc(28px + env(saf
     <div class="big">YOU'RE IN.</div>
     <div class="glitch" id="you" data-t=""></div>
     <div class="sub" id="youLbl">ON THE LIST</div>
-    <p>We'll text you the day Bopsy drops. Get your people on it so you've got someone to go out with.</p>
+    <p>We'll email you the day Bopsy drops. Get your people on it so you've got someone to go out with.</p>
     <button class="share" id="share" type="button">Send it to your friends</button>
+  </section>
+
+  <section class="done" id="stopped" hidden>
+    <div class="big" id="stopBig" style="font-size:clamp(64px,20vw,92px)">YOU'RE OFF.</div>
+    <p id="stopMsg">You won't get any more Bopsy emails.</p>
   </section>
 
   <div class="foot">Bopsy LLC · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a></div>
@@ -134,7 +126,7 @@ main{position:relative;max-width:430px;margin:0 auto;padding:calc(28px + env(saf
 (() => {
 'use strict';
 const SUPABASE_URL = 'https://qoozewegrylwfwygkinu.supabase.co';
-// The public key, same as in the app. It can only add a sign-up and read the total.
+// The public key, same as in the app. It can only add a sign-up, read the total and unsubscribe by link.
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
 // The total shows once it's worth showing. Always the real number.
 const SHOW_FROM = 100;
@@ -156,26 +148,9 @@ async function loadCount() {
 }
 loadCount();
 
-// Phone: big glitchy digits, formatted as they type
-const tel = $('tel');
-const digits = () => { let d = tel.value.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.slice(0, 10); };
-function pretty(d) {
-  if (!d) return '';
-  if (d.length < 4) return `(${d}`;
-  if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
-  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-}
-function drawPhone() {
-  const d = digits(), show = $('show');
-  show.innerHTML = '';
-  if (d) { const g = document.createElement('span'); g.className = 'glitch'; setGlitch(g, pretty(d)); show.appendChild(g); }
-  else { const p = document.createElement('span'); p.className = 'ph'; p.textContent = '(615) 555-0100'; show.appendChild(p); }
-  if (document.activeElement === tel && d.length < 10) { const c = document.createElement('span'); c.className = 'caret'; show.appendChild(c); }
-  check();
-}
-tel.addEventListener('input', drawPhone);
-tel.addEventListener('focus', () => { $('phone').classList.add('focus'); drawPhone(); });
-tel.addEventListener('blur', () => { $('phone').classList.remove('focus'); drawPhone(); });
+const email = $('email');
+email.addEventListener('input', check);
+const cleanEmail = () => email.value.trim().toLowerCase();
 
 // Towns
 const box = $('towns');
@@ -193,21 +168,19 @@ for (const t of [...TOWNS, 'Somewhere else']) {
   box.appendChild(b);
 }
 $('other').addEventListener('input', () => { town = $('other').value.trim(); check(); });
-$('ok').addEventListener('change', check);
-
-function valid() { return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits()); }
-function check() { $('go').disabled = !(valid() && town && $('ok').checked); }
+function valid() { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(cleanEmail()); }
+function check() { $('go').disabled = !(valid() && town); }
 
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   if ($('go').disabled) return;
   $('err').textContent = '';
   $('go').disabled = true; $('go').textContent = '...';
-  const { data, error } = await sb.rpc('presave_add', { p_phone: digits(), p_town: town, p_consent: $('consent').textContent.trim() });
+  const { data, error } = await sb.rpc('presave_add', { p_email: cleanEmail(), p_town: town });
   $('go').textContent = 'PRE-SAVE';
   if (error || !data) {
     const m = String(error?.message ?? '');
-    $('err').textContent = m.includes('slow down') ? 'Too many tries from here. Give it a minute.' : m.includes('bad phone') ? "That number doesn't look right." : "Couldn't save that. Try again.";
+    $('err').textContent = m.includes('slow down') ? 'Too many tries from here. Give it a minute.' : m.includes('bad email') ? "That email doesn't look right." : "Couldn't save that. Try again.";
     check();
     return;
   }
@@ -224,7 +197,15 @@ $('share').onclick = async () => {
   try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Link copied'); } catch { toast(url); }
 };
 
-drawPhone();
+// Unsubscribe link from our emails: ?stop=<token>
+const stop = new URLSearchParams(location.search).get('stop');
+if (stop) {
+  $('form').hidden = true; $('stopped').hidden = false;
+  sb.rpc('presave_unsub', { p_token: stop }).then(({ data, error }) => {
+    if (error || !data) $('stopBig').textContent = 'HMM.', $('stopMsg').textContent = "That link didn't work. Email bopsyapp@icloud.com and we'll take you off.";
+  });
+}
+check();
 })();
 </script>
 </body></html>
