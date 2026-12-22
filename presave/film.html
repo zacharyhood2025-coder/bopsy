@@ -15,7 +15,7 @@
 :root{--red:#FF5A4E;--night:#1B1312;--gold:#F2B33D;--ink:#F6EEE8;--mute:#9A8C86}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);font:400 16px/1.45 Sora,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;transition:background-color .6s}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:400 16px/1.45 Sora,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 body.night{background:var(--night)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -163,7 +163,7 @@ function frame() {
     if (Math.abs(film.currentTime - t) > 0.12) { try { film.currentTime = t; } catch {} }
     if (film.paused) film.play().catch(() => {});
   } else if (!film.paused) film.pause();
-  document.body.classList.toggle('night', t >= 5.2);
+  if (t < INSIDE) matchFilm(); else { document.body.style.backgroundColor = ''; document.body.classList.add('night'); }
   film.classList.toggle('on', t < INSIDE + 0.5);
   if (t >= INSIDE && t < END) {
     if ($('inside').hidden) { show('inside'); requestAnimationFrame(() => { $('inside').classList.add('on'); $('phone').classList.add('up'); }); }
@@ -171,6 +171,22 @@ function frame() {
     if (k !== scene) startScene(k);
   } else if (t >= END) { toEnd(); return; }
   requestAnimationFrame(frame);
+}
+
+// The page around the film takes the film's own corner color (it fades from black to night, and browsers draw video
+// colors a touch differently from page colors), so the film never shows an edge.
+const px = document.createElement('canvas'); px.width = px.height = 1;
+const pxc = px.getContext('2d', { willReadFrequently: true });
+let lastPx = 0;
+function matchFilm() {
+  const n = performance.now();
+  if (n - lastPx < 80 || film.readyState < 2) return;
+  lastPx = n;
+  try {
+    pxc.drawImage(film, 4, 4, 2, 2, 0, 0, 1, 1);
+    const [r, g, b] = pxc.getImageData(0, 0, 1, 1).data;
+    document.body.style.backgroundColor = `rgb(${r},${g},${b})`;
+  } catch {}
 }
 
 function startScene(k) {
@@ -190,7 +206,7 @@ function toEnd() {
   running = false; $('skip').classList.remove('on');
   film.pause(); film.classList.remove('on');
   for (const v of $('phone').querySelectorAll('video')) v.pause();
-  document.body.classList.add('night');
+  document.body.style.backgroundColor = ''; document.body.classList.add('night');
   // Keep the music going on the track's loop part.
   if (usingAudio && music.currentTime < 39) music.currentTime = 39;
   show('end');
@@ -202,7 +218,7 @@ music.addEventListener('timeupdate', () => { if (music.currentTime > 230) music.
 function start() {
   show('none'); scene = -1; running = true;
   $('inside').classList.remove('on'); $('phone').classList.remove('up'); $('f').classList.remove('up');
-  document.body.classList.remove('night');
+  document.body.classList.remove('night'); document.body.style.backgroundColor = '';
   // Unlock every video on this tap (iOS plays muted inline video only after a touch has started it once).
   for (const v of [film, ...$('phone').querySelectorAll('video')]) { v.play().then(() => { if (v !== film) v.pause(); }).catch(() => {}); }
   try { music.currentTime = 0; film.currentTime = 0; } catch {}
