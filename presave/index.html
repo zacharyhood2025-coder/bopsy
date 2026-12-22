@@ -58,7 +58,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .form{width:100%;margin-top:28px;transform:translateY(130%);opacity:0;transition:transform .8s cubic-bezier(.2,.9,.2,1),opacity .5s}
 .form.up{transform:none;opacity:1}
 .row{display:flex;gap:10px;height:64px}
-.at{flex:none;width:60px;border-radius:16px;background:rgba(246,238,232,.08);display:flex;align-items:center;justify-content:center;font:700 24px/1 Sora;color:var(--ink)}
 .field{flex:1;min-width:0;border-radius:16px;background:rgba(246,238,232,.1);padding:9px 16px 0;position:relative}
 .field label{display:block;font-size:11px;line-height:1;color:var(--mute)}
 .email{display:block;width:100%;height:34px;background:transparent;border:0;outline:none;padding:0;font:400 18px/1 Sora,sans-serif;color:var(--ink);caret-color:var(--red)}
@@ -110,7 +109,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="ask neon" id="ask">ARE<br>YOU<br>IN?</div>
     <form class="form" id="f" novalidate>
       <div class="row">
-        <div class="at" aria-hidden="true">@</div>
         <div class="field"><label for="email">enter your email</label>
           <input class="email" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@email.com"></div>
       </div>
