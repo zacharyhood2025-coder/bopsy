@@ -99,8 +99,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="layer" id="inside" hidden>
     <div class="cap neon" id="cap"></div>
     <div class="phone" id="phone">
-      <video id="v-spots" src="s-spots.mp4" muted playsinline preload="auto"></video>
-      <video id="v-friends" src="s-friends.mp4?v=2" muted playsinline preload="auto"></video>
+      <video id="v-spots" src="s-spots.mp4?v=2" muted playsinline preload="auto"></video>
+      <video id="v-friends" src="s-friends.mp4?v=3" muted playsinline preload="auto"></video>
       <video id="v-chat" src="s-chat.mp4" muted playsinline preload="auto"></video>
       <video id="v-games" src="s-games.mp4?v=2" muted playsinline preload="auto"></video>
     </div>
@@ -154,8 +154,8 @@ const music = $('music'), film = $('film');
 const FILM_END = 31.9;   // film.mp4 ends holding NOT HERE (lands on 29.0)
 const INSIDE = 31.5;     // NOT HERE holds ~2.5 s (Zach, Dec 22: "one second longer"), then the app screens
 // what's inside: [caption, clip, start, gold caption]; each lasts 4 s (8 clicks)
-const SCENES = [['EVERY HAPPY<br>HOUR.', 'v-spots', 32], ['YOUR<br>PEOPLE.', 'v-friends', 36], ['THE GROUP<br>CHAT.', 'v-chat', 42], ['GAMES AT<br>THE TABLE.', 'v-games', 46]];
-const END = 50;
+const SCENES = [['EVERY HAPPY<br>HOUR.', 'v-spots', 32], ['YOUR<br>PEOPLE.', 'v-friends', 38], ['THE GROUP<br>CHAT.', 'v-chat', 45], ['GAMES AT<br>THE TABLE.', 'v-games', 49]];
+const END = 53;
 // [seconds after INSIDE, NOT HERE's brightness]: holds while the phone rises, sputters, dies
 const FIZZ = [[0, 1], [0.35, 0.55], [0.42, 1], [0.5, 0.3], [0.56, 0.85], [0.62, 0.15], [0.7, 0.6], [0.74, 0.08], [0.82, 0.35], [0.86, 0.04], [0.95, 0.18], [1.0, 0]];
 const SKIP_FROM = 3;
