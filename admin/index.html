@@ -1183,7 +1183,8 @@
           <span class="badge red">${esc((m.reasons || []).join(', '))}</span>
           <p style="margin-top:8px"><b>${esc(m.by || 'Someone')}</b>${m.username ? ` <span class="muted">@${esc(m.username)}</span>` : ''} <span class="muted">on a night out at</span> <b>${esc(placeName(m.venue))}</b></p>
           <p class="meta">${esc(ago(new Date(m.at)))}</p>
-          <p class="cap">“${esc(m.body || '')}”</p>
+          ${m.body ? `<p class="cap">“${esc(m.body)}”</p>` : ''}
+          ${m.gif && /^[A-Za-z0-9]{4,40}$/.test(m.gif) ? `<img src="https://media.giphy.com/media/${m.gif}/200w.webp" alt="GIF" style="width:200px;border-radius:10px;margin-top:8px">` : ''}
           <div class="row wrap" style="margin-top:12px">
             <button class="btn quiet slim" data-mkeep="${m.id}">Keep it</button>
             <button class="btn slim" data-mdel="${m.id}">Remove</button>
