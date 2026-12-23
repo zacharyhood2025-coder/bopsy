@@ -571,7 +571,7 @@
   // make it user friendly and easy to maneuver"). Every section is one full-screen page in a sideways pager (CSS
   // scroll-snap: one page a swipe, the phone's own momentum). The ALL CAPS words follow the swipe (lit red, kept in
   // view); tapping a word goes to its page; dots at the bottom; arrow keys on a computer. #nights etc. still work.
-  const SECTIONS = [['live', 'Live'], ['numbers', 'Numbers'], ['nights', 'Nights'], ['photos', 'Photos'], ['places', 'Owners']];
+  const SECTIONS = [['live', 'Live'], ['numbers', 'Numbers'], ['nights', 'Nights'], ['photos', 'Photos'], ['places', 'Owners'], ['ideas', 'Ideas']];
   const KEYS = SECTIONS.map(([k]) => k);
   const LABEL = Object.fromEntries(SECTIONS);
   let tab = location.hash.slice(1) || localStorage.getItem('bopsy-admin-tab') || 'live';
@@ -660,7 +660,7 @@
   }
 
   // Each page loads on its own: the one you're on first, then the rest in the background so a swipe lands on numbers.
-  const VIEWS = { live: (p, f) => viewLive(p, f), numbers: (p, f) => viewNumbers(p, f), nights: (p, f) => viewNights(p, f), photos: (p, f) => viewPhotos(p, f), places: (p, f) => viewOwners(p, f) };
+  const VIEWS = { live: (p, f) => viewLive(p, f), numbers: (p, f) => viewNumbers(p, f), nights: (p, f) => viewNights(p, f), photos: (p, f) => viewPhotos(p, f), places: (p, f) => viewOwners(p, f), ideas: (p, f) => viewIdeas(p, f) };
   async function loadPage(k) {
     const $p = pageEl(k); if (!$p) return;
     const my = (loadSeq[k] = (loadSeq[k] || 0) + 1);
@@ -1095,6 +1095,30 @@
         ${extra || ''}
       </div>`;
   }
+  // Game ideas people sent from the app's Games tab (Zach, Dec 22: "they get sent to my admin dashboard").
+  async function viewIdeas($p, fresh) {
+    let list;
+    try { list = await rpc('admin_game_ideas'); }
+    catch (e) { if (/admin_game_ideas|function|schema cache/i.test(e.message)) { $p.innerHTML = '<p class="muted none" style="margin-top:24px">Game ideas aren\'t switched on yet.</p>'; return; } throw e; }
+    if (!fresh()) return;
+    const open = list.filter((x) => !x.done), done = list.filter((x) => x.done);
+    cache.counts = { ...(cache.counts || {}), ideas: open.length };
+    const row = (x) => `<div class="admin-row">
+        <p style="white-space:pre-wrap">${esc(x.idea)}</p>
+        <p class="meta">${esc(x.name || 'Someone')}${x.username ? ' @' + esc(x.username) : ''}, ${esc(ago(new Date(x.created_at)))}</p>
+        <div class="row wrap" style="margin-top:10px"><button class="btn quiet slim" data-idone="${x.id}" data-v="${x.done ? '0' : '1'}">${x.done ? 'Move back' : 'Done'}</button></div>
+      </div>`;
+    $p.innerHTML = `<p class="muted small" style="margin:6px 0 18px">From the + on the app's Games tab. Newest first.</p>
+      <h2 class="qh">New${open.length ? ` <span class="badge red">${open.length}</span>` : ''}</h2>
+      ${open.length ? open.map(row).join('') : '<p class="muted none">No new ideas.</p>'}
+      ${done.length ? `<h2 class="qh">Done</h2>${done.map(row).join('')}` : ''}`;
+    $p.querySelectorAll('[data-idone]').forEach((b) => (b.onclick = async () => {
+      b.disabled = true;
+      try { await rpc('admin_game_idea_done', { p_id: Number(b.dataset.idone), p_done: b.dataset.v === '1' }); } catch (e) { alert(e.message); }
+      loadPage('ideas');
+    }));
+  }
+
   async function viewNights($p, fresh) {
     const again = () => loadPage('nights');
     const [q, chatReports, people] = await Promise.all([rpc('social_admin_queue'), rpc('chat_admin_reports').catch(() => []), rpc('admin_person_reports').catch(() => [])]);
