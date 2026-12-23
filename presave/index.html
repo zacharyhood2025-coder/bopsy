@@ -308,7 +308,7 @@ const stop = q.get('stop');
 if (stop) {
   show('stopped');
   sb.rpc('presave_unsub', { p_token: stop }).then(({ data, error }) => {
-    if (error || !data) { $('stopBig').textContent = 'HMM.'; $('stopMsg').textContent = "That link didn't work. Email bopsyapp@icloud.com and we'll take you off."; }
+    if (error || !data) { $('stopBig').textContent = 'HMM.'; $('stopMsg').textContent = "That link didn't work. Email hello@bopsyapp.com and we'll take you off."; }
   });
 } else if (q.has('end')) toEnd(); // straight to the sign-up, for links from posts that already showed the film
 // ?t=SECONDS (preview only): jump into the film without sound, to check a moment.
