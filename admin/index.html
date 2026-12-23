@@ -1215,9 +1215,23 @@
   // ---------- restaurant owners: claims, their edits, who has access
   async function viewOwners($p, fresh) {
     const again = () => loadPage('places');
-    const [claims, edits, owners] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners')]);
+    // Place requests ("Add my place" on the owners' page, Dec 22); [] until that migration is on the server.
+    const [claims, edits, owners, asks] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners'), rpc('admin_place_requests').catch(() => [])]);
+    const webLink = (w) => { const u = /^https?:\/\//i.test(w) ? w : 'https://' + w; return /^https:\/\/[^\s"<>]+$/i.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(w)}</a>` : esc(w); };
     const summary = (d) => `${(d.windows || []).map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline || ''}`;
+    const newAsks = asks.filter((a) => a.status === 'new');
     const html = `
+      <h2 class="title">places to add${newAsks.length ? ` <span class="badge red">${newAsks.length} new</span>` : ''}</h2>
+      ${asks.length ? asks.slice(0, 40).map((a) => `<div class="admin-row">
+          ${a.status === 'new' ? '' : `<span class="badge gray">${a.status === 'added' ? 'Added' : 'Not adding'}</span>`}
+          <p style="margin-top:${a.status === 'new' ? 0 : 8}px"><b>${esc(a.place)}</b></p>
+          ${a.location ? `<p class="meta">${esc(a.location)}</p>` : ''}
+          ${a.website ? `<p class="meta">${webLink(a.website)}</p>` : ''}
+          ${a.note ? `<p class="meta">"${esc(a.note)}"</p>` : ''}
+          <p class="meta">${esc(a.name)}, ${esc(ROLES[a.role] || a.role)}, <a href="mailto:${esc(a.email)}">${esc(a.email)}</a></p>
+          <p class="meta">${esc(ago(new Date(a.created_at)))}</p>
+          ${a.status === 'new' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-padd="${a.id}">Added it</button><button class="btn quiet slim" data-pno="${a.id}">Not adding</button></div>` : ''}
+        </div>`).join('') : '<p class="muted">No requests yet.</p>'}
       <h2 class="title">claims</h2>
       ${claims.length ? claims.map((c) => `<div class="admin-row">
           <span class="badge ${c.status === 'verified' ? '' : 'gray'}">${c.status === 'verified' ? `Checked by ${c.method === 'phone' ? 'phone' : 'email'}` : 'Didn\'t finish the check'}</span>
@@ -1247,6 +1261,13 @@
     $p.querySelectorAll('[data-no]').forEach((b) => (b.onclick = async () => {
       const note = prompt('Why? (only you see this)'); if (note === null) return;
       busy(b, true); try { await rpc('admin_reject', { p_claim: b.dataset.no, p_note: note || null }); again(); } catch (e) { busy(b, false); toast(e.message); }
+    }));
+    $p.querySelectorAll('[data-padd],[data-pno]').forEach((b) => (b.onclick = async () => {
+      const add = !!b.dataset.padd;
+      if (!add && !confirm('Mark this as not adding? Email them yourself if you want to tell them why.')) return;
+      busy(b, true);
+      try { await rpc('admin_place_request_done', { p_id: b.dataset.padd || b.dataset.pno, p_status: add ? 'added' : 'declined' }); toast(add ? 'Marked added. Email them that it\'s live.' : 'Marked not adding'); again(); }
+      catch (e) { busy(b, false); toast(e.message); }
     }));
     $p.querySelectorAll('[data-undo]').forEach((b) => (b.onclick = async () => {
       if (!confirm('Undo this edit? The app goes back to the one before it.')) return;

@@ -87,6 +87,7 @@
   .btn[disabled] { opacity: .45; pointer-events: none; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
+  .add-place { margin-top: 14px; padding: 18px; border-radius: 16px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line); }
   .linkbtn { color: var(--gold); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 2px; }
   .linkbtn.red { color: var(--red-light); }
 
@@ -587,6 +588,7 @@
     end: (v, id) => rpc('owner_end_offer', { p_venue: v, p_id: id }),
     check: (v, code) => rpc('owner_check_code', { p_venue: v, p_code: code }).then((r) => r[0]),
     request: (v, m) => rpc('owner_request_change', { p_venue: v, p_message: m }),
+    addPlace: (d) => rpc('place_request_add', d),
     listing: (v) => rpc('owner_listing', { p_venue: v }).then((r) => r[0] || null),
     saveListing: (v, d) => rpc('owner_save_listing', { p_venue: v, p_data: d }),
     amAdmin: () => rpc('am_admin'),
@@ -638,6 +640,7 @@
     ];
     const wait = (x) => new Promise((r) => setTimeout(() => r(x), 250));
     return {
+      addPlace: () => wait(true),
       venues: () => wait([{ venue_id: 'demo', city: 'nashville' }]),
       stats: () => wait([
         { kind: 'view', today: 18, week: 142, last_week: 97 }, { kind: 'directions', today: 6, week: 41, last_week: 30 },
@@ -1821,7 +1824,7 @@
           <input type="text" id="c-q" placeholder="Name of your restaurant or bar" autocomplete="off" autocorrect="off" enterkeyhint="search">
         </label>
         <div class="search-list" id="c-list"></div>
-        <p class="muted small" style="margin-top:14px">Not on Bopsy yet? Write to <a href="mailto:${SUPPORT}?subject=Add%20my%20place%20to%20Bopsy">${SUPPORT}</a> with your website and we'll add your happy hour.</p>`;
+        <button type="button" class="linkbtn" id="c-addlink" style="margin-top:10px">Don't see your place? Ask us to add it</button>`;
       const q = document.getElementById('c-q'), list = document.getElementById('c-list');
       // Forgiving search (Zach, Dec 22: "Bar Taco" found nothing, the place is "bartaco"): ignores case, accents,
       // spaces, "the", "&" vs "and", apostrophes and word order, and lets each longer word be one letter off.
@@ -1848,10 +1851,59 @@
         const t = norm(q.value.trim());
         const hits = t.length < 2 ? [] : all.map((e) => [e, score(e[1][0], t)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || (b[0][1][4] === 'nashville') - (a[0][1][4] === 'nashville')).map(([e]) => e).slice(0, 8);
         list.innerHTML = hits.map(([id, v]) => `<button type="button" data-id="${esc(id)}"><b>${esc(v[0])}</b><span>${esc([v[1], TOWNS[v[4]] || ''].filter(Boolean).join(', '))}</span></button>`).join('')
-          || (t.length >= 2 ? '<p class="muted small">No place by that name on Bopsy yet.</p>' : '');
+          || (t.length >= 2 ? `<div class="add-place"><p><b>No place by that name on Bopsy yet.</b></p>
+              <p class="muted small">Send it to us and we'll add your happy hour from your own website or menu.</p>
+              <button type="button" class="btn" id="c-add" style="margin-top:14px">Add my place to Bopsy</button></div>` : '');
+        const add = document.getElementById('c-add'); if (add) add.onclick = () => renderClaim({ step: 'add', place: q.value.trim() });
         list.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => renderClaim({ step: 'who', venue: b.dataset.id, method: VENUES[b.dataset.id][2] ? 'phone' : 'email' })));
       };
       q.addEventListener('input', draw); q.focus();
+      document.getElementById('c-addlink').onclick = () => renderClaim({ step: 'add', place: q.value.trim() });
+    } else if (c.step === 'add') {
+      // "Add my place" (Zach, Dec 22): a place that isn't on Bopsy asks to be put on. It lands on the admin page;
+      // we add the happy hour only from the place's own website or menu, never from what's typed here.
+      $app.innerHTML = `${back}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Add your <span class="lit">place</span></h1>
+        <p class="muted" style="margin-top:12px">Tell us where you are. We read your happy hour from your own website or menu, put it on Bopsy, and email you when it's live. Then you can claim it.</p>
+        <form id="a-form" novalidate>
+          <label class="field"><span>Name of your place</span><input type="text" id="a-place" maxlength="120" autocomplete="organization" value="${esc(c.place || '')}"></label>
+          <label class="field"><span>Where is it?</span><input type="text" id="a-loc" maxlength="200" autocomplete="street-address" placeholder="Street address or neighborhood" value="${esc(c.loc || '')}"></label>
+          <label class="field"><span>Website or Instagram</span><input type="text" id="a-web" maxlength="300" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Where your happy hour is posted" value="${esc(c.web || '')}"></label>
+          <label class="field"><span>Your name</span><input type="text" id="a-name" autocomplete="name" maxlength="80" value="${esc(c.name || '')}"></label>
+          <div class="field"><span class="lab">Your role</span>
+            <div class="chips" id="a-role">${ROLES.map(([k, l]) => `<button type="button" class="chip" data-r="${k}" aria-pressed="${c.role === k}">${l}</button>`).join('')}</div></div>
+          <label class="field"><span>Your email</span><input type="email" id="a-email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" value="${esc(c.email || '')}"></label>
+          <label class="field"><span>Anything else? (optional)</span><textarea id="a-note" maxlength="500" placeholder="Your happy hour days and times, or anything we should know">${esc(c.note || '')}</textarea></label>
+          <p class="err" id="a-err"></p>
+          <button class="btn" style="margin-top:16px" id="a-go">Send it</button>
+          <p class="muted small" style="margin-top:12px">We use this only to add your place and to reach you about it.</p>
+        </form>`;
+      const val = (id) => document.getElementById(id).value;
+      const keep = () => { c.place = val('a-place'); c.loc = val('a-loc'); c.web = val('a-web'); c.name = val('a-name'); c.email = val('a-email'); c.note = val('a-note'); };
+      document.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { c.role = b.dataset.r; document.querySelectorAll('[data-r]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+      document.getElementById('a-form').addEventListener('submit', async (e) => {
+        e.preventDefault(); keep();
+        const err = document.getElementById('a-err'); err.textContent = '';
+        const email = c.email.trim().toLowerCase();
+        if (c.place.trim().length < 2) { err.textContent = 'Write the name of your place.'; return; }
+        if (!c.loc.trim() && !c.web.trim()) { err.textContent = 'Add where it is or its website, so we can find it.'; return; }
+        if (c.name.trim().length < 2) { err.textContent = 'Write your name.'; return; }
+        if (!c.role) { err.textContent = 'Pick your role.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Check the email address.'; return; }
+        const b = document.getElementById('a-go'); busy(b, true);
+        try {
+          await api.addPlace({ p_place: c.place.trim(), p_location: c.loc.trim() || null, p_website: c.web.trim() || null, p_name: c.name.trim(),
+            p_role: c.role, p_email: email, p_note: c.note.trim() || null });
+          renderClaim({ step: 'added', place: c.place.trim(), email });
+        } catch (x) {
+          busy(b, false);
+          const m = String(x.message || '');
+          err.textContent = /slow down/.test(m) ? 'Too many tries from here. Give it a few minutes.' : /bad email/.test(m) ? 'Check the email address.' : "Couldn't send that. Try again, or email " + SUPPORT + '.';
+        }
+      });
+    } else if (c.step === 'added') {
+      $app.innerHTML = `${back}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Got <span class="lit">it</span></h1>
+        <p style="margin-top:16px">We'll look up <b>${esc(c.place)}</b>'s happy hour on its own website or menu and email <b>${esc(c.email)}</b> when it's on Bopsy. Then come back here and claim it.</p>
+        <p class="muted small" style="margin-top:12px">Questions? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`;
     } else if (c.step === 'who') {
       const v = VENUES[c.venue], last4 = v[2], domain = v[3];
       $app.innerHTML = `${back}${bar(2)}<p class="kicker" style="margin-top:18px">claim your place</p>
