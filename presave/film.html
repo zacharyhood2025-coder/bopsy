@@ -31,6 +31,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 /* hover (or touch): it rises a little, glows more, and a shine runs across it */
 #tap:hover .sign,#tap:active .sign,#tap:focus-visible .sign{transform:translateY(-8px) scale(1.03);color:transparent;
   text-shadow:0 0 6px var(--red),0 0 22px var(--red),0 0 56px rgba(255,90,78,.9),0 0 120px rgba(255,90,78,.55);animation:shine 1.5s linear infinite}
+@media (prefers-reduced-motion:reduce){.ask.buzz,.go,.go:before{animation:none}}
 @keyframes shine{from{background-position:120% 0}to{background-position:-20% 0}}
 #tap:focus{outline:none}
 #tap .sub{margin-top:18px;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:3px;color:var(--mute)}
@@ -55,17 +56,30 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 /* the end: the app's phone step, for an email */
 #end{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* Zach's own night video of the Nashville skyline, faded into the night (Dec 22: "put the night video of nashville behind it") */
+#nightbg{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;opacity:0;transition:opacity 1.6s;pointer-events:none}
+#nightbg.on{opacity:1}
+#nightbg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;opacity:.95;filter:saturate(1.3) contrast(1.1) brightness(1.15)}
+#nightbg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,var(--night) 0%,rgba(27,19,18,.35) 30%,rgba(27,19,18,.1) 48%,rgba(27,19,18,.55) 62%,var(--night) 80%),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+#end{z-index:1}
 .ask{font:400 clamp(88px,27vw,124px)/.86 Anton,Impact,sans-serif;text-align:center;margin:auto 0 0}
+.ask.buzz{animation:buzz 7s steps(1) 1.4s infinite}
+@keyframes buzz{0%,90%,100%{opacity:1}91%{opacity:.3}92%{opacity:1}93.5%{opacity:.55}94.5%{opacity:1}}
 .form{width:100%;margin-top:28px;transform:translateY(130%);opacity:0;transition:transform .8s cubic-bezier(.2,.9,.2,1),opacity .5s}
 .form.up{transform:none;opacity:1}
 .row{display:flex;gap:10px;height:64px}
-.field{flex:1;min-width:0;border-radius:16px;background:rgba(246,238,232,.1);padding:9px 16px 0;position:relative}
+.field{flex:1;min-width:0;border-radius:16px;background:rgba(20,14,13,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1.5px rgba(246,238,232,.16);padding:9px 16px 0;position:relative;transition:box-shadow .3s}
+.field:focus-within{box-shadow:inset 0 0 0 1.5px var(--red),0 0 22px rgba(255,90,78,.35)}
 .field label{display:block;font-size:11px;line-height:1;color:var(--mute)}
 .email{display:block;width:100%;height:34px;background:transparent;border:0;outline:none;padding:0;font:400 18px/1 Sora,sans-serif;color:var(--ink);caret-color:var(--red)}
 .email::placeholder{color:rgba(246,238,232,.3)}
-.note{color:#8F817B;font-size:12px;line-height:1.5;margin:16px 0 0;text-align:center}
-.go{display:block;width:100%;margin-top:16px;border-radius:32px;padding:18px 0;text-align:center;font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:3px;color:#140E0D;background:var(--red);box-shadow:0 0 28px rgba(255,90,78,.55);transition:opacity .2s,box-shadow .2s}
-.go[disabled]{opacity:.35;box-shadow:none}
+.note{color:#A89A94;font-size:12px;line-height:1.5;margin:16px 0 0;text-align:center}
+.go{position:relative;overflow:hidden;display:block;width:100%;margin-top:16px;border-radius:32px;padding:18px 0;text-align:center;font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:3px;color:#140E0D;background:var(--red);box-shadow:0 0 0 1.5px var(--red),0 0 28px rgba(255,90,78,.6),0 0 70px rgba(255,90,78,.3);animation:on .7s steps(1);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.go:before{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:shine 2.8s ease-in-out .6s infinite}
+.go:not([disabled]):active{transform:scale(.97)}
+.go[disabled]{color:rgba(255,90,78,.45);background:rgba(20,14,13,.5);box-shadow:inset 0 0 0 1.5px rgba(255,90,78,.35);animation:none;cursor:default}
+.go[disabled]:before{display:none}
+@keyframes shine{0%{left:-40%}55%,100%{left:120%}}
 .err{color:var(--red);font-size:14px;min-height:18px;margin-top:10px;text-align:center}
 .count{margin-top:6px;text-align:center;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:2.5px;color:var(--mute)}
 .count b{color:var(--red);font-weight:400}
@@ -106,6 +120,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     </div>
   </div>
 
+  <div id="nightbg" aria-hidden="true"><video id="night" src="night.mp4" muted loop playsinline preload="none"></video></div>
   <div class="layer" id="end" hidden>
     <div class="ask neon" id="ask">ARE<br>YOU<br>IN?</div>
     <form class="form" id="f" novalidate>
@@ -229,12 +244,16 @@ function toEnd() {
   show('end');
   $('ask').style.animation = 'none'; void $('ask').offsetWidth; $('ask').style.animation = 'on 1.1s steps(1)';
   setTimeout(() => $('f').classList.add('up'), 700);
+  setTimeout(() => { $('ask').style.animation = ''; $('ask').classList.add('buzz'); }, 1200);
+  const nv = $('night'); nv.preload = 'auto'; nv.play().catch(() => {});
+  $('nightbg').classList.add('on');
 }
 music.addEventListener('timeupdate', () => { if (music.currentTime > 230) music.currentTime = 39; });
 
 function start() {
   show('none'); scene = -1; running = true;
   $('inside').classList.remove('on'); $('phone').classList.remove('up'); $('f').classList.remove('up');
+  $('nightbg').classList.remove('on'); $('night').pause(); $('ask').classList.remove('buzz');
   document.body.classList.remove('night'); document.body.style.backgroundColor = '';
   // Unlock every video on this tap (iOS plays muted inline video only after a touch has started it once).
   for (const v of [film, ...$('phone').querySelectorAll('video')]) { v.play().then(() => { if (v !== film) v.pause(); }).catch(() => {}); }
