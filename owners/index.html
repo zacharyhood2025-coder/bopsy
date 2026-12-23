@@ -1823,11 +1823,30 @@
         <div class="search-list" id="c-list"></div>
         <p class="muted small" style="margin-top:14px">Not on Bopsy yet? Write to <a href="mailto:${SUPPORT}?subject=Add%20my%20place%20to%20Bopsy">${SUPPORT}</a> with your website and we'll add your happy hour.</p>`;
       const q = document.getElementById('c-q'), list = document.getElementById('c-list');
-      const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '');
+      // Forgiving search (Zach, Dec 22: "Bar Taco" found nothing, the place is "bartaco"): ignores case, accents,
+      // spaces, "the", "&" vs "and", apostrophes and word order, and lets each longer word be one letter off.
+      const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\bthe\b/g, ' ').replace(/\s+/g, ' ').trim();
+      const near = (a, b) => { // true if a is within one edit of b's start (a typed word vs a name word)
+        if (b.startsWith(a)) return true;
+        if (a.length < 4) return false;
+        const c = b.slice(0, a.length + 1);
+        let i = 0, j = 0, d = 0;
+        while (i < a.length && j < c.length) { if (a[i] === c[j]) { i++; j++; continue; } if (++d > 1) return false;
+          if (a[i + 1] === c[j]) i++; else if (a[i] === c[j + 1]) j++; else { i++; j++; } }
+        return d + (a.length - i) <= 1;
+      };
+      const score = (name, t) => {
+        const n = norm(name), nc = n.replace(/ /g, ''), tc = t.replace(/ /g, '');
+        if (!tc) return 0;
+        if (nc.startsWith(tc)) return 3;
+        if (nc.includes(tc)) return 2;
+        const words = n.split(' ');
+        return t.split(' ').every((w) => words.some((x) => near(w, x))) ? 1 : 0;
+      };
       const all = Object.entries(VENUES).sort((a, b) => a[1][0].localeCompare(b[1][0]));
       const draw = () => {
         const t = norm(q.value.trim());
-        const hits = t.length < 2 ? [] : all.filter(([, v]) => norm(v[0]).includes(t)).slice(0, 8);
+        const hits = t.length < 2 ? [] : all.map((e) => [e, score(e[1][0], t)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || (b[0][1][4] === 'nashville') - (a[0][1][4] === 'nashville')).map(([e]) => e).slice(0, 8);
         list.innerHTML = hits.map(([id, v]) => `<button type="button" data-id="${esc(id)}"><b>${esc(v[0])}</b><span>${esc([v[1], TOWNS[v[4]] || ''].filter(Boolean).join(', '))}</span></button>`).join('')
           || (t.length >= 2 ? '<p class="muted small">No place by that name on Bopsy yet.</p>' : '');
         list.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => renderClaim({ step: 'who', venue: b.dataset.id, method: VENUES[b.dataset.id][2] ? 'phone' : 'email' })));
