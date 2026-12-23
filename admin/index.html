@@ -1097,7 +1097,8 @@
   }
   async function viewNights($p, fresh) {
     const again = () => loadPage('nights');
-    const [q, chatReports] = await Promise.all([rpc('social_admin_queue'), rpc('chat_admin_reports').catch(() => [])]);
+    const [q, chatReports, people] = await Promise.all([rpc('social_admin_queue'), rpc('chat_admin_reports').catch(() => []), rpc('admin_person_reports').catch(() => [])]);
+    const openPeople = people.filter((x) => !x.done);
     const reports = q.reports || [], photos = q.photos || [], captions = q.captions || [], paused = q.paused || [];
     const urls = await signed([
       ...reports.flatMap((r) => (r.post.photos || []).map((p) => p.path)),
@@ -1105,7 +1106,7 @@
       ...photos.map((p) => p.path),
     ]);
     const urgent = reports.filter((r) => !r.hidden).length;
-    cache.counts = { ...(cache.counts || {}), nights: reports.length + photos.length + captions.length + chatReports.length };
+    cache.counts = { ...(cache.counts || {}), nights: reports.length + photos.length + captions.length + chatReports.length + openPeople.length };
     const html = `<p class="muted small" style="margin:6px 0 18px">Every photo and caption is checked automatically. Clean ones go live on their own, so this only shows what needs you.</p>
 
       <h2 class="qh">Reported${urgent ? ` <span class="badge red">${urgent} still showing</span>` : ''}</h2>
@@ -1152,6 +1153,15 @@
           </div>
         </div>`).join('') : '<p class="muted none">No reports.</p>'}
 
+      <h2 class="qh">Reported people${openPeople.length ? ` <span class="badge red">${openPeople.length} open</span>` : ''}</h2>
+      <p class="muted small">From Report on someone's profile. Look within 24 hours. Done just clears it here; remove their posts above or turn posting off if needed.</p>
+      ${openPeople.length ? openPeople.map((x) => `<div class="admin-row">
+          <span class="badge red">${esc(x.reason)}</span>
+          <p style="margin-top:8px"><b>${esc(x.person_name || 'Someone')}</b>${x.person_username ? ` <span class="muted">@${esc(x.person_username)}</span>` : ''}${x.open_reports > 1 ? ` <span class="muted">${x.open_reports} open reports</span>` : ''}</p>
+          <p class="meta">Reported by ${esc(x.reporter_name || 'someone')}, ${esc(ago(new Date(x.created_at)))}</p>
+          <div class="row wrap" style="margin-top:12px"><button class="btn quiet slim" data-pdone="${x.id}">Done</button></div>
+        </div>`).join('') : '<p class="muted none">No reports.</p>'}
+
       <h2 class="qh">Posting paused</h2>
       <p class="muted small">After 3 removals someone can't post until you turn it back on.</p>
       ${paused.length ? paused.map((u) => `<div class="admin-row row" style="justify-content:space-between;align-items:center">
@@ -1176,6 +1186,7 @@
     act('data-hdel', 'Remove this photo? The poster gets a strike.', async (id) => dropFiles([await rpc('social_admin_photo', { p_id: Number(id), p_keep: false })]), 'Removed');
     act('data-ckeep', null, (id) => rpc('chat_admin_message', { p_message: Number(id), p_keep: true }), 'Kept. It shows again.');
     act('data-cdel', 'Remove this message?', (id) => rpc('chat_admin_message', { p_message: Number(id), p_keep: false }), 'Removed');
+    act('data-pdone', null, (id) => rpc('admin_person_report_done', { p_id: id }), 'Marked done');
     act('data-unpause', null, (id) => rpc('social_admin_unpause', { p_user: id }), 'Posting is back on');
   }
 
