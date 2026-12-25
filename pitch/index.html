@@ -571,11 +571,11 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
     $('deal').blur(); came = 0; checked = false; passAt = 0; step = 'lock'; dropEnd = Date.now() + hours * 36e5;
     mySends.unshift({ t: deal(), came: 0 }); mySends.length = Math.min(mySends.length, 2); drawDrops();
     $('came').textContent = 0; $('liveDeal').textContent = deal(); $('tally').textContent = 0; $('hint').textContent = '';
-    drawScreen(); $('drop').classList.add('sent'); sound('tap.mp3'); City.send();
+    drawScreen(); $('drop').classList.add('sent'); sound('buzz.mp3'); City.send();
     const t0 = performance.now() + 450, roll = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / 2300)); $('tally').textContent = Math.round(REACH * (1 - (1 - k) ** 2)).toLocaleString(); if (k < 1 && $('drop').classList.contains('sent')) requestAnimationFrame(roll); };
     if (calm) $('tally').textContent = REACH.toLocaleString(); else requestAnimationFrame(roll);
     later(1150, () => $('drop').classList.add('landed')); // the number makes room for the phone
-    later(1950, () => { $('note')?.classList.add('in'); document.querySelector('.guest .phone').classList.add('buzz'); if (tab === 'drop' && !$('dash').hidden) sound('tap.mp3'); $('hint').textContent = 'Tap the message'; });
+    later(1950, () => { $('note')?.classList.add('in'); document.querySelector('.guest .phone').classList.add('buzz'); if (tab === 'drop' && !$('dash').hidden) sound('buzz.mp3'); $('hint').textContent = 'Tap the message'; });
   };
   // Someone arrives: the count goes up, here and on Numbers.
   function arrive() { if (came >= 24) return; came++; $('came').textContent = came; $('came').classList.remove('hit'); void $('came').offsetWidth; $('came').classList.add('hit'); if (mySends[0]) mySends[0].came = came; drawDrops(); }
@@ -593,7 +593,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
         ? `<div class="sheet"><div class="title" style="font-size:${size(n, ANTON, 86, 14.5)}cqw">${n.map(esc).join('<br>')}</div><div class="sub">${esc(place.a ? place.a + ', ' : '')}0.8 mi away</div><div class="flash" id="use"><span class="tag">FLASH DEAL</span><h2>${esc(deal())}</h2><p>Dine in. One per table.</p><div class="count" id="gcount">${left()}</div><button class="tap">Use it now</button></div></div>`
         : `<div class="sheet"><div class="pass"><div class="pn">${esc(place.n)}</div><h2>${esc(deal())}</h2><div class="code">${CODE}</div><div class="tick"><i></i><span id="tick"></span></div></div><p class="server">Show this to your server<small id="good"></small></p></div>`;
     if ($('note')) $('note').onclick = () => { step = 'deal'; drawScreen(); $('hint').textContent = 'Now use it'; };
-    if ($('use')) $('use').onclick = () => { step = 'pass'; passAt = Date.now(); checked = false; drawScreen(); arrive(); sound('tap.mp3'); $('hint').innerHTML = '<button>Check this pass</button>'; $('hint').firstChild.onclick = () => show('check'); };
+    if ($('use')) $('use').onclick = () => { step = 'pass'; passAt = Date.now(); checked = false; drawScreen(); arrive(); sound('buzz.mp3'); $('hint').innerHTML = '<button>Check this pass</button>'; $('hint').firstChild.onclick = () => show('check'); };
     tick();
   }
   function tick() {
@@ -640,7 +640,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
     if (code.value.length < 4) { $('check').classList.remove('ok', 'no'); return; }
     const real = code.value === CODE && !!passAt, old = real && Date.now() - passAt > 6e5, ok = real && !checked && !old; $('check').classList.toggle('ok', ok); $('check').classList.toggle('no', !ok);
     $('ckTitle').textContent = ok ? "It's real" : old ? 'Ran out' : real ? 'Already checked' : 'Not a real pass'; $('ckLead').textContent = ok ? `Give them: ${mySends[0]?.t ?? ''}` : old ? 'Passes last 10 minutes.' : real ? 'Someone already showed this one.' : 'Look again at the 4 letters.';
-    if (real) checked = true; if (ok) $('fillcode').textContent = 'See your numbers'; code.blur(); if (ok) sound('tap.mp3');
+    if (real) checked = true; if (ok) $('fillcode').textContent = 'See your numbers'; code.blur(); if (ok) sound('buzz.mp3');
   }
   code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); tiles(); verdict(); };
   $('fillcode').onclick = () => { if (!passAt) return show('drop'); if ($('check').classList.contains('ok')) return show('nums'); code.value = CODE; tiles(); verdict(); };
