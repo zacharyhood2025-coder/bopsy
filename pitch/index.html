@@ -161,7 +161,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 .plans { width: 100%; max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
 .plans > div { padding: clamp(15px, 2vw, 24px); border-radius: 24px; background: var(--raised) } .plans h2 { font: 700 18px var(--body) }
 .plans strong { display: block; font: 400 clamp(32px, 4vw, 52px)/1.25 var(--shout) } .plans small { font: 600 16px var(--body); color: var(--muted) }
-.plans p { font-size: 16px; line-height: 1.45; color: var(--muted) } .plans b { color: var(--text) } .plans .pro { box-shadow: 0 0 0 1.5px var(--gold) } .pro strong { color: var(--gold) }
+.plans p { font-size: 16px; line-height: 1.45; color: var(--muted) } .plans b { color: var(--text) } .plans .pro { box-shadow: 0 0 0 1.5px var(--gold) } .pro strong { color: var(--gold) } .plans .year { margin-bottom: 8px } .plans .year b { color: var(--gold) }
 .onphone { display: none; text-decoration: none; align-items: center; justify-content: center; width: 100% }
 
 /* ---------- tall screens: an iPad held upright, and phones ---------- */
@@ -384,7 +384,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
         <a class="btn onphone" id="link" target="_blank" rel="noopener">Claim my place</a>
         <div class="plans">
           <div><h2>Your listing</h2><strong>Free</strong><p>Hours, deals, photos, food offers, passes and your numbers. Always free.</p></div>
-          <div class="pro"><h2>Bopsy Pro</h2><strong>$149 <small>/ month</small></strong><p>Drops and a Featured spot. No fee per guest. <b>Drops are free right now.</b></p></div>
+          <div class="pro"><h2>Bopsy Pro</h2><strong>$149 <small>/ month</small></strong><p class="year"><b>or $1,490 / year.</b> Pay for 10 months, get 12.</p><p>Drops and a Featured spot. No fee per guest. <b>Drops are free right now.</b></p></div>
         </div>
         <p class="fine">You pay nothing today. When Pro starts, the first 25 places get 3 months free.</p>
       </div>
@@ -393,9 +393,9 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   </div>
 </div>
 
-<script src="places.js?v=25dfc92ae5"></script>
-<script src="city.js?v=25dfc92ae5"></script>
-<script src="qrcode.js?v=25dfc92ae5"></script>
+<script src="places.js?v=a80710ae1b"></script>
+<script src="city.js?v=a80710ae1b"></script>
+<script src="qrcode.js?v=a80710ae1b"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -665,7 +665,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   chips(); draw(); tick();
   // #place-id opens that place; #place-id--drop (or list, check, nums, claim) opens its dashboard there. Handy for checking.
   Promise.all(['10px Anton', '700 10px Sora'].map((f) => document.fonts.load(f))).catch(() => 0).then(() => { const [id, t] = decodeURIComponent(location.hash.slice(1)).split('--'); const p = PLACES.find((x) => x.id === id); if (p) { open(p); if (t) dash(t); } });
-  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=25dfc92ae5').catch(() => 0);
+  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=a80710ae1b').catch(() => 0);
 }
 </script>
 </body>
