@@ -393,9 +393,9 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   </div>
 </div>
 
-<script src="places.js"></script>
-<script src="city.js"></script>
-<script src="qrcode.js"></script>
+<script src="places.js?v=25dfc92ae5"></script>
+<script src="city.js?v=25dfc92ae5"></script>
+<script src="qrcode.js?v=25dfc92ae5"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -665,7 +665,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   chips(); draw(); tick();
   // #place-id opens that place; #place-id--drop (or list, check, nums, claim) opens its dashboard there. Handy for checking.
   Promise.all(['10px Anton', '700 10px Sora'].map((f) => document.fonts.load(f))).catch(() => 0).then(() => { const [id, t] = decodeURIComponent(location.hash.slice(1)).split('--'); const p = PLACES.find((x) => x.id === id); if (p) { open(p); if (t) dash(t); } });
-  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => 0);
+  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=25dfc92ae5').catch(() => 0);
 }
 </script>
 </body>
