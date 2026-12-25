@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bopsy restaurant demo</title>
+<meta name="claude:search" content="A hands-on demo of the Bopsy restaurant dashboard for showing a restaurant or bar owner how the happy hour app works. Pick a place, see its card in the app, then tap around its dashboard: send a pretend flash deal to phones nearby, edit the listing, check a pass, see sample numbers and claim the place. Dark neon look, made for iPad and phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140E0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bopsy demo">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face { font-family: Anton; src: url(fonts/Anton.ttf); font-display: block }
+@font-face { font-family: Sora; font-weight: 400; src: url(fonts/Sora-400.ttf); font-display: block }
+@font-face { font-family: Sora; font-weight: 600; src: url(fonts/Sora-600.ttf); font-display: block }
+@font-face { font-family: Sora; font-weight: 700; src: url(fonts/Sora-700.ttf); font-display: block }
+@font-face { font-family: Comfortaa; font-weight: 700; src: url(fonts/Comfortaa.ttf); font-display: block }
+:root {
+  color-scheme: dark;
+  --night: #140E0D; --raised: #1F1715; --raised2: #2A201E; --line: #3A2C2A; --text: #F7F1EE; --muted: #B3A29D;
+  --red: #FF5A4E; --gold: #F2B33D; --gold-light: #FFE3A8; --ink: #1A0D0B;
+  --shout: Anton, Impact, sans-serif; --body: Sora, -apple-system, system-ui, sans-serif;
+  --gx: clamp(22px, 5vw, 76px);
+  --top: calc(env(safe-area-inset-top) + 64px); --bot: calc(env(safe-area-inset-bottom) + 84px);
+}
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent }
+[hidden] { display: none !important }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--text); overscroll-behavior: none }
+body { font: 17px/1.5 var(--body); -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100% }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; transition: transform .16s }
+button:active { transform: scale(.96) }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+h1, h2, p, ul { margin: 0; padding: 0 }
+h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-transform: uppercase; letter-spacing: .3px; text-wrap: balance }
+.lead { font-size: clamp(17px, 1.9vw, 23px); line-height: 1.45; color: var(--muted); max-width: 30em; text-wrap: pretty }
+.fine { font-size: 14px; line-height: 1.45; color: var(--muted) }
+.btn { min-height: 62px; padding: 0 30px; border-radius: 20px; background: var(--red); color: var(--ink); font-weight: 700; font-size: 20px; box-shadow: 0 0 34px rgba(255,90,78,.38) }
+.btn.ghost { background: none; color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold) }
+
+/* ---------- who are we visiting ---------- */
+#pick { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 22px; padding: calc(env(safe-area-inset-top) + clamp(26px, 6vh, 64px)) var(--gx) 0;
+  background: radial-gradient(70% 55% at 85% 0%, rgba(255,90,78,.2), transparent 70%), var(--night) }
+#pick > * { width: 100%; max-width: 980px; margin-inline: auto }
+#pick h1 { font-size: clamp(44px, 7vw, 88px) }
+#q { min-height: 66px; padding: 0 24px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--raised); font-size: 20px; font-weight: 600; outline: none; -webkit-user-select: text; user-select: text }
+#q:focus { border-color: var(--red) }
+#q::placeholder { color: var(--muted); font-weight: 400 }
+#results { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; align-content: start }
+#results h2 { grid-column: 1 / -1; font: 700 16px var(--body); color: var(--muted); margin-top: 8px }
+.place { text-align: left; padding: 16px 20px; border-radius: 18px; background: var(--raised); display: block }
+.place b { display: block; font-size: 18px; line-height: 1.3 }
+.place span { color: var(--muted); font-size: 15px }
+.place.own { box-shadow: inset 0 0 0 1.5px var(--gold) }
+
+/* ---------- the five screens ---------- */
+#deck { position: fixed; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none }
+#deck::-webkit-scrollbar { display: none }
+.slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; overflow: hidden; padding: var(--top) var(--gx) var(--bot);
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); grid-template-rows: minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: center }
+.slide::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(52% 70% at 76% 48%, rgba(255,90,78,.24), transparent 72%) }
+.slide.warm::before { background: radial-gradient(52% 70% at 76% 48%, rgba(242,179,61,.2), transparent 72%) }
+.say { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(14px, 2.6vh, 26px) }
+.show { height: 100%; min-height: 0; display: grid; place-items: center; container-type: size }
+
+.bar { position: fixed; z-index: 3; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gx); pointer-events: none }
+.bar > * { pointer-events: auto }
+#head { top: calc(env(safe-area-inset-top) + 14px) }
+#foot { bottom: calc(env(safe-area-inset-bottom) + 18px) }
+.home { font: 700 25px/1 Comfortaa, var(--body); color: #FFD2CD; text-shadow: 0 0 12px var(--red), 0 0 26px rgba(255,90,78,.7); min-height: 44px }
+.bar .who { color: var(--muted); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 20px }
+#dots { display: flex }
+#dots button { width: 44px; height: 44px; display: grid; place-items: center }
+#dots i { width: 9px; height: 9px; border-radius: 9px; background: rgba(247,241,238,.3); transition: width .3s, background .3s }
+#dots [aria-current] i { width: 26px; background: var(--red) }
+.go { height: 54px; min-width: 54px; padding: 0 24px; border-radius: 27px; background: var(--raised2); font-weight: 700; font-size: 17px }
+.go[disabled] { visibility: hidden }
+
+/* ---------- a phone; everything inside is sized by its width (cqw) ---------- */
+.phone { --ar: .487; --pw: min(100cqw, 100cqh * var(--ar), 400px); width: var(--pw); aspect-ratio: var(--ar); border-radius: calc(var(--pw) * .135); padding: calc(var(--pw) * .024);
+  background: linear-gradient(145deg, #5b4a46, #221816 32%, #2e2220 70%, #63504b); box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 70px rgba(255,90,78,.16) }
+.glass { container-type: inline-size; position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--pw) * .114); background: var(--night) }
+.isle { position: absolute; z-index: 4; top: 2.6cqw; left: 35%; width: 30%; height: 8.4cqw; border-radius: 9cqw; background: #000 }
+.clock { position: absolute; z-index: 4; top: 3.8cqw; left: 9.5cqw; font: 600 4.3cqw/1.4 var(--body) }
+
+.cats { position: absolute; top: 17cqw; left: 5cqw; display: flex; gap: 5.2cqw; font: 400 7.2cqw/1.2 var(--shout); color: rgba(247,241,238,.35); white-space: nowrap; z-index: 2 }
+.cats b { font-weight: 400; color: var(--red); text-shadow: 0 0 3cqw var(--red) }
+.pic { position: absolute; top: 28cqw; left: 0; width: 100%; height: 104cqw; background-size: auto 100%; background-position: -106cqw 0; background-repeat: no-repeat }
+.pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(20,14,13,.92), rgba(20,14,13,.75) 11%, transparent 25%, transparent 45%, rgba(20,14,13,.86) 88%, var(--night)), linear-gradient(90deg, transparent 80%, var(--night)) }
+.when { position: absolute; z-index: 2; top: 32cqw; right: 6cqw; font: 400 6cqw/1.2 var(--shout); color: var(--gold); text-transform: uppercase }
+.card { position: absolute; z-index: 2; left: 6.5cqw; right: 6.5cqw; bottom: 33cqw }
+.name { font-family: var(--shout); color: var(--red); line-height: 1.06; text-shadow: 0 0 5cqw rgba(255,90,78,.75); white-space: nowrap }
+.deal { font-weight: 700; line-height: 1.18; margin-top: 2.6cqw; white-space: nowrap; letter-spacing: -.02em }
+.hood { color: var(--muted); font-size: 4cqw; margin-top: 2.4cqw }
+.pips { position: absolute; bottom: 25cqw; left: 0; right: 0; display: flex; gap: 1.8cqw; justify-content: center }
+.pips i { width: 1.8cqw; height: 1.8cqw; border-radius: 2cqw; background: rgba(247,241,238,.28) } .pips i:first-child { width: 6cqw; background: var(--text) }
+.tabs { position: absolute; bottom: 4.5cqw; left: 5cqw; right: 5cqw; height: 16cqw; border-radius: 9cqw; background: #211917; box-shadow: inset 0 0 0 1px #37292670; display: flex; align-items: center; justify-content: space-around; padding: 0 1.4cqw; font: 600 2.9cqw var(--body) }
+.tabs span { flex: 1; text-align: center; padding: 2cqw 0 1.7cqw; border-radius: 7cqw } .tabs span:first-child { background: #3b2f2d; color: var(--red) }
+.tabs svg { display: block; width: 6cqw; height: 6cqw; margin: 0 auto .7cqw; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
+
+/* lock screen */
+.lock { position: absolute; inset: 0; background: radial-gradient(90% 45% at 50% 0%, rgba(255,90,78,.42), transparent 75%), radial-gradient(80% 40% at 90% 100%, rgba(242,179,61,.22), transparent 70%), #1a1110 }
+.lock .day { position: absolute; top: 22cqw; width: 100%; text-align: center; font: 600 5cqw var(--body); opacity: .85 }
+.lock .big { position: absolute; top: 27cqw; width: 100%; text-align: center; font: 600 24cqw/1.15 var(--body); letter-spacing: -.04em }
+.note { position: absolute; left: 3.6cqw; right: 3.6cqw; top: 64cqw; width: auto; text-align: left; padding: 4.6cqw 4.2cqw; border-radius: 6.4cqw; background: rgba(240,232,229,.93); color: #1b1312; display: flex; gap: 3cqw; opacity: 0; transform: translateY(-14cqw) scale(.92) }
+.note img { width: 12cqw; height: 12cqw; border-radius: 2.6cqw; flex: none }
+.note div { flex: 1; font-size: 4.6cqw; line-height: 1.36 } .note div { overflow-wrap: anywhere } .note b { display: block; font-size: 4.8cqw }
+.note small { float: right; font-size: 3.4cqw; color: #7a6d69; margin-left: 2cqw }
+.sent .note { opacity: 1; transform: none; transition: opacity .3s .35s, transform .6s .35s cubic-bezier(.2,1.2,.4,1) }
+.sent .phone { animation: buzz .42s .35s linear }
+@keyframes buzz { 0%,100% { transform: none } 15%,45%,75% { transform: translateX(-5px) rotate(-.5deg) } 30%,60%,90% { transform: translateX(5px) rotate(.5deg) } }
+.lock .btns { position: absolute; bottom: 9cqw; left: 11cqw; right: 11cqw; display: flex; justify-content: space-between } .btns i { width: 13cqw; height: 13cqw; border-radius: 13cqw; background: rgba(255,255,255,.13); display: grid; place-items: center } .btns svg { width: 6cqw; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+.hush { position: absolute; top: 72cqw; width: 100%; text-align: center; color: var(--muted); font-size: 4.2cqw; transition: opacity .2s } .sent .hush { opacity: 0 }
+
+.write { width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 14px; padding: clamp(18px, 2.4vw, 26px); border-radius: 28px; background: var(--raised); box-shadow: 0 0 0 1px var(--line) }
+.write label { font-weight: 600; font-size: 15px; color: var(--muted) }
+#deal { width: 100%; min-height: 62px; border: 0; border-radius: 16px; background: var(--raised2); padding: 0 18px; font-weight: 700; font-size: 20px; outline: none; -webkit-user-select: text; user-select: text }
+#deal:focus { box-shadow: 0 0 0 2px var(--red) }
+.chips { display: flex; flex-wrap: wrap; gap: 9px }
+.chips button { min-height: 46px; padding: 0 17px; border-radius: 23px; font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1.5px var(--line) }
+.chips [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--red); color: var(--red) }
+#oops { color: var(--gold); font-weight: 600; font-size: 15px }
+
+/* what the guest opens, then the pass */
+.sheet { position: absolute; inset: 0; padding: 17cqw 6cqw 8cqw; display: flex; flex-direction: column; justify-content: center }
+.sub { color: var(--muted); font-size: 4.2cqw; margin-top: 1cqw } .ways { height: 14cqw; border-radius: 4.6cqw; box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold); font-weight: 700; font-size: 4.7cqw; display: grid; place-items: center; margin-top: 4.5cqw }
+.sheet .title { font-family: var(--shout); line-height: 1.08; white-space: nowrap }
+.flash { margin-top: 5cqw; padding: 5.4cqw; border-radius: 7cqw; background: var(--raised); box-shadow: 0 0 0 1.5px var(--red), 0 0 9cqw rgba(255,90,78,.35) }
+.tag { display: inline-block; font: 400 4.6cqw/1 var(--shout); background: var(--red); color: var(--ink); padding: 1.7cqw 2.6cqw; border-radius: 1.8cqw }
+.flash h2, .pass h2 { font: 700 7cqw/1.22 var(--body); margin-top: 3.6cqw; overflow-wrap: anywhere }
+.flash p { color: var(--muted); font-size: 3.9cqw; margin-top: 1.6cqw }
+.count { font: 400 15cqw/1.2 var(--shout); color: var(--gold); text-shadow: 0 0 5cqw rgba(242,179,61,.5); margin-top: 2cqw; font-variant-numeric: tabular-nums }
+.tap { width: 100%; height: 14.5cqw; border-radius: 4.6cqw; background: var(--red); color: var(--ink); font-weight: 700; font-size: 4.9cqw; margin-top: 3cqw; animation: glow 1.8s infinite ease-in-out }
+@keyframes glow { 50% { box-shadow: 0 0 10cqw rgba(255,90,78,.75) } }
+.pass { position: relative; overflow: hidden; padding: 8cqw 6.4cqw; border-radius: 7.5cqw; background: var(--raised); box-shadow: 0 0 0 2px var(--gold), 0 0 12cqw rgba(242,179,61,.45); animation: pop .5s cubic-bezier(.2,1.3,.4,1) }
+@keyframes pop { from { transform: scale(.8); opacity: 0 } }
+.pass::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 20cqw; left: -30cqw; background: rgba(255,227,168,.15); rotate: 18deg; animation: sweep 2.2s infinite ease-in-out }
+@keyframes sweep { to { left: 115cqw } }
+.pass .pn { font-weight: 700; font-size: 5.6cqw; line-height: 1.25 } .pass h2 { font-weight: 600; font-size: 5.4cqw; color: var(--gold-light); margin-top: 1.6cqw }
+.code { font: 400 21cqw/1.15 var(--shout); letter-spacing: .1em; margin-top: 4cqw }
+.tick { display: flex; align-items: center; gap: 2.4cqw; font-weight: 600; font-size: 4.6cqw; font-variant-numeric: tabular-nums } .tick i { width: 3cqw; height: 3cqw; border-radius: 3cqw; background: var(--red); animation: blink 1.8s infinite }
+@keyframes blink { 50% { opacity: .3 } }
+.server { text-align: center; font-weight: 700; font-size: 5.4cqw; margin-top: 8cqw } .server small { display: block; color: var(--muted); font-weight: 400; font-size: 4cqw; margin-top: 1cqw }
+
+/* what the listing says */
+.says { width: 100%; max-width: 560px; list-style: none; border-top: 1px solid var(--line) }
+.says:empty { display: none }
+.says li {  padding: clamp(9px, 1.5vh, 15px) 0; border-bottom: 1px solid var(--line); font-weight: 600; font-size: clamp(16px, 1.7vw, 20px); line-height: 1.35 }
+.says span { display: block; color: var(--gold); font-size: .84em }
+
+
+/* claim */
+.qr { justify-self: center; width: min(100cqw, 380px, 100cqh - 90px); border-radius: 32px; background: #fff; padding: 7%; box-shadow: 0 0 80px rgba(255,90,78,.45) } .qr svg { display: block; width: 100%; height: auto }
+.scan { text-align: center; font-weight: 700; font-size: 21px; margin-top: 20px }
+.plans { width: 100%; max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.plans > div { padding: clamp(15px, 2vw, 24px); border-radius: 24px; background: var(--raised) } .plans h2 { font: 700 18px var(--body) }
+.plans strong { display: block; font: 400 clamp(32px, 4vw, 52px)/1.25 var(--shout) } .plans small { font: 600 16px var(--body); color: var(--muted) }
+.plans p { font-size: 16px; line-height: 1.45; color: var(--muted) } .plans b { color: var(--text) } .plans .pro { box-shadow: 0 0 0 1.5px var(--gold) } .pro strong { color: var(--gold) }
+.onphone { display: none; text-decoration: none; align-items: center; justify-content: center; width: 100% }
+
+/* ---------- tall screens: an iPad held upright, and phones ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: clamp(16px, 2.6vh, 36px); align-items: stretch }
+  .slide::before { background: radial-gradient(90% 46% at 50% 72%, rgba(255,90,78,.24), transparent 74%) } .slide.warm::before { background: radial-gradient(90% 46% at 50% 72%, rgba(242,179,61,.2), transparent 74%) }
+  h1 { font-size: clamp(42px, min(12.4vw, 7.4vh), 112px) }
+  .write, .says, .plans { max-width: none } 
+  .phone { --ar: .56 }  .lock .btns { bottom: 6cqw } .sheet { padding: 13cqw 6cqw 5cqw }
+}
+@media (max-width: 600px) {
+  :root { --top: calc(env(safe-area-inset-top) + 60px); --bot: calc(env(safe-area-inset-bottom) + 78px) }
+  .say { gap: 11px } .lead { font-size: 16px } .btn { width: 100%; font-size: 19px; min-height: 58px }
+  #place .says { display: none }
+  .write { padding: 18px; gap: 12px } .chips button { min-height: 44px; padding: 0 14px; font-size: 15px } #deal { font-size: 18px }
+  .show { place-items: center } .week { height: 23vh }
+  #claim { grid-template-rows: auto minmax(0, 1fr); overflow-y: auto } #claim .show { display: none } .onphone { display: flex }
+.go { padding: 0 20px }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) { h1 { font-size: clamp(38px, 12vh, 64px) } .lead { font-size: 16px } :root { --top: 56px; --bot: 70px } .says li:nth-child(n+3), #claim .fine { display: none } .write { padding: 14px; gap: 8px } .btn, #deal { min-height: 46px } .chips button { min-height: 38px } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+/* ---------- the billboard, shared ---------- */
+.bb { position: absolute; inset: 0 } .track { position: absolute; inset: 0; display: flex; transition: transform .7s cubic-bezier(.3,.9,.3,1) } .track .bb { position: relative; inset: auto; flex: 0 0 100%; height: 100% }
+#pips i { width: 1.8cqw; background: rgba(247,241,238,.28); transition: width .4s } #pips i.on { width: 6cqw; background: var(--text) }
+
+/* ---------- the dashboard ---------- */
+#dash { position: fixed; inset: 0; z-index: 4; background: var(--night); display: grid; grid-template-columns: calc(108px + env(safe-area-inset-left)) minmax(0, 1fr) }
+#rail { background: #1a1210; padding: calc(env(safe-area-inset-top) + 16px) 10px calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 10px); display: flex; flex-direction: column; gap: 8px; z-index: 3 }
+#rail .home { margin-bottom: 14px; font-size: 22px }
+#rail [data-tab] { min-height: 78px; border-radius: 20px; font-weight: 600; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px }
+#rail svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
+#rail [aria-current] { background: var(--red); color: var(--ink); box-shadow: 0 0 30px rgba(255,90,78,.4) } #rail .gold { margin-top: auto; color: var(--gold) } #rail .gold[aria-current] { background: var(--gold); color: var(--ink); box-shadow: 0 0 30px rgba(242,179,61,.4) }
+#stage { position: relative; overflow: hidden }
+.dtop { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top) + 18px); left: 32px; right: 32px; display: flex; justify-content: space-between; align-items: center; gap: 14px; pointer-events: none } .dtop b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.dtop .home { display: none; pointer-events: auto; font-size: 21px } .dtop b { flex: 1 } .egg i { font-style: normal } .egg { flex: none; display: block; white-space: nowrap; padding: 6px 12px; border-radius: 9px; background: rgba(242,179,61,.16); color: var(--gold-light); font-weight: 600; font-size: 13.5px }
+.tab { position: absolute; inset: 0; padding: calc(env(safe-area-inset-top) + 72px) 32px calc(env(safe-area-inset-bottom) + 28px); visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s } .tab.up { visibility: visible; opacity: 1 }
+.tab h1 { font-size: clamp(44px, min(6.6vw, 11vh), 92px) }
+
+/* send */
+#city { position: absolute; inset: 0; width: 100%; height: 100% }
+.sign { position: absolute; z-index: 1; translate: -50% -100%; text-align: center; font: 400 40px/1.05 var(--shout); color: #FFD9D4; text-shadow: 0 0 5px var(--red), 0 0 14px var(--red), 0 0 34px var(--red), 0 2px 14px rgba(20,14,13,.9); pointer-events: none; padding: 10px; white-space: nowrap }
+.col { position: absolute; z-index: 2; left: 32px; top: calc(env(safe-area-inset-top) + 78px); width: min(33%, 372px) }
+#drop .write { background: none; box-shadow: none; padding: 0; gap: 15px; max-width: none } #drop .write h1 { font-size: clamp(46px, min(6.2vw, 10vh), 84px) } #drop .lead { font-size: 18px; color: var(--text) }
+#drop .chips button { background: rgba(31,23,21,.86) } #deal { background: rgba(42,32,30,.94); box-shadow: 0 0 0 1px var(--line) }
+#drop .write, .live, #send { transition: opacity .35s, transform .45s cubic-bezier(.3,.9,.3,1), visibility .35s }
+.live { position: absolute; top: 0; left: 0; right: 0; padding: 24px; border-radius: 28px; background: rgba(31,23,21,.93); box-shadow: 0 0 0 1.5px var(--gold), 0 0 50px rgba(242,179,61,.22); display: grid; gap: 14px; opacity: 0; visibility: hidden; transform: translateY(26px) }
+.on { display: flex; align-items: center; gap: 9px; color: var(--red); font-weight: 700 } .on i { width: 11px; height: 11px; border-radius: 9px; background: var(--red); box-shadow: 0 0 12px var(--red); animation: blink 1.4s infinite }
+.live h2 { font: 700 23px/1.25 var(--body); overflow-wrap: anywhere } .two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px } .two strong { display: block; font: 400 47px/1.15 var(--shout); font-variant-numeric: tabular-nums } .two span { font-size: 15px; color: var(--muted) } #count { color: var(--gold) }
+#came.hit { animation: hit .45s } @keyframes hit { 30% { transform: scale(1.3); color: var(--gold) } }
+#send { position: absolute; z-index: 2; left: 53%; bottom: calc(env(safe-area-inset-bottom) + 62px); width: 196px; height: 196px; margin-left: -98px; border-radius: 50%; color: var(--ink); background: radial-gradient(circle at 50% 28%, #FF8A7F, var(--red) 58%, #E8392C); box-shadow: 0 0 0 9px rgba(20,14,13,.75), 0 0 0 12px var(--red), 0 0 90px 12px rgba(255,90,78,.6), inset 0 -9px 18px rgba(120,10,0,.32); animation: ready 2.1s infinite ease-in-out }
+#send b { display: block; font: 400 63px/1.02 var(--shout); letter-spacing: 1px } #send span { font-weight: 700; font-size: 15px } #send:active { transform: scale(.88) }
+@keyframes ready { 50% { box-shadow: 0 0 0 9px rgba(20,14,13,.75), 0 0 0 15px var(--red), 0 0 130px 30px rgba(255,90,78,.75), inset 0 -9px 18px rgba(120,10,0,.32) } }
+.safe { position: absolute; z-index: 2; left: 53%; translate: -50%; bottom: calc(env(safe-area-inset-bottom) + 16px); font-weight: 600; font-size: 14.5px; color: var(--gold-light); white-space: nowrap; text-shadow: 0 1px 8px #140E0D } .sent .safe { visibility: hidden }
+.peek { display: flex; gap: 12px; align-items: center; padding: 13px 15px; border-radius: 20px; background: rgba(240,232,229,.94); color: #1b1312 } .peek img { width: 42px; height: 42px; border-radius: 10px; flex: none } .peek div { flex: 1; font-size: 14.5px; line-height: 1.36; overflow-wrap: anywhere } .peek b { display: block; font-size: 15px } .peek small { float: right; color: #7a6d69; margin-left: 8px }
+@media (max-height: 730px) and (min-aspect-ratio: 1/1) { .peek { display: none } }
+.shake { animation: buzz .42s linear }
+.tally { position: absolute; z-index: 2; left: 53%; translate: -50%; top: calc(env(safe-area-inset-top) + 62px); text-align: center; opacity: 0; pointer-events: none; transform: scale(.6) } .tally strong { display: block; font: 400 clamp(96px, 13vw, 168px)/1.08 var(--shout); font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(255,227,168,.75), 0 0 60px var(--red) } .tally span { font-weight: 700; font-size: 22px }
+.flashout { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(circle at 53% 58%, rgba(255,240,225,.95), rgba(255,90,78,.6) 34%, transparent 74%) }
+.guest { position: absolute; z-index: 2; right: 32px; top: calc(env(safe-area-inset-top) + 70px); bottom: 18px; width: 32%; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transform: translateX(130%); transition: transform .75s cubic-bezier(.2,1.05,.3,1) } .guest .phone { --pw: min(100cqw, (100cqh - 44px) * var(--ar), 350px); flex: none }
+.hint { height: 32px; font-weight: 700; font-size: 17px; color: var(--gold-light); white-space: nowrap } .hint button { color: var(--gold); min-height: 44px; margin-top: -6px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px }
+.tiny { position: absolute; z-index: 1; left: 32px; bottom: calc(env(safe-area-inset-bottom) + 12px); font-size: 12.5px; max-width: 220px }
+.sent .write { opacity: 0; visibility: hidden; transform: translateY(-26px) } .sent .live { opacity: 1; visibility: visible; transform: none; transition-delay: 1.5s } .sent #send { pointer-events: none; opacity: 0; visibility: hidden; transform: scale(1.7); animation: none }
+.sent .tally { opacity: 1; transform: none; transition: opacity .3s .35s, transform .6s .35s cubic-bezier(.2,1.5,.4,1) } .sent .flashout { animation: flashout .9s ease-out } @keyframes flashout { 12% { opacity: .62 } 100% { opacity: 0 } }
+.landed .tally { transform: scale(.74); transform-origin: 50% 0; transition: transform .6s cubic-bezier(.3,.9,.3,1) !important }
+.sent .guest { transform: none; transition-delay: 1.1s } .sent .phone.buzz { animation: buzz .5s linear 2 }
+#screen { position: absolute; inset: 0 } .note.in { opacity: 1; transform: none; transition: opacity .25s, transform .6s cubic-bezier(.2,1.3,.4,1) }
+
+/* listing */
+#list, #claim { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); grid-template-rows: minmax(0, 1fr); gap: 36px; align-items: center } #list .write { max-width: none } #list .say, #claim .say { gap: 16px }
+#lh, select { width: 100%; min-height: 56px; border: 0; border-radius: 16px; background: var(--raised2); padding: 0 16px; font-weight: 700; font-size: 18px; color: var(--text); outline: none; -webkit-user-select: text; user-select: text; appearance: none } #lh:focus, select:focus { box-shadow: 0 0 0 2px var(--red) }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px } .days button { height: 50px; border-radius: 14px; background: var(--raised2); font-weight: 700; color: var(--muted) } .days [aria-pressed=true] { background: var(--red); color: var(--ink) } .times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .times label { display: block; margin-bottom: 6px }
+#which:empty { display: none } #which { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px } #which button { flex: none }
+
+/* passes */
+.mid { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 20px } .tiles { position: relative; display: grid; grid-template-columns: repeat(4, clamp(68px, 13vw, 142px)); gap: clamp(8px, 1.5vw, 18px); margin: 12px 0 } .tiles input { position: absolute; inset: 0; opacity: 0; font-size: 20px; width: 100% }
+.tiles i { aspect-ratio: .82; border-radius: 24px; background: var(--raised); box-shadow: inset 0 0 0 2px var(--line); display: grid; place-items: center; font: 400 clamp(52px, 9vw, 104px)/1 var(--shout) } .tiles i.next { box-shadow: inset 0 0 0 2.5px var(--red) } #check.ok .tiles i { box-shadow: inset 0 0 0 3px var(--gold), 0 0 46px rgba(242,179,61,.5); color: var(--gold-light) } #check.ok h1 { color: var(--gold); text-shadow: 0 0 40px rgba(242,179,61,.7) } #check.no h1 { color: var(--red) }
+
+.bars { display: grid; gap: clamp(10px, 1.8vh, 18px); margin-top: 24px } .bars div { display: grid; grid-template-columns: clamp(86px, 12vw, 150px) 1fr; align-items: center; gap: 18px } .bars strong { font: 400 clamp(54px, 7.4vw, 96px)/1.05 var(--shout); text-align: right } .bars p { position: relative; height: clamp(54px, 8.6vh, 78px); border-radius: 18px; background: var(--raised); overflow: hidden } .bars i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 18px; background: #55403C; transition: width 1s cubic-bezier(.2,.9,.3,1) } .bars div:last-child i { background: var(--red) } .bars span { position: absolute; left: 20px; top: 50%; translate: 0 -50%; font-weight: 700; font-size: clamp(16px, 1.8vw, 21px); white-space: nowrap; text-shadow: 0 1px 6px rgba(0,0,0,.55) }
+.sub2 { font: 700 21px var(--body); margin: clamp(18px, 3.4vh, 34px) 0 12px } #drops { display: grid; gap: 10px } #drops div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 22px; border-radius: 20px; background: var(--raised) } #drops b { font-size: 18px; line-height: 1.35 } #drops small { display: block; font: 400 15px var(--body); color: var(--muted) } #drops p { flex: none; text-align: right; color: var(--muted); font-size: 14px } #drops strong { display: block; font: 400 34px/1.1 var(--shout); color: var(--text) } #drops .new { box-shadow: 0 0 0 1.5px var(--gold) }
+
+@media (max-aspect-ratio: 1/1) {
+  #dash { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto }
+  #rail { grid-row: 2; flex-direction: row; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px) } #rail .home { display: none } .dtop .home { display: block } #rail [data-tab] { flex: 1; min-height: 62px; font-size: 13px; gap: 4px } #rail .gold { margin: 0 }
+  .col { width: auto; right: 32px } #drop .write h1 { font-size: clamp(42px, 9.4vw, 84px) } #send, .tally, .safe { left: 50% } .landed .tally { transform: none } .flashout { background: radial-gradient(circle at 50% 66%, rgba(255,240,225,.95), rgba(255,90,78,.6) 34%, transparent 74%) }
+  .sent .tally { top: calc(env(safe-area-inset-top) + 56px) } .tally strong { font-size: clamp(84px, 17vw, 150px) }
+  .live { top: clamp(118px, 23vw, 200px); grid-template-columns: 1fr auto; padding: 16px 20px; gap: 6px 18px; align-items: center } .live .on { display: none } .live h2 { font-size: 18px } .live .two { grid-column: 1 } .live .btn { grid-column: 2; grid-row: 1 / 3; width: auto; align-self: center; min-height: 52px; padding: 0 18px; font-size: 16px } .two strong { font-size: 36px }
+  .guest { left: 32px; right: 32px; width: auto; top: auto; bottom: 14px; height: 57%; transform: translateY(115%) } .guest .phone { --ar: .56 }
+  #list, #claim { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 20px; align-items: stretch } #list .phone { --ar: .6 }
+}
+@media (max-width: 600px) {
+  .tab { padding: calc(env(safe-area-inset-top) + 58px) 20px 14px } .dtop { left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 14px) } .dtop b { font-size: 16px } .egg { text-transform: none } .egg i { display: none } .egg::first-letter { text-transform: uppercase } .egg { font-size: 12px }
+  .col, .guest { left: 20px; right: 20px } .col { top: calc(env(safe-area-inset-top) + 56px) } #drop .lead { display: none } #drop .write { gap: 10px } #ideas { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none } #ideas button { flex: none; display: block !important }
+  #send { width: 150px; height: 150px; margin-left: -75px; bottom: 34px } #send b { font-size: 48px } #send span { font-size: 12.5px } .safe { bottom: 6px; font-size: 13px } .peek { display: none } #drop:has(#deal:focus) #send, #drop:has(#deal:focus) .safe { display: none } .tiny { display: none } .tally span { font-size: 17px } .sent .tally { top: calc(env(safe-area-inset-top) + 42px) }
+  .live { top: 122px; padding: 8px 16px; border-radius: 20px } .live h2 { display: none } .two { grid-template-columns: auto auto; gap: 18px } .two strong { font-size: 25px } .two span { font-size: 12.5px } .live .btn { grid-row: 1; font-size: 14px; padding: 0 12px; min-height: 44px } .guest { top: calc(env(safe-area-inset-top) + 252px); bottom: 6px; height: auto; gap: 4px } .guest .phone { --ar: .66 } .hint { font-size: 15px; height: 26px }
+  .tally strong { font-size: 78px } .sheet { padding: 12cqw 6cqw 4cqw } .lock .big { top: 20cqw } .lock .day { top: 15cqw } .note { top: 52cqw }
+  #list .say { gap: 8px } #list .say > .lead, #list label { display: none } #list .write { gap: 9px; padding: 14px } .days { gap: 5px } .days button { height: 44px; font-size: 13px } #lh, select { min-height: 48px; font-size: 16px } #list .btn { min-height: 48px }
+  #claim { overflow-y: auto } #claim .show { display: none } .bars div { grid-template-columns: 76px 1fr; gap: 12px } .bars span { left: 14px; font-size: 15px } #drops div { padding: 12px 16px } #drops b { font-size: 16px }
+}
+</style>
+</head>
+<body>
+
+<section id="pick" aria-label="Pick a place">
+  <h1>Who are you visiting?</h1>
+  <input id="q" type="search" placeholder="Restaurant or bar name" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Restaurant or bar name">
+  <div id="results"></div>
+</section>
+
+<main id="deck" tabindex="-1">
+  <section class="slide" id="what" aria-label="What Bopsy is">
+    <div class="say">
+      <h1>The happy hour app</h1>
+      <p class="lead">People open Bopsy to see which happy hours are on near them, then swipe until one looks good.</p>
+      <p class="fine" id="whatFine"></p>
+    </div>
+    <div class="show"><div class="phone"><div class="glass">
+      <span class="clock" data-clock></span><span class="isle"></span>
+      <div class="cats"><b>TOP</b><span>FOOD</span><span>BEER</span><span>WINE</span><span>COCKTAILS</span></div>
+      <div class="track" id="track"></div><div class="pips" id="pips"></div><div class="tabs"></div>
+    </div></div></div>
+  </section>
+  <section class="slide" id="place" aria-label="Your place on Bopsy">
+    <div class="say">
+      <h1>This is you</h1>
+      <p class="lead" id="placeLead"></p>
+      <ul class="says" id="says"></ul>
+      <button class="btn" id="enter">Try your dashboard</button>
+      <p class="fine" id="placeFine"></p>
+    </div>
+    <div class="show"><div class="phone"><div class="glass">
+      <span class="clock" data-clock></span><span class="isle"></span>
+      <div class="cats"><b>TOP</b><span>FOOD</span><span>BEER</span><span>WINE</span><span>COCKTAILS</span></div>
+      <div class="bb" id="mine"></div><div class="pips"><i></i><i></i><i></i><i></i><i></i></div><div class="tabs"></div>
+    </div></div></div>
+  </section>
+</main>
+<header class="bar" id="head"><button class="home">bopsy</button><span class="who"></span></header>
+<footer class="bar" id="foot"><button class="go" id="prev">Back</button><div id="dots"></div><button class="go" id="next">Next</button></footer>
+
+<div id="dash" hidden>
+  <nav id="rail" aria-label="Dashboard">
+    <button class="home">bopsy</button>
+    <button data-tab="drop"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Send</button>
+    <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>Listing</button>
+    <button data-tab="check"><svg viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM8 12l3 3 5-6"/></svg>Passes</button>
+    <button data-tab="nums"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Numbers</button>
+    <button data-tab="claim" class="gold"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8z"/></svg>Claim</button>
+  </nav>
+  <div id="stage">
+    <div class="dtop"><button class="home">bopsy</button><b class="who"></b><span class="egg"><i>Practice, </i>example numbers</span></div>
+
+    <section class="tab" id="drop">
+      <canvas id="city" aria-hidden="true"></canvas>
+      <div class="flashout" aria-hidden="true"></div>
+      <div class="sign" id="sign"></div>
+      <div class="tally" role="status"><strong id="tally">0</strong><span>phones just buzzed</span></div>
+      <div class="col">
+        <div class="write">
+          <h1>Fill your tables</h1>
+          <p class="lead">Write a deal, hit send, and phones near you buzz. That's a Drop.</p>
+          <input id="deal" maxlength="60" autocomplete="off" aria-label="The deal">
+          <div class="chips" id="ideas"></div>
+          <div class="chips" id="hours" role="group" aria-label="How long"></div>
+          <p id="oops" role="alert" hidden></p>
+          <div class="peek"><img src="icon-180.png" alt=""><div><small>now</small><b id="peekT"></b><span id="peekB"></span></div></div>
+        </div>
+        <div class="live">
+          <div class="on"><i></i>Live now</div>
+          <h2 id="liveDeal"></h2>
+          <div class="two"><div><strong id="count"></strong><span>left</span></div><div><strong id="came">0</strong><span>came in</span></div></div>
+          <button class="btn ghost" id="again">Send another</button>
+        </div>
+      </div>
+      <button id="send"><b>SEND</b><span>to 1,240 phones</span></button>
+      <p class="safe">Practice. Nobody really gets this.</p>
+      <div class="guest"><div class="phone"><div class="glass"><span class="clock" data-clock></span><span class="isle"></span><div id="screen"></div></div></div><p class="hint" id="hint"></p></div>
+      <p class="fine tiny">The lights are a drawing. Bopsy never shows where anyone is.</p>
+    </section>
+
+    <section class="tab" id="list">
+      <div class="say">
+        <h1>Your listing</h1>
+        <p class="lead">Change anything. Watch the phone.</p>
+        <div class="write">
+          <div class="chips" id="which"></div>
+          <label for="lh">The deal</label><input id="lh" maxlength="60" autocomplete="off" placeholder="$5 sliders">
+          <label>Days</label><div class="days" id="ld"></div>
+          <div class="times"><div><label for="ls">From</label><select id="ls"></select></div><div><label for="le">To</label><select id="le"></select></div></div>
+          <button class="btn" id="save">Save</button>
+        </div>
+      </div>
+      <div class="show"><div class="phone"><div class="glass">
+        <span class="clock" data-clock></span><span class="isle"></span>
+        <div class="cats"><b>TOP</b><span>FOOD</span><span>BEER</span><span>WINE</span><span>COCKTAILS</span></div>
+        <div class="bb" id="edit"></div><div class="pips"><i></i><i></i><i></i><i></i><i></i></div><div class="tabs"></div>
+      </div></div></div>
+    </section>
+
+    <section class="tab" id="check">
+      <div class="mid">
+        <h1 id="ckTitle">Check a pass</h1>
+        <p class="lead" id="ckLead">Type the 4 letters on the guest's phone.</p>
+        <label class="tiles"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Pass code"><i></i><i></i><i></i><i></i></label>
+        <button class="btn ghost" id="fillcode"></button>
+        <p class="fine">Busy? Staff can just look. A real pass has a moving clock.</p>
+      </div>
+    </section>
+
+    <section class="tab" id="nums">
+      <h1>Example week</h1>
+      <div class="bars" id="bars"></div>
+      <h2 class="sub2">Your Drops</h2>
+      <div id="drops"></div>
+    </section>
+
+    <section class="tab" id="claim">
+      <div class="say">
+        <h1>Claim it free</h1>
+        <p class="lead">It's quick. We check that you work there, then this dashboard is yours.</p>
+        <a class="btn onphone" id="link" target="_blank" rel="noopener">Claim my place</a>
+        <div class="plans">
+          <div><h2>Your listing</h2><strong>Free</strong><p>Hours, deals, photos, food offers, passes and your numbers. Always free.</p></div>
+          <div class="pro"><h2>Bopsy Pro</h2><strong>$149 <small>/ month</small></strong><p>Drops and a Featured spot. No fee per guest. <b>Drops are free right now.</b></p></div>
+        </div>
+        <p class="fine">You pay nothing today. When Pro starts, the first 25 places get 3 months free.</p>
+      </div>
+      <div class="show"><div><div class="qr" id="qr"></div><p class="scan">Point your phone's camera here</p></div></div>
+    </section>
+  </div>
+</div>
+
+<script src="places.js"></script>
+<script src="city.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const PLACES = window.PLACES, CITIES = window.CITIES;
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const slides = [...document.querySelectorAll('.slide')], deck = $('deck');
+  let place = null, at = 0;
+
+  // ---------- time, the app's way ("6PM", "4:30PM") ----------
+  const clock = (m) => { const h = Math.floor(m / 60) % 24, x = m % 60; return `${h % 12 || 12}${x ? ':' + String(x).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+  const mins = (d) => d.getHours() * 60 + d.getMinutes();
+  const endOf = (w) => (w.e <= w.s ? w.e + 1440 : w.e);
+  const till = (w) => (w.x ? 'close' : clock(w.e));
+  // The happy hour on right now, else the next one this week.
+  // One that names a real deal goes first ("$10 burgers" over "Weekday happy hour"): it's the card worth showing them.
+  const DETAIL = /\$\s?\d|\d\s?%|\d+[- ]?cents?\b|\boff\b|\bhalf\b|\b2[- ]?for[- ]?1\b|\btwo[- ]for[- ]one\b|\bbogo\b|\bbuy one\b|\bfree\b/i;
+  function nextUp(p) {
+    const rich = p.w.filter((w) => DETAIL.test(w.h ?? p.h));
+    return soonest(rich.length ? rich : p.w);
+  }
+  function soonest(ws) {
+    const now = new Date(), m = mins(now), dow = now.getDay();
+    const live = ws.find((w) => (w.d.includes(dow) && w.s <= m && m < endOf(w)) || (w.d.includes((dow + 6) % 7) && m + 1440 < endOf(w)));
+    if (live) return { w: live, on: true, label: `till ${till(live)}` };
+    let best = null;
+    for (let i = 0; i < 8; i++) for (const w of ws) if (w.d.includes((dow + i) % 7) && (i || w.s > m)) { const t = i * 1440 + w.s; if (!best || t < best.t) best = { t, i, w }; }
+    if (!best) return null;
+    const day = best.i === 0 ? '' : best.i === 1 ? 'tomorrow ' : `${DAYS[(dow + best.i) % 7]} `;
+    return { w: best.w, on: false, label: `${day}${clock(best.w.s)} to ${till(best.w)}` };
+  }
+  const dayText = (d) => { // [1,2,3,4,5] -> "Mon to Fri"
+    const s = [...d].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)), run = s.every((x, i) => !i || (x + 6) % 7 === ((s[i - 1] + 6) % 7) + 1);
+    return s.length === 7 ? 'Every day' : run && s.length > 2 ? `${DAYS[s[0]]} to ${DAYS[s.at(-1)]}` : s.map((x) => DAYS[x]).join(', ');
+  };
+
+  // ---------- picture and big letters, the same rules as the app's billboard ----------
+  const WORDS = [['margarita', /\bmarg(arita)?s?\b/i], ['martini', /martini/i], ['mimosa', /mimosa|bloody mar|champagne|prosecco|bubbl|brunch/i], ['whiskey', /whiske?y|bourbon|old fashioned|\brye\b|scotch/i],
+    ['wine', /\bwines?\b|\brosé|\brose\b|cab\b|pinot|chardonnay|sangria/i], ['beer', /beers?\b|draft|pint|brew|lager|\bipa\b|tall boy/i], ['sushi', /sushi|sake|\broll/i], ['taco', /tacos?\b|quesadilla/i],
+    ['burger', /burger|slider/i], ['pizza', /pizza|flatbread/i], ['wings', /\bwings?\b|tenders/i], ['cocktail', /cocktail|spritz|mule|\bwell\b|mixed drink/i]];
+  function artFor(p, w) {
+    if (p.id === 'puttshack-nashville') return 'golf';
+    if (p.id === 'pinewood-social-sobro') return 'bowling';
+    const h = w?.h ?? p.h ?? '', tags = w?.t ?? p.t ?? [];
+    const hit = WORDS.filter(([, re]) => re.test(h)).sort((a, b) => h.search(a[1]) - h.search(b[1]))[0];
+    return hit?.[0] ?? (tags.includes('cocktails') ? 'cocktail' : tags.includes('wine') ? 'wine' : tags.includes('beer') ? 'beer' : 'food');
+  }
+  const pen = document.createElement('canvas').getContext('2d');
+  const em = (t, font) => { pen.font = `${font.weight ?? 400} 100px ${font.family}`; return pen.measureText(t).width / 100; };
+  const ANTON = { family: 'Anton' }, BOLD = { family: 'Sora', weight: 700 };
+  // Splits words into at most n lines, as even as they go; "&" keeps its neighbors together.
+  function lines(text, n) {
+    const raw = text.split(/\s+/).filter(Boolean), units = [];
+    for (let i = 0; i < raw.length; i++) (/^(&|\+|and|-|–)$/i.test(raw[i]) && units.length && raw[i + 1]) ? units.push(`${units.pop()} ${raw[i]} ${raw[++i]}`) : units.push(raw[i]);
+    let best = [units.join(' ')], cost = Infinity;
+    const walk = (from, out) => {
+      if (from === units.length) { const c = Math.max(...out.map((l) => l.length)) + out.length * .6 + out.reduce((s, l, i) => s + (i && out[i - 1].length > l.length ? .4 : 0) + (/\b(the|of|a|at|and|with|for|on)$/i.test(l) ? 2 : 0), 0); if (c < cost) { cost = c; best = out; } return; }
+      if (out.length === n) return;
+      for (let to = from + 1; to <= units.length; to++) walk(to, [...out, units.slice(from, to).join(' ')]);
+    };
+    walk(0, []); return best;
+  }
+  const size = (ls, font, room, max) => Math.min(max, ...ls.map((l) => room / em(l, font)));
+  function bigDeal(h) {
+    const parts = h.split(/,\s*/).slice(0, 2);
+    if (parts.join(', ').length <= 14) return [parts.join(', ')];
+    if (parts.length === 2 && parts.every((p) => p.length <= 26)) return [parts[0] + ',', parts[1]];
+    return lines(parts[0].length > 60 ? h : parts[0], parts[0].length > 34 ? 3 : 2);
+  }
+
+  // ---------- picking a place ----------
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\bthe\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const index = PLACES.map((p) => [p, norm(p.n)]);
+  const row = (p) => `<button class="place" data-id="${esc(p.id)}"><b>${esc(p.n)}</b><span>${esc([p.a, CITIES[p.c]].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '))}</span></button>`;
+  function draw() {
+    const t = norm($('q').value), tight = t.replace(/ /g, '');
+    if (!t) {
+      const town = PLACES.filter((p) => p.c === 'nashville').sort((a, b) => a.n.localeCompare(b.n));
+      $('results').innerHTML = `<h2>Nashville</h2>${town.map(row).join('')}`;
+    } else {
+      const hits = index.filter(([, n]) => n.replace(/ /g, '').includes(tight) || t.split(' ').every((w) => n.split(' ').some((x) => x.startsWith(w))))
+        .sort((a, b) => b[1].startsWith(t) - a[1].startsWith(t) || (b[0].c === 'nashville') - (a[0].c === 'nashville') || a[1].localeCompare(b[1])).slice(0, 40);
+      $('results').innerHTML = hits.map(([p]) => row(p)).join('') + `<button class="place own" data-own><b>${esc($('q').value.trim())}</b><span>Not on Bopsy yet? Show it with this name</span></button>`;
+    }
+    $('results').scrollTop = 0;
+  }
+  $('q').addEventListener('input', draw);
+  $('results').addEventListener('click', (e) => {
+    const b = e.target.closest('.place'); if (!b) return;
+    const p = 'own' in b.dataset ? { id: null, n: $('q').value.trim().slice(0, 40).replace(/(.{24,})\s\S*$/, (m, a) => ($('q').value.trim().length > 40 ? a : m)), a: '', c: '', h: '', i: [], t: ['food'], w: [] } : PLACES.find((x) => x.id === b.dataset.id);
+    $('q').blur(); open(p);
+  });
+
+  // ---------- the screens ----------
+  const label = (p) => (nextUp(p)?.label ?? '');
+  function board(el, p) {
+    const up = nextUp(p), h = up?.w.h ?? p.h, name = lines(p.n.toUpperCase(), 4), deal = h ? bigDeal(h) : ['Your happy hour', 'goes here'];
+    el.innerHTML = `<div class="pic" style="background-image:url(art/${artFor(p, up?.w)}.jpg)"></div><div class="when">${esc(up ? up.label : '')}</div><div class="card"><div class="name" style="font-size:${size(name, ANTON, 85, name.length > 3 ? 14.5 : 18)}cqw">${name.map(esc).join('<br>')}</div><div class="deal" style="font-size:${size(deal, BOLD, 86, 10.5)}cqw">${deal.map(esc).join('<br>')}</div><div class="hood">${esc(p.a)}</div></div>`;
+  }
+  let spin = 0, card = 0;
+  function open(p) {
+    place = p; ideas(); $('pick').hidden = true; $('dash').hidden = true;
+    document.querySelectorAll('.who').forEach((e) => (e.textContent = p.n));
+    // Four other real places from the same town, each with its own picture, then the phone swipes through them.
+    const town = p.c || 'nashville', used = new Set(), others = [];
+    for (const x of [...PLACES.filter((x) => x.c === town && x.a === p.a), ...PLACES.filter((x) => x.c === town)]) {
+      const up = nextUp(x), art = up && artFor(x, up.w);
+      if (others.length < 4 && up && x.id !== p.id && x.n.length < 22 && (!used.has(art) || PLACES.filter((q) => q.c === town).length < 25) && !others.includes(x)) { used.add(art); others.push(x); }
+    }
+    $('track').innerHTML = others.map(() => '<div class="bb"></div>').join(''); others.forEach((x, i) => board($('track').children[i], x));
+    $('pips').innerHTML = others.map(() => '<i></i>').join(''); card = 0; swipe(0);
+    const near = PLACES.filter((x) => x.c === town).length; $('whatFine').textContent = `${near < 25 ? 'Places' : near + ' places'} around ${CITIES[town]}, read from their own websites and menus.`;
+    board($('mine'), p);
+    $('placeLead').textContent = p.id ? 'Your card in the app, right next to everyone else near you.' : "You're not on Bopsy yet. This is how your card would look.";
+    const rows = new Map();
+    for (const w of p.w) { const k = `${w.h ?? p.h}|${clock(w.s)} to ${till(w)}`; rows.set(k, new Set([...(rows.get(k) ?? []), ...w.d])); }
+    $('says').innerHTML = [...rows].sort((x, y) => DETAIL.test(y[0].split('|')[0]) - DETAIL.test(x[0].split('|')[0])).slice(0, 2)
+      .map(([k, d]) => { const [t, time] = k.split('|'); return `<li>${esc(t)}<span>${esc(dayText([...d]))}, ${esc(time)}</span></li>`; }).join('');
+    $('placeFine').textContent = p.id ? 'We read this from your own website or menu. Something off? Fix it yourself, free.' : 'Adding your happy hour is free.';
+    const url = `https://bopsyapp.com/owners/${p.id ? '?claim=' + encodeURIComponent(p.id) : ''}`, q = qrcode(0, 'M');
+    q.addData(url); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); $('link').href = url;
+    mySends = []; checked = false; $('deal').value = IDEAS[0]; hours = 2; unsend(); chips(); loadListing(); drawDrops(); resetCheck();
+    go(0, true);
+  }
+  function swipe(i) { card = i; $('track').style.transform = `translateX(${-100 * i}%)`; [...$('pips').children].forEach((e, k) => e.classList.toggle('on', k === i)); }
+  setInterval(() => { const n = $('track').children.length; if (place && n && at === 0 && $('dash').hidden) swipe((card + 1) % n); }, 2400);
+
+  // ---------- dashboard tabs ----------
+  let tab = '';
+  function show(t) {
+    tab = t; document.querySelectorAll('.tab').forEach((e) => e.classList.toggle('up', e.id === t));
+    document.querySelectorAll('[data-tab]').forEach((b) => (b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    document.querySelectorAll('.bars i').forEach((b) => (b.style.width = t === 'nums' ? b.dataset.w : 0));
+    if (t === 'drop') City.start(); else City.stop();
+    if (t === 'check') resetCheck();
+  }
+  $('rail').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab === 'drop' && tab === 'drop') unsend(); show(b.dataset.tab); });
+  function dash(t) { $('dash').hidden = false; const n = lines(place.n.replace(/\s*\(.*?\)/g, '').toUpperCase(), 2); $('sign').innerHTML = n.map(esc).join('<br>'); $('sign').style.fontSize = `${size(n, ANTON, innerWidth < 1100 ? 200 : 225, innerWidth < 600 ? 26 : 42)}px`; show(t || 'drop'); }
+  $('enter').onclick = () => dash();
+
+  // ---------- writing and sending a Drop ----------
+  const REACH = 1240, CODE = 'K7QM';
+  // The first idea comes from their own deals ("Half off wings").
+  const FOODS = ['wings', 'sliders', 'tacos', 'pizza', 'oysters', 'nachos', 'flatbreads', 'burgers', 'sushi rolls', 'fries', 'pretzels', 'queso'];
+  let IDEAS = [];
+  function ideas() { const t = place.w.flatMap((w) => [w.h, ...(w.i ?? [])]).concat(place.h, place.i).join(' ').toLowerCase(); const f = FOODS.find((x) => t.includes(x.replace(/^sushi /, '').replace(/s$/, ''))); IDEAS = [f ? `Half off ${f}` : 'Half off appetizers', 'Free dessert with any entree']; }
+  // Food that only sounds like a drink ("beer battered fish", "vodka sauce") is taken out before looking for drinks.
+  const DISH = /\b(beer|wine|bourbon|whiske?y|rum|tequila|vodka|ale|cider|champagne)[- ](batter(ed)?|braised|sauce|glazed?|cake|cheese|brined|marinated|mustard|vinegar|vinaigrette|bbq|can chicken)\b|\broot beers?\b|\bginger ales?\b|\bshot glass(es)?\b|\b(soft|fountain) drinks?\b/gi;
+  const DRUNK = /\b(beers?|wines?|cocktails?|margs?|margaritas?|martinis?|shots?|shooters?|drinks?|drafts?|draughts?|pints?|liquors?|vodka|tequila|mezcal|whiske?y|bourbon|scotch|rum|gin|sangria|mimosas?|bellinis?|champagne|prosecco|ros[eé]|seltzers?|ales?|ipas?|lagers?|stouts?|ciders?|booze|alcohol|wells?|daiquiris?|mules?|mojitos?|palomas?|spritz(es)?|old fashioneds?|bloody mary'?s?|sake|soju|pbr|bud light|budweiser|coors|miller lite|michelob|modelo|corona|white claw|truly|high noon|domestics?|tall ?boys?|buckets? of)\b/i;
+  const DRINK = { test: (t) => DRUNK.test(t.replace(DISH, ' ')) };
+  let hours = 2, dropEnd = 0, passAt = 0, step = 'lock', came = 0, mySends = [], checked = false, timers = [];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const later = (ms, f) => timers.push(setTimeout(f, ms));
+  const deal = () => $('deal').value.trim();
+  const ends = () => { const d = new Date(dropEnd); return clock(d.getHours() * 60 + Math.floor(d.getMinutes() / 5) * 5); };
+  function peek() { const e = new Date(Date.now() + hours * 36e5); $('peekT').textContent = place ? `Flash deal at ${place.n}` : ''; $('peekB').textContent = `${deal() || 'Your deal'}. Till ${clock(e.getHours() * 60 + Math.floor(e.getMinutes() / 5) * 5)}, 0.8 mi away.`; }
+  function oops(t) { $('oops').textContent = t; $('oops').hidden = false; $('deal').classList.remove('shake'); void $('deal').offsetWidth; $('deal').classList.add('shake'); }
+  function chips() {
+    peek();
+    $('ideas').innerHTML = IDEAS.map((t) => `<button aria-pressed="${t === $('deal').value}">${esc(t)}</button>`).join('');
+    $('hours').innerHTML = [1, 2, 3].map((n) => `<button data-h="${n}" aria-pressed="${n === hours}">${n} hour${n > 1 ? 's' : ''}</button>`).join('');
+  }
+  $('ideas').onclick = (e) => { const b = e.target.closest('button'); if (b) { $('deal').value = b.textContent; $('oops').hidden = true; chips(); } };
+  $('hours').onclick = (e) => { const b = e.target.closest('button'); if (b) { hours = +b.dataset.h; chips(); } };
+  $('deal').oninput = () => { $('oops').hidden = true; chips(); }; $('deal').onkeydown = (e) => { if (e.key === 'Enter') $('deal').blur(); };
+  const sound = (() => { const a = {}; return (f) => { try { (a[f] ??= new Audio(f)).currentTime = 0; a[f].play().catch(() => 0); } catch {} }; })();
+  function unsend() { timers.forEach(clearTimeout); timers = []; $('drop').classList.remove('sent', 'landed'); document.querySelector('.guest .phone').classList.remove('buzz'); City.reset(); passAt = 0; step = 'lock'; }
+  $('again').onclick = unsend;
+  $('send').onclick = () => {
+    if ($('drop').classList.contains('sent')) return;
+    if ((deal().match(/[a-z]/gi) ?? []).length < 4) return oops('Write your deal first.');
+    if (DRINK.test(deal())) return oops('Drops are for food. Drink specials go on your listing.');
+    $('deal').blur(); came = 0; checked = false; passAt = 0; step = 'lock'; dropEnd = Date.now() + hours * 36e5;
+    mySends.unshift({ t: deal(), came: 0 }); mySends.length = Math.min(mySends.length, 2); drawDrops();
+    $('came').textContent = 0; $('liveDeal').textContent = deal(); $('tally').textContent = 0; $('hint').textContent = '';
+    drawScreen(); $('drop').classList.add('sent'); sound('tap.mp3'); City.send();
+    const t0 = performance.now() + 450, roll = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / 2300)); $('tally').textContent = Math.round(REACH * (1 - (1 - k) ** 2)).toLocaleString(); if (k < 1 && $('drop').classList.contains('sent')) requestAnimationFrame(roll); };
+    if (calm) $('tally').textContent = REACH.toLocaleString(); else requestAnimationFrame(roll);
+    later(1150, () => $('drop').classList.add('landed')); // the number makes room for the phone
+    later(1950, () => { $('note')?.classList.add('in'); document.querySelector('.guest .phone').classList.add('buzz'); if (tab === 'drop' && !$('dash').hidden) sound('tap.mp3'); $('hint').textContent = 'Tap the message'; });
+  };
+  // Someone arrives: the count goes up, here and on Numbers.
+  function arrive() { if (came >= 24) return; came++; $('came').textContent = came; $('came').classList.remove('hit'); void $('came').offsetWidth; $('came').classList.add('hit'); if (mySends[0]) mySends[0].came = came; drawDrops(); }
+
+  // Nobody's looking at the city: people keep coming in, so the number still climbs on Numbers.
+  setInterval(() => { if (tab !== 'drop' && !$('dash').hidden && $('drop').classList.contains('sent')) arrive(); }, 1400);
+
+  const left = () => { const s = Math.max(0, Math.round((dropEnd - Date.now()) / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((x, i) => (i ? String(x).padStart(2, '0') : x)).join(':'); };
+  // The guest's phone: lock screen, the flash deal, the pass.
+  function drawScreen() {
+    const n = lines(place.n.toUpperCase(), 2);
+    $('screen').innerHTML = step === 'lock'
+      ? `<div class="lock"><div class="day" id="day"></div><div class="big" data-clock></div><button class="note" id="note"><img src="icon-180.png" alt=""><div><small>now</small><b>Flash deal at ${esc(place.n)}</b><span>${esc(deal())}. Till ${ends()}, 0.8 mi away.</span></div></button></div>`
+      : step === 'deal'
+        ? `<div class="sheet"><div class="title" style="font-size:${size(n, ANTON, 86, 14.5)}cqw">${n.map(esc).join('<br>')}</div><div class="sub">${esc(place.a ? place.a + ', ' : '')}0.8 mi away</div><div class="flash" id="use"><span class="tag">FLASH DEAL</span><h2>${esc(deal())}</h2><p>Dine in. One per table.</p><div class="count" id="gcount">${left()}</div><button class="tap">Use it now</button></div></div>`
+        : `<div class="sheet"><div class="pass"><div class="pn">${esc(place.n)}</div><h2>${esc(deal())}</h2><div class="code">${CODE}</div><div class="tick"><i></i><span id="tick"></span></div></div><p class="server">Show this to your server<small id="good"></small></p></div>`;
+    if ($('note')) $('note').onclick = () => { step = 'deal'; drawScreen(); $('hint').textContent = 'Now use it'; };
+    if ($('use')) $('use').onclick = () => { step = 'pass'; passAt = Date.now(); checked = false; drawScreen(); arrive(); sound('tap.mp3'); $('hint').innerHTML = '<button>Check this pass</button>'; $('hint').firstChild.onclick = () => show('check'); };
+    tick();
+  }
+  function tick() {
+    const d = new Date(), hm = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+    document.querySelectorAll('[data-clock]').forEach((e) => { if (e.textContent !== hm) e.textContent = hm; });
+    if ($('day')) $('day').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    if ($('drop').classList.contains('sent') && Date.now() >= dropEnd) unsend();
+    $('count').textContent = left(); if ($('gcount')) $('gcount').textContent = left();
+    if ($('tick')) { $('tick').textContent = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }); const s = Math.max(0, 600 - Math.floor((d - passAt) / 1000)); $('good').textContent = s ? `Good for ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} more` : 'This pass ran out'; }
+  }
+  setInterval(tick, 1000);
+
+  const City = BopsyCity($('city'), $('sign'), { most: 24, onArrive: arrive });
+
+  // ---------- listing ----------
+  let L = [], li = 0;
+  const TIMES = Array.from({ length: 48 }, (_, i) => i * 30).filter((m) => m >= 600 || m === 0);
+  function loadListing() {
+    const m = new Map();
+    for (const w of place.w) { const k = `${w.h ?? place.h}|${w.s}|${w.e}`; if (m.has(k)) m.get(k).d = [...new Set([...m.get(k).d, ...w.d])]; else m.set(k, { h: w.h ?? place.h, t: w.t ?? place.t, d: [...w.d], s: w.s, e: w.e, x: w.x }); }
+    const first = nextUp(place)?.w, top = (w) => (first && w.h === (first.h ?? place.h) && w.s === first.s && w.e === first.e ? 0 : DETAIL.test(w.h) ? 1 : 2); L = [...m.values()].sort((a, b) => top(a) - top(b)); if (!L.length) L = [{ h: '', t: ['food'], d: [1, 2, 3, 4, 5], s: 900, e: 1080 }];
+    li = 0; drawListing();
+  }
+  function drawListing() {
+    const w = L[li], opt = (v) => [...new Set([...TIMES, v])].sort((a, b) => a - b).map((m) => `<option value="${m}"${m === v ? ' selected' : ''}>${clock(m)}</option>`).join('');
+    $('which').innerHTML = L.length > 1 ? L.map((x, i) => `<button data-i="${i}" aria-pressed="${i === li}">Deal ${i + 1}</button>`).join('') : '';
+    $('lh').value = w.h; $('ls').innerHTML = opt(w.s); $('le').innerHTML = `<option value="x"${w.x ? ' selected' : ''}>Close</option>` + (w.x ? opt(w.e % 1440).replaceAll(' selected', '') : opt(w.e % 1440));
+    $('ld').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => `<button data-d="${d}" aria-pressed="${w.d.includes(d)}">${DAYS[d]}</button>`).join(''); preview();
+  }
+  const preview = () => { const w = L[li]; $('save').textContent = 'Save'; board($('edit'), { ...place, a: w.d.length ? dayText(w.d) : 'No days picked', h: w.h, t: w.t, w: w.d.length ? [{ ...w }] : [] }); };
+  $('which').onclick = (e) => { const b = e.target.closest('button'); if (b) { li = +b.dataset.i; drawListing(); } };
+  $('ld').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.d, w = L[li]; w.d = w.d.includes(d) ? w.d.filter((x) => x !== d) : [...w.d, d]; b.setAttribute('aria-pressed', w.d.includes(d)); preview(); };
+  $('lh').oninput = () => { L[li].h = $('lh').value.trim(); preview(); }; $('ls').onchange = () => { L[li].s = +$('ls').value; preview(); }; $('le').onchange = () => { const v = $('le').value; L[li].x = v === 'x' ? 1 : 0; if (v !== 'x') L[li].e = +v; preview(); };
+  $('save').onclick = () => {
+    const w = L[li], long = (w.e <= w.s ? w.e + 1440 : w.e) - w.s; $('lh').blur();
+    $('save').textContent = !w.h ? 'Write the deal first' : !w.d.length ? 'Pick at least one day' : !w.x && (w.e === w.s || long > 960) ? 'Check your times' : 'Saved';
+  };
+
+  // ---------- passes ----------
+  const code = $('code');
+  function tiles() { const v = code.value; document.querySelectorAll('.tiles i').forEach((e, i) => { e.textContent = v[i] ?? ''; e.classList.toggle('next', i === v.length); }); }
+  function resetCheck() { code.value = ''; $('check').className = 'tab' + (tab === 'check' ? ' up' : ''); $('ckTitle').textContent = 'Check a pass'; $('ckLead').textContent = "Type the 4 letters on the guest's phone."; $('fillcode').textContent = passAt ? `Use the guest's code, ${CODE}` : 'Send a Drop to get one'; checked = false; tiles(); }
+  function verdict() {
+    if (code.value.length < 4) { $('check').classList.remove('ok', 'no'); return; }
+    const real = code.value === CODE && !!passAt, old = real && Date.now() - passAt > 6e5, ok = real && !checked && !old; $('check').classList.toggle('ok', ok); $('check').classList.toggle('no', !ok);
+    $('ckTitle').textContent = ok ? "It's real" : old ? 'Ran out' : real ? 'Already checked' : 'Not a real pass'; $('ckLead').textContent = ok ? `Give them: ${mySends[0]?.t ?? ''}` : old ? 'Passes last 10 minutes.' : real ? 'Someone already showed this one.' : 'Look again at the 4 letters.';
+    if (real) checked = true; if (ok) $('fillcode').textContent = 'See your numbers'; code.blur(); if (ok) sound('tap.mp3');
+  }
+  code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); tiles(); verdict(); };
+  $('fillcode').onclick = () => { if (!passAt) return show('drop'); if ($('check').classList.contains('ok')) return show('nums'); code.value = CODE; tiles(); verdict(); };
+
+  // ---------- numbers ----------
+  $('bars').innerHTML = [[142, 'looked at your place'], [59, 'headed your way'], [31, 'used your deal']].map(([n, t]) => `<div><strong>${n}</strong><p><i data-w="${n / 1.42}%"></i><span>${t}</span></p></div>`).join('');
+  function drawDrops() { $('drops').innerHTML = [...mySends.map((s) => ({ ...s, now: 1 })), { t: 'Half off any appetizer', came: 24 }].slice(0, 2).map((s) => `<div class="${s.now ? 'new' : ''}"><b>${esc(s.t)}<small>${s.now ? 'Just now, buzzed 1,240 phones' : 'Last week, buzzed 980 phones'}</small></b><p><strong>${s.came}</strong>came in</p></div>`).join(''); }
+
+  // ---------- moving around ----------
+  document.querySelectorAll('.home').forEach((b) => { b.setAttribute('aria-label', 'Start over'); b.onclick = () => { if (!$('dash').hidden) { $('dash').hidden = true; City.stop(); go(0, true); } else { $('pick').hidden = false; $('q').value = ''; draw(); } }; });
+  $('dots').innerHTML = slides.map((s, i) => `<button aria-label="${s.getAttribute('aria-label')}" data-i="${i}"><i></i></button>`).join('');
+  function mark(i) { at = i; [...$('dots').children].forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); $('prev').disabled = i === 0; $('next').disabled = i === slides.length - 1; }
+  function go(i, jump) { if (i >= slides.length) return dash(); i = Math.max(0, i); deck.scrollTo({ left: i * deck.clientWidth, behavior: jump ? 'instant' : 'smooth' }); mark(i); }
+  let settle; deck.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(() => { const i = Math.round(deck.scrollLeft / deck.clientWidth); if (i !== at) mark(i); }, 90); });
+  $('dots').onclick = (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+  $('prev').onclick = () => go(at - 1); $('next').onclick = () => go(at + 1);
+  addEventListener('keydown', (e) => { if (e.target.matches('input') || !$('pick').hidden || !$('dash').hidden) return; if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); });
+  addEventListener('resize', () => go(Math.min(at, slides.length - 1), true));
+
+  const ICON = ['M7 3h10l-1 7a4 4 0 0 1-8 0zM12 14v6M8 21h8', 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19c0-4 3-5 6-5s6 1 6 5M16 14c3 0 6 1 6 5', 'M7 7h10a5 5 0 0 1 4 9c-2 2-4-2-5-2H8c-1 0-3 4-5 2a5 5 0 0 1 4-9zM8 9v4M6 11h4'];
+  document.querySelectorAll('.tabs').forEach((e) => (e.innerHTML = ['Spots', 'Map', 'Saved', 'Social', 'Games'].map((t, i) => `<span><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${t}</span>`).join('')));
+  chips(); draw(); tick();
+  // #place-id opens that place; #place-id--drop (or list, check, nums, claim) opens its dashboard there. Handy for checking.
+  Promise.all(['10px Anton', '700 10px Sora'].map((f) => document.fonts.load(f))).catch(() => 0).then(() => { const [id, t] = decodeURIComponent(location.hash.slice(1)).split('--'); const p = PLACES.find((x) => x.id === id); if (p) { open(p); if (t) dash(t); } });
+  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => 0);
+}
+</script>
+</body>
+</html>

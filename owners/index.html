@@ -376,22 +376,89 @@
   label.btn { cursor: pointer; }
 
   /* Drops (Dec 21): a flash deal pushed to people nearby who turned on deal alerts. The star of the Offers tab. */
-  .dropcard { position: relative; overflow: hidden; margin-top: 18px; padding: 20px 18px 18px; border-radius: 24px; border: 1.5px solid rgba(255,90,78,.8);
-    background: radial-gradient(120% 90% at 100% 0%, rgba(255,90,78,.28), transparent 60%), linear-gradient(160deg, #331B17, #1F1312 70%);
-    box-shadow: 0 0 0 1px rgba(255,90,78,.2), 0 0 40px rgba(255,90,78,.22); }
-  .dropcard::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
-    border: 2px solid rgba(255,90,78,.35); box-shadow: 0 0 0 22px rgba(255,90,78,.08), 0 0 0 46px rgba(255,90,78,.05); animation: buzz 2.4s ease-out infinite; pointer-events: none; }
-  @keyframes buzz { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+  .dropcard { position: relative; overflow: hidden; isolation: isolate; margin-top: 18px; border-radius: 26px; background: var(--night);
+    box-shadow: 0 0 44px rgba(255,90,78,.22); }
+  .dropcard::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255,90,78,.7); pointer-events: none; }
+  .dc-stage { position: relative; height: clamp(520px, 66dvh, 660px); overflow: hidden; background: linear-gradient(180deg, #140E0D, #3a1a16 36%, #1d1110 50%, #100a09); }
+  .dc-stage.rest { height: 450px; } /* nothing to send right now */
+  .dc-stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, var(--night)); pointer-events: none; }
+  .dc-say { position: relative; z-index: 2; padding: 22px 20px 0; pointer-events: none; }
   .dropcard .kick { font: 700 13px/1 var(--sign); color: var(--red-light); text-shadow: 0 0 2px var(--red), 0 0 10px rgba(255,90,78,.7); }
-  .dropcard h2 { font: 400 clamp(52px, 15vw, 72px)/.9 var(--shout); text-transform: uppercase; letter-spacing: .5px; margin-top: 10px; color: var(--text); }
+  .dropcard h2 { font: 400 clamp(52px, 16.4vw, 76px)/.95 var(--shout); text-transform: uppercase; letter-spacing: .5px; margin-top: 10px; color: var(--text); text-shadow: 0 2px 18px rgba(20,14,13,.8); }
   .dropcard h2 .lit { color: var(--red); text-shadow: var(--glow-red), 0 0 34px rgba(255,90,78,.45); }
-  .dropcard .line { margin-top: 10px; font-size: 16px; line-height: 1.4; max-width: 30ch; position: relative; z-index: 1; }
+  .dropcard .line { margin-top: 8px; font-size: 16px; line-height: 1.4; max-width: 30ch; text-shadow: 0 1px 10px var(--night); }
+  .dc-foot { position: relative; z-index: 2; padding: 4px 20px 20px; text-align: center; }
+  .dc-foot .rs { font-size: 15px; line-height: 1.45; text-wrap: balance; }
+  .dc-foot .why { margin-top: 0; text-align: left; }
+  .dc-foot .why + .rs { margin-top: 12px; }
+  .dc-foot .droprules { margin-top: 10px; }
+  .drawn { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .dc-foot .drawn { margin-top: 12px; }
+
+  .sheet .foot .err:not(:empty) { margin: 2px 0 14px; }
+
+  /* The night city (city.js draws it) with the restaurant's neon name over its spot. */
+  .cityview, .cityview canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .neon { position: absolute; z-index: 1; translate: -50% -100%; width: max-content; max-width: 230px; padding: 0 8px 8px; text-align: center; text-wrap: balance;
+    font: 700 28px/1.08 var(--sign); letter-spacing: -.6px; color: #FFE4E1; pointer-events: none;
+    text-shadow: 0 0 3px var(--red), 0 0 12px var(--red), 0 0 30px var(--red), 0 0 14px rgba(20,14,13,.9); }
+  .neon.long { font-size: 21px; }
+
+  /* The big round button */
+  .bigsend { position: absolute; z-index: 2; left: 50%; bottom: 22px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; text-align: center; color: #1A0E0C;
+    background: radial-gradient(circle at 50% 28%, #FF8A7F, var(--red) 58%, #E8392C); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    box-shadow: 0 0 0 8px rgba(20,14,13,.78), 0 0 0 11px var(--red), 0 0 80px 10px rgba(255,90,78,.6), inset 0 -9px 18px rgba(120,10,0,.32);
+    transition: transform .14s ease; animation: ready 2.1s infinite ease-in-out; }
+  .bigsend b { display: block; font: 400 50px/1.04 var(--shout); letter-spacing: 1px; }
+  .bigsend span { display: block; font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .bigsend:active { transform: scale(.9); }
+  .bigsend:focus-visible { outline: 3px solid var(--gold); outline-offset: 15px; border-radius: 50%; }
+  .bigsend.look { width: 128px; height: 128px; margin-left: -64px; color: var(--text); background: rgba(31,23,21,.94); animation: none; box-shadow: 0 0 0 8px rgba(20,14,13,.78), 0 0 0 10px rgba(255,192,188,.55); }
+  .bigsend.look b { font-size: 34px; } .bigsend.look span { font-size: 12.5px; }
+  .bigsend.look span { color: #D9CBC6; font-weight: 600; }
+  .bigsend[disabled] { cursor: default; animation: none; }
+  .bigsend .spin { margin: 0 auto; width: 34px; height: 34px; border-color: rgba(247,241,238,.16); border-top-color: var(--red); }
+  @keyframes ready { 50% { box-shadow: 0 0 0 8px rgba(20,14,13,.78), 0 0 0 14px var(--red), 0 0 120px 26px rgba(255,90,78,.72), inset 0 -9px 18px rgba(120,10,0,.32); } }
+
+  /* It went out: the full-screen moment, only after the server says so */
+  .moment { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: var(--night); outline: none; animation: fade .2s both; }
+  @keyframes fade { from { opacity: 0; } }
+  .mo-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(circle at 50% 66%, rgba(255,240,225,.95), rgba(255,90,78,.6) 34%, transparent 74%); animation: flashout .9s ease-out; }
+  @keyframes flashout { 12% { opacity: .62; } 100% { opacity: 0; } }
+  .mo-tally { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--top) + 5vh); text-align: center; pointer-events: none; animation: tally .6s .3s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes tally { from { opacity: 0; transform: scale(.6); } }
+  .mo-tally span { display: block; font-weight: 700; font-size: clamp(20px, 3vmin, 26px); text-shadow: 0 1px 12px var(--night); }
+  .mo-tally strong { display: block; font: 400 clamp(84px, min(31vw, 21vh), 190px)/1.1 var(--shout); font-variant-numeric: tabular-nums; color: var(--text); text-shadow: 0 0 10px rgba(255,227,168,.75), 0 0 60px var(--red); }
+  .moment::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 1; background: linear-gradient(transparent, rgba(20,14,13,.88) 82%); pointer-events: none; animation: fade .8s 2.1s both; }
+  .moment.quiet::after { content: none; }
+  .moment .neon { font-size: 32px; z-index: 2; } .moment .neon.long { font-size: 24px; }
+  .mo-card { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(var(--bottom) + 14px); max-width: 440px; margin: 0 auto; text-align: center; animation: rise .5s 2.3s cubic-bezier(.2,1.1,.4,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+  .mo-card .notif { background: rgba(240,232,229,.96); }
+  .mo-card .run { margin: 12px 0; font-weight: 600; font-size: 16px; text-shadow: 0 0 10px var(--night), 0 0 4px var(--night); }
+  .mo-card .btn { box-shadow: 0 0 0 5px rgba(20,14,13,.6), 0 0 34px rgba(255,90,78,.5); }
+  .mo-card .drawn { margin-top: 14px; color: #D9CBC6; text-shadow: 0 0 6px var(--night), 0 0 3px var(--night); }
+  .moment.quiet { display: grid; overflow-y: auto; padding: calc(var(--top) + 24px) 20px calc(var(--bottom) + 24px); background: radial-gradient(120% 60% at 50% -10%, rgba(255,90,78,.13), transparent 60%), var(--night); }
+  .moment.quiet > div { margin: auto; width: 100%; max-width: 440px; }
+  .moment.quiet h2 { font: 400 clamp(48px, 14vw, 72px)/1 var(--shout); text-wrap: balance; text-transform: uppercase; letter-spacing: .4px; }
+  .moment.quiet p { margin-top: 14px; font-size: 17px; }
+  .moment.quiet .btn { margin-top: 26px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Wider than tall: city.js puts the place a little right of the middle, so everything lines up on it. */
+  @media (min-aspect-ratio: 1/1) {
+    .mo-flash { background: radial-gradient(circle at 53% 58%, rgba(255,240,225,.95), rgba(255,90,78,.6) 34%, transparent 74%); }
+    .mo-tally { translate: 3%; top: calc(var(--top) + 3.5vh); } .mo-tally strong { font-size: clamp(72px, 18vh, 190px); }
+    .mo-card { translate: 3vw; }
+  }
+  @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+    .mo-tally, .mo-card { translate: none; } .mo-tally { right: 50%; top: calc(var(--top) + 8vh); } .mo-tally strong { font-size: 34vh; } .moment .neon { display: none; }
+    .mo-card { left: auto; right: 20px; width: 46%; }
+  }
   .reach { margin-top: 16px; }
   .reach .rl { font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .reach .rn { display: block; font: 400 clamp(64px, 20vw, 96px)/.95 var(--shout); color: var(--red); letter-spacing: .5px; font-variant-numeric: tabular-nums;
     text-shadow: var(--glow-red), -1.5px 0 rgba(242,179,61,.35), 1.5px 0 rgba(255,192,188,.25); animation: glitch 7s steps(1) infinite; }
   .reach .rs { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  .dropcard .btn { margin-top: 16px; position: relative; z-index: 1; }
   .why { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,192,188,.07); box-shadow: inset 0 0 0 1px rgba(255,192,188,.3); color: var(--red-light); font-size: 15px; }
   .why small { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
   .droprules { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
@@ -489,11 +556,38 @@
     .steps .num { text-align: left; }
     .plans { grid-template-columns: 1fr 1fr; }
     .lp-grid, .pv-pair { grid-template-columns: 1fr 1fr; align-items: start; }
+    /* Drops use the whole iPad: the city goes wide, words on its left, the button under the place. */
+    #drop-box > .dropcard, #drop-box > .duo { position: relative; left: 50%; translate: -50%; width: min(100vw - 48px, 1100px); }
+    .dc-stage { height: clamp(500px, 66dvh, 640px); }
+    .dc-stage.rest { height: 470px; }
+    .dc-say { width: 38%; padding: 30px 0 0 32px; }
+    .dropcard h2 { font-size: clamp(64px, 9.4vw, 104px); }
+    .dropcard .line { font-size: 18px; margin-top: 14px; }
+    .neon { font-size: 32px; } .neon.long { font-size: 24px; }
+    .bigsend { left: 53%; bottom: 34px; width: 184px; height: 184px; margin-left: -92px; }
+    .bigsend b { font-size: 61px; } .bigsend span { font-size: 15px; } .bigsend.look { width: 150px; height: 150px; margin-left: -75px; } .bigsend.look b { font-size: 42px; } .bigsend.look span { font-size: 14px; }
+    .dc-foot { padding: 8px 32px 24px; }
+    .dc-foot .why { max-width: 520px; margin: 0 auto; text-align: center; }
+    .moment .neon { font-size: 40px; max-width: 420px; } .moment .neon.long { font-size: 30px; }
+    .mo-card { bottom: calc(var(--bottom) + 28px); }
+    .mo-card .btn { max-width: 300px; margin: 0 auto; }
+    .sheet.drops .in { max-width: 1020px; padding: calc(var(--top) + 20px) 32px 32px; }
+    .sheet.drops .d-two { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: start; }
+    .sheet.drops .ideas { flex-wrap: wrap; }
+    .sheet.drops .pv-pair { grid-template-columns: 1fr; }
+    .sheet.ask .in { padding-top: 7vh; }
     body.out main { max-width: 860px; }
     body.out .hero .lead { max-width: 40ch; }
     body.out .hero .cta { grid-template-columns: 1fr 1fr; max-width: 520px; }
     body.out .signbox { max-width: 520px; }
   }
+  /* One is running: its card sits beside the city, not above it. */
+  @media (min-width: 1000px) {
+    #drop-box > .duo { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .duo > .dropcard .dc-say { width: auto; } .duo > .dropcard h2 { font-size: 60px; }
+    .duo > .dropcard .line { max-width: 21ch; font-size: 16px; }
+  }
+  @media (min-width: 760px) and (max-width: 999px) { .duo > .livecard { max-width: 500px; margin-left: auto; margin-right: auto; } }
 </style>
 </head>
 <body class="out">
@@ -518,6 +612,7 @@
 
 <script src="supabase.js"></script>
 <script src="venues.js"></script>
+<script src="city.js"></script>
 <script>
 (() => {
   'use strict';
@@ -526,6 +621,7 @@
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
   const SUPPORT = 'hello@bopsyapp.com';
   const DEMO = new URLSearchParams(location.search).has('demo');
+  const CLAIM = new URLSearchParams(location.search).get('claim') || '';
   // Bopsy Week and other events are off until about 1,000 users (same switch as EVENTS_ON in the app).
   const EVENTS_ON = false;
   const VENUES = window.BOPSY_VENUES || {};
@@ -966,7 +1062,7 @@
     // Same count the server uses: active and not ended (3 at once).
     const slotsUsed = live.filter((o) => o.active).length;
     $app.innerHTML = header() + `
-      <div id="drop-box">${D.loaded && D.venue === S.venue ? '' : '<div class="dropcard"><p class="kick">bopsy drops</p><h2>Send a <span class="lit">Drop</span></h2><p class="line">' + DROP_LINE + '</p><div class="loading" style="padding:24px 0"><div class="spin"></div></div></div>'}</div>
+      <div id="drop-box">${D.loaded && D.venue === S.venue ? '' : dropHero({ loading: true })}</div>
       ${ev ? `<div class="card on" style="margin-top:18px"><span class="tag on">${esc(ev.title)}</span>
         <p style="margin-top:6px">${new Date(ev.starts_at) > Date.now() ? `Starts ${dayWord(new Date(ev.starts_at))}` : `On now until ${dayWord(new Date(ev.ends_at))}`}. Offers in it get the banner on everyone's Now screen.</p></div>` : ''}
       <h2 class="title">your offers</h2>
@@ -987,7 +1083,7 @@
       ${past.length ? `<h2 class="title" style="font-size:20px">ended</h2><div class="past">${past.slice(0, 8).map(pastRow).join('')}</div>` : ''}
     `;
     bindHeader();
-    if (D.loaded && D.venue === S.venue) drawDrops();
+    if (D.loaded && D.venue === S.venue) drawDrops(); else placeCity();
     mountDrops(true);
     document.getElementById('new').onclick = () => offerSheet(null);
     $app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => offerSheet(S.offers.find((o) => o.id === b.dataset.edit))));
@@ -1086,6 +1182,63 @@
   // A 0 is never shown big: the server's why says it kindly ("Nobody within 5 miles has deal alerts on yet").
   const reachNum = (r) => (r && typeof r.reach === 'number' && isFinite(r.reach) && r.reach > 0 ? r.reach : null);
 
+  // ---------- The night city behind Drops (city.js). The lights are made up: Bopsy never shows where anyone is.
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DRAWN = 'The lights are a drawing. Bopsy never shows where anyone is.';
+  function makeCity(opts) {
+    const box = document.createElement('div'); box.className = 'cityview'; box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = '<canvas></canvas><div class="neon"></div>';
+    const sign = box.lastChild, nameIt = () => {
+      const n = myName().replace(/\s*\([^)]*\)\s*$/, ''); sign.textContent = n; sign.classList.toggle('long', n.length > 20);
+    };
+    nameIt();
+    // A drawing must never get in the way of a send, so without city.js there's just the dark sky.
+    let c = { start() {}, stop() {}, send() {}, reset() {} };
+    try { c = window.BopsyCity(box.firstChild, sign, opts); } catch { sign.hidden = true; }
+    let t = 0;
+    // Asked for less motion: draw it once and hold still.
+    return { box, nameIt, send: c.send, stop() { clearTimeout(t); c.stop(); }, start() { clearTimeout(t); c.start(); if (CALM) t = setTimeout(c.stop, 200); } };
+  }
+  // One city for the card. It moves with each redraw and rests when it's off screen, covered, or the page is hidden.
+  let hero = null;
+  function placeCity() {
+    const spot = document.querySelector('#drop-box .dc-stage'); if (!spot) return;
+    if (!hero) {
+      hero = Object.assign(makeCity({ most: 0 }), { seen: false, on: false });
+      new IntersectionObserver((e) => { hero.seen = e[e.length - 1].isIntersecting; restCity(); }).observe(hero.box);
+      new ResizeObserver(() => { if (hero.on) hero.start(); }).observe(hero.box);
+      document.addEventListener('visibilitychange', restCity);
+    }
+    hero.nameIt(); spot.prepend(hero.box); restCity();
+  }
+  function restCity() {
+    if (!hero) return;
+    const on = hero.seen && hero.box.isConnected && !document.hidden && !sheetEl && !momentEl;
+    if (on !== hero.on) { hero.on = on; if (on) hero.start(); else hero.stop(); }
+  }
+  // Same rule the composer's Send button uses.
+  const canDrop = (R) => R.canSend === true || (DEMO && R.canSend !== false);
+
+  function dropHero({ loading, R = {}, live }) {
+    const n = reachNum(R), can = canDrop(R);
+    const btn = loading ? '<button class="bigsend look" disabled aria-label="Getting your Drops"><div class="spin"></div></button>'
+      : can && !live ? `<button class="bigsend" id="drop-new"><b>SEND</b><span>${n == null ? 'to phones nearby' : `to ${n.toLocaleString()} ${n === 1 ? 'phone' : 'phones'}`}</span></button>`
+        : '<button class="bigsend look" id="drop-new"><b>LOOK</b><span>how a Drop looks</span></button>';
+    return `<section class="dropcard" aria-labelledby="h-drop">
+        <div class="dc-stage${loading || (can && !live) ? '' : ' rest'}"><div class="dc-say">
+          <p class="kick">bopsy drops${DEMO ? '<span class="demo-tag">Demo</span>' : ''}</p>
+          <h2 id="h-drop">Send a <span class="lit">Drop</span></h2>
+          <p class="line">${DROP_LINE}</p></div>${btn}</div>
+        <div class="dc-foot">
+          ${loading ? '' : whyHtml(R)}
+          ${loading ? '' : n != null ? `<p class="rs">${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} in ${esc(myTown())} with deal alerts on, within 5 miles</p>`
+            : R.error ? '<p class="rs">Couldn\'t count who\'s near right now. You can still set one up and see how it looks.</p>' : ''}
+          <p class="droprules">${DROP_RULES}</p>
+          <p class="drawn">${DRAWN}</p>
+        </div>
+      </section>`;
+  }
+
   async function mountDrops(fresh) {
     const box = document.getElementById('drop-box'); if (!box) return;
     const v = S.venue;
@@ -1101,28 +1254,18 @@
   function drawDrops() {
     const box = document.getElementById('drop-box'); if (!box) return;
     stopDrops();
-    const R = D.reach || {}, n = reachNum(R);
+    const R = D.reach || {}, had = document.activeElement?.id === 'drop-new';
     const all = Array.isArray(D.stats) ? D.stats : [];
     const live = all.find((x) => x.live !== false && new Date(x.ends_at || x.ends) > Date.now() && (x.live || new Date(x.starts_at || x.starts) <= Date.now()));
     const past = all.filter((x) => x !== live).slice(0, 10);
-    const demoTag = DEMO ? '<span class="demo-tag">Demo</span>' : '';
-    const sendCard = `<section class="dropcard" aria-labelledby="h-drop">
-        <p class="kick">bopsy drops${demoTag}</p>
-        <h2 id="h-drop">Send a <span class="lit">Drop</span></h2>
-        <p class="line">${DROP_LINE}</p>
-        ${n != null ? `<div class="reach"><p class="rl">Reaches right now</p><span class="rn">${n.toLocaleString()}</span>
-          <p class="rs">${n === 1 ? 'person' : 'people'} in ${esc(myTown())} with deal alerts on, within 5 miles</p></div>`
-          : R.error ? '<p class="rs muted small" style="margin-top:12px">Couldn\'t count who\'s near right now. You can still set one up and see how it looks.</p>' : ''}
-        ${whyHtml(R)}
-        <button class="btn huge" id="drop-new">${live ? 'See how a Drop looks' : 'Send a Drop'}</button>
-        <p class="droprules">${DROP_RULES}</p>
-      </section>`;
-    box.innerHTML = (live ? liveCard(live) : '') + sendCard + (past.length ? `
+    const card = dropHero({ R, live });
+    box.innerHTML = (live ? `<div class="duo">${liveCard(live)}${card}</div>` : card) + (past.length ? `
       <h2 class="title" style="font-size:20px">past drops</h2>
       <div class="past pastdrops">${past.map((x) => `<div class="stat"><div><div class="what">${esc(x.title)}</div>
         <div class="sub">${esc(dayWord(new Date(x.starts_at || x.starts)))} · Reached ${Number(x.sent || 0).toLocaleString()}</div></div>
         ${x.used > 0 ? `<div class="n">${Number(x.used).toLocaleString()}<div class="sub" style="font-family:var(--body)">came in</div></div>` : ''}</div>`).join('')}</div>` : '');
-    document.getElementById('drop-new').onclick = () => dropSheet();
+    const go = document.getElementById('drop-new'); go.onclick = () => dropSheet(); if (had) go.focus({ preventScroll: true });
+    placeCity();
     if (live) {
       const end = new Date(live.ends_at || live.ends);
       const tick = () => {
@@ -1144,7 +1287,7 @@
     const k = (label, v, lit, wide) => `<div class="kpi ${lit ? 'lit' : ''} ${wide ? 'wide' : ''}"><div class="sl">${label}</div><span class="sn">${Number(v || 0).toLocaleString()}</span></div>`;
     const cap = x.cap ? ` · first ${x.cap} get it` : '';
     return `<section class="livecard" aria-labelledby="h-live">
-      <div class="lh"><div><span class="tag on">Your drop${DEMO ? ' (demo)' : ''}</span><h2 id="h-live">Live <span class="lit">now</span></h2></div>
+      <div class="lh"><div><span class="tag on">Your drop${DEMO ? ' (demo)' : ''}</span><h2 id="h-live" tabindex="-1">Live <span class="lit">now</span></h2></div>
         <div class="cd"><b id="live-cd">${hms(new Date(x.ends_at || x.ends) - Date.now())}</b><span>left · till ${esc(clock(new Date(x.ends_at || x.ends)))}</span></div></div>
       <p class="deal">${esc(x.title)}</p>${x.terms ? `<p class="terms muted small">${esc(x.terms)}${esc(cap)}</p>` : cap ? `<p class="muted small">${esc(cap.slice(3))}</p>` : ''}
       <div class="kpis">${k('Reached', x.sent, true, !(x.used > 0))}${x.used > 0 ? k('Came in with it', x.used, true) : ''}</div>
@@ -1156,13 +1299,13 @@
   function dropSheet(prev) {
     const f = prev || { title: '', terms: 'Dine in. One per table.', minutes: 120, cap: 30 };
     const R = D.reach || {}, n = reachNum(R);
-    const can = R.canSend === true || (DEMO && R.canSend !== false);
+    const can = canDrop(R);
     const blocked = R.canSend === false ? whyHtml(R) : (!can ? '<p class="why" role="status">Drops can\'t go out right now. Try again in a bit.</p>' : '');
     openSheet(`
       <div class="head"><button id="x">Cancel</button><span class="muted small">Takes 30 seconds${DEMO ? ' · Demo' : ''}</span></div>
       <h2 class="sheet-title">Send a <span class="lit">Drop</span></h2>
       <p class="muted" style="margin-top:8px">${DROP_LINE}</p>
-      <form id="f-drop" novalidate>
+      <form id="f-drop" class="d-two" novalidate><div>
         <div class="step-h"><i>1</i><div><b>The deal</b><span>Short. This is what buzzes their phone.</span></div></div>
         <input type="text" id="d-title" maxlength="80" placeholder="Free chips & queso with any entree" value="${esc(f.title)}" autocomplete="off" enterkeyhint="next" aria-label="The deal">
         <div class="ideas" role="group" aria-label="Ideas">${DROP_IDEAS.map((t) => `<button type="button" class="chip" data-di="${esc(t)}">${esc(t)}</button>`).join('')}</div>
@@ -1180,7 +1323,7 @@
         <div class="step-h"><i>4</i><div><b>How many</b><span>The first ones to tap Use it now get it. Then it says all gone.</span></div></div>
         <div class="chips" id="d-cap">${CAPS.map(([c, l]) => `<button type="button" class="chip" data-c="${c ?? ''}" aria-pressed="${f.cap === c}">${l}</button>`).join('')}</div>
 
-        <div class="preview-wrap" style="margin-top:26px"><p class="preview-lab"><span>On their lock screen</span><span>Live preview</span></p>
+        </div><div><div class="preview-wrap" style="margin-top:26px"><p class="preview-lab"><span>On their lock screen</span><span>Live preview</span></p>
           <div class="pv-pair">
             <div class="lockscreen"><p class="lt" id="d-clock"></p><p class="ld" id="d-date"></p>${notifCard(myName(), '')}</div>
             <div>${flashCard({ name: myName(), hood: `${myHood() ? myHood() + ' · ' : ''}0.8 mi`, title: '', ph: true, terms: f.terms, left: '', cap: '' })}
@@ -1192,11 +1335,11 @@
             : `<p class="rl">Reaches</p><p class="rs">Everyone within 5 miles who turned on deal alerts.${R.reach === 0 ? '' : ' We couldn\'t count them right now.'}</p>`}
         </div>
         ${blocked}
-        <p class="droprules" style="text-align:left">${DROP_RULES}</p>
-        <p class="err" id="d-err"></p>
+        <p class="droprules" style="text-align:left">${DROP_RULES}</p></div>
       </form>
-      <div class="foot"><div class="in2"><button class="btn huge" id="d-go" ${can ? '' : 'disabled'}>${n != null ? `Send to ${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}` : 'Send the Drop'}</button></div></div>`);
+      <div class="foot"><div class="in2"><p class="err" id="d-err" role="alert"></p><button class="btn huge" id="d-go" ${can ? '' : 'disabled'}>${n != null ? `Send to ${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}` : 'Send the Drop'}</button></div></div>`);
 
+    sheetEl.classList.add('drops');
     const $ = (id) => document.getElementById(id);
     const draw = () => {
       f.title = $('d-title').value; f.terms = $('d-terms').value;
@@ -1229,7 +1372,7 @@
       if (DEMO && DRINK_RX.test(title + ' ' + f.terms)) { err.textContent = 'Drops are food only. Drink deals belong in your happy hour listing.'; return; }
       dropConfirm(f);
     };
-    if (!prev) setTimeout(() => $('d-title')?.focus(), 280);
+    if (prev) $('x').focus(); else setTimeout(() => $('d-title')?.focus(), 280);
   }
 
   // Confirm: one last look, and it can't be unsent.
@@ -1238,7 +1381,7 @@
     const who = n != null ? `${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}` : 'everyone near you with deal alerts on';
     openSheet(`
       <div class="head"><button id="back">Back</button><span class="muted small">${DEMO ? 'Demo' : ''}</span></div>
-      <h2 class="sheet-title">Send it <span class="lit">now?</span></h2>
+      <h2 class="sheet-title" id="c-ask" tabindex="-1">Send it <span class="lit">now?</span></h2>
       <p style="margin-top:12px;font-size:18px">This goes to <b>${esc(who)}</b> within 5 miles, right now.</p>
       <div style="margin-top:18px">${notifCard(myName(), `${dealLine(f.title)}. Till ${clock(end)}, 0.8 mi away.`, true)}</div>
       <div class="rules">
@@ -1246,20 +1389,64 @@
         <div>Runs now till <b>${esc(clock(end))}</b>. ${f.cap ? `The first <b>${f.cap}</b> get it.` : 'No limit on how many.'}</div>
       </div>
       <p class="why" style="margin-top:16px">This goes out now and can't be unsent.</p>
-      <p class="err" id="c-err"></p>
-      <div class="foot"><div class="in2"><button class="btn huge" id="c-send">Send it now</button>
+      <div class="foot"><div class="in2"><p class="err" id="c-err" role="alert"></p><button class="btn huge" id="c-send">Send it now</button>
         <button class="btn quiet slim" style="margin-top:10px" id="c-back">Go back and change it</button></div></div>`);
-    const back = () => dropSheet(f);
-    document.getElementById('back').onclick = back; document.getElementById('c-back').onclick = back;
+    sheetEl.classList.add('ask');
+    document.getElementById('c-ask').focus();
+    const back = () => dropSheet(f), backs = [document.getElementById('back'), document.getElementById('c-back')];
+    backs.forEach((b) => (b.onclick = back));
     document.getElementById('c-send').onclick = async () => {
-      const b = document.getElementById('c-send'); busy(b, true);
-      try {
-        const r = await api.dropSend(S.venue, { title: f.title.trim(), terms: f.terms.trim(), minutes: f.minutes, cap: f.cap });
-        closeSheet(); D.loaded = false;
-        toast(typeof r?.sent === 'number' ? `Sent to ${r.sent.toLocaleString()} ${r.sent === 1 ? 'person' : 'people'}` : 'Your Drop is out');
-        viewOffers();
-      } catch (e) { busy(b, false); document.getElementById('c-err').textContent = e.message; }
+      // On its way: nothing closes this until the server answers.
+      const b = document.getElementById('c-send'), err = document.getElementById('c-err'); let r;
+      err.textContent = ''; busy(b, true); backs.forEach((x) => (x.disabled = true)); sheetHeld = true;
+      try { r = await api.dropSend(S.venue, { title: f.title.trim(), terms: f.terms.trim(), minutes: f.minutes, cap: f.cap }); }
+      catch (e) { sheetHeld = false; busy(b, false); backs.forEach((x) => (x.disabled = false)); err.textContent = e.message; b.focus(); return; }
+      sheetHeld = false; closeSheet(); D.loaded = false;
+      dropMoment(f, r?.sent, end); viewOffers();
     };
+  }
+
+  // It went out. The number is the server's own count; with none (or 0) it says so plainly, with no show.
+  let momentEl = null, momentEnd = null;
+  function dropMoment(f, sent, end) {
+    const n = typeof sent === 'number' && isFinite(sent) ? sent : null, win = n > 0;
+    const run = `Live now.${f.cap ? ` The first ${f.cap} get it.` : ''}`;
+    const el = momentEl = document.createElement('div'); el.className = win ? 'moment' : 'moment quiet'; el.tabIndex = -1;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mo-say');
+    const word = n === 1 ? 'phone' : 'phones';
+    el.innerHTML = win ? `<div class="mo-flash" aria-hidden="true"></div>
+      <h2 class="sr" id="mo-say">Sent to ${n.toLocaleString()} ${word} nearby.</h2>
+      <div class="mo-tally" aria-hidden="true"><span>Sent to</span><strong id="mo-n">${CALM ? n.toLocaleString() : 0}</strong><span>${word} nearby</span></div>
+      <div class="mo-card">${notifCard(myName(), `${dealLine(f.title)}. Till ${clock(end)}.`, true)}
+        <p class="run">${esc(run)}</p><button class="btn huge" id="mo-done">Done</button><p class="drawn">${DRAWN}</p></div>`
+      : `<div><h2 id="mo-say">${n === 0 ? 'It didn\'t reach any phones' : 'Your Drop is out'}</h2>
+        <p>${n === 0 ? 'No phones got the message this time.' : 'We didn\'t get a count back, so we can\'t say how many phones got it.'} Your deal is ${n === 0 ? 'still ' : ''}up in the app till ${esc(clock(end))}.</p>
+        <button class="btn huge" id="mo-done">Done</button></div>`;
+    const city = win ? makeCity({ most: CALM ? 0 : Math.min(24, n) }) : null, timers = [];
+    if (city) el.prepend(city.box);
+    document.body.appendChild(el); document.body.style.overflow = 'hidden'; $app.inert = $tabs.inert = true;
+    const rest = () => { if (document.hidden) city.stop(); else city.start(); };
+    if (city) {
+      document.addEventListener('visibilitychange', rest);
+      if (CALM) { city.start(); timers.push(setTimeout(city.send, 300), setTimeout(city.start, 5000)); } // still picture, then the lit one
+      else {
+        city.start(); city.send();
+        const out = document.getElementById('mo-n'), t0 = performance.now() + 450;
+        const roll = (t) => { if (momentEl !== el) return; const k = Math.min(1, Math.max(0, (t - t0) / 2300)); out.textContent = Math.round(n * (1 - (1 - k) ** 2)).toLocaleString(); if (k < 1) requestAnimationFrame(roll); };
+        requestAnimationFrame(roll);
+      }
+    }
+    momentEnd = () => {
+      timers.forEach(clearTimeout); if (city) { city.stop(); document.removeEventListener('visibilitychange', rest); }
+      el.remove(); momentEl = momentEnd = null; document.body.style.overflow = ''; $app.inert = $tabs.inert = false;
+      window.scrollTo(0, 0); restCity();
+      (document.getElementById('h-live') || document.getElementById('drop-new'))?.focus({ preventScroll: true });
+    };
+    const done = document.getElementById('mo-done'); done.onclick = momentEnd;
+    // The button isn't there to press until the number has landed, so a second tap can't skip it.
+    if (win && !CALM) { done.disabled = true; el.focus(); timers.push(setTimeout(() => { done.disabled = false; done.focus({ preventScroll: true }); }, 2600)); }
+    else done.focus({ preventScroll: true });
+    restCity();
   }
 
   // New or changed offer, on a full-screen sheet with Save at the thumb.
@@ -1408,15 +1595,27 @@
   }
 
   let sheetEl = null;
+  // Closing puts the focus back on the button that opened it. sheetHeld keeps it open while a Drop is on its way.
+  let sheetFrom = null, sheetHeld = false;
   function openSheet(html) {
-    closeSheet();
+    if (sheetEl) sheetEl.remove(); else sheetFrom = document.activeElement;
     sheetEl = document.createElement('div'); sheetEl.className = 'sheet'; sheetEl.setAttribute('role', 'dialog'); sheetEl.setAttribute('aria-modal', 'true');
     sheetEl.innerHTML = `<div class="scroll"><div class="in">${html}</div></div>`;
     const foot = sheetEl.querySelector('.foot'); if (foot) sheetEl.appendChild(foot);
-    document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden';
+    document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden'; $app.inert = $tabs.inert = true; restCity();
   }
-  function closeSheet() { if (sheetEl) { sheetEl.remove(); sheetEl = null; document.body.style.overflow = ''; } }
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  function closeSheet() {
+    if (!sheetEl) return;
+    sheetEl.remove(); sheetEl = null; document.body.style.overflow = ''; $app.inert = $tabs.inert = false;
+    const from = sheetFrom?.isConnected ? sheetFrom : sheetFrom?.id && document.getElementById(sheetFrom.id);
+    sheetFrom = null; from?.focus?.({ preventScroll: true }); restCity();
+  }
+  document.addEventListener('keydown', (e) => {
+    // Done is the only thing to press on the moment, so Tab stays there.
+    if (e.key === 'Tab' && momentEl) { e.preventDefault(); document.getElementById('mo-done').focus(); return; }
+    if (e.key !== 'Escape' || sheetHeld) return;
+    if (momentEnd) momentEnd(); else closeSheet();
+  });
 
   // ---------- Check a pass
   function viewCheck() {
@@ -1990,6 +2189,8 @@
     }
     const { data } = await sb.auth.getSession();
     if (data.session) start(data.session.user.email);
+    // The code on the restaurant demo (/pitch) opens that place's claim screen: ?claim=<place id>.
+    else if (Object.hasOwn(VENUES, CLAIM)) renderClaim({ step: 'who', venue: CLAIM, method: VENUES[CLAIM][2] ? 'phone' : 'email' });
     else renderSignIn('email', localStorage.getItem('bopsy-owner-email') || '');
     sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') renderSignIn('email', localStorage.getItem('bopsy-owner-email') || ''); });
   }
