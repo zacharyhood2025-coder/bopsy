@@ -218,20 +218,10 @@
   .sheet .foot .in2 { max-width: 500px; margin: 0 auto; }
   .sheet-title { font: 400 44px/.95 var(--shout); text-transform: uppercase; letter-spacing: .4px; margin-top: 6px; }
   .sheet-title .lit { color: var(--red); text-shadow: var(--glow-red), 0 0 30px rgba(255,90,78,.4); }
-  .step-h { display: flex; align-items: center; gap: 12px; margin: 30px 0 10px; }
-  .step-h i { font: 400 30px/1 var(--shout); font-style: normal; color: var(--red); text-shadow: var(--glow-red); min-width: 20px; }
-  .step-h b { font-size: 18px; font-weight: 700; }
-  .step-h span { display: block; color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 2px; }
-  .ideas { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px -20px 0; padding: 2px 20px 4px; }
-  .ideas::-webkit-scrollbar { display: none; }
-  .ideas .chip { flex: none; min-height: 40px; font-size: 14px; font-weight: 600; }
-  .foodonly { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--gold-dim); color: var(--gold-light); font-size: 13.5px; box-shadow: inset 0 0 0 1px rgba(242,179,61,.25); }
-  .foodonly svg { width: 18px; height: 18px; margin-top: 1px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--raised); font-weight: 600; font-size: 15px; color: var(--text); transition: color .15s, border-color .15s, box-shadow .15s; }
   .chip[aria-pressed=true] { border-color: var(--red); color: var(--red-light); background: rgba(255,90,78,.1); box-shadow: 0 0 14px rgba(255,90,78,.25); }
-  .when { color: var(--gold-light); font-size: 14px; margin-top: 10px; font-weight: 600; }
-  /* Send a Drop, laid out like an iPhone settings page: grouped lists, the phone's own menus (Sawyer, Dec 29). */
+  /* New Drop and New offer, laid out like an iPhone settings page: grouped lists, the phone's own menus (Sawyer, Dec 29). */
   .inav { display: grid; grid-template-columns: 1fr auto 1fr; } .inav button { justify-self: start; } .inav h2 { font: 700 17px/1.3 var(--body); outline: none; } .inav span { justify-self: end; }
   .ilist { margin-top: 18px; border-radius: 22px; background: var(--raised); overflow: hidden; }
   .ideal { display: block; padding: 16px 18px 12px; } .ideal span { display: block; color: var(--muted); font-size: 14px; }
@@ -239,17 +229,17 @@
   .ideal textarea:focus { border: 0; box-shadow: none; outline: none; }
   .irow { position: relative; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 16px 0 18px; }
   .irow::before { content: ''; position: absolute; top: 0; left: 18px; right: 0; height: 1px; background: var(--line); } .ilist > .irow:first-child::before { display: none; }
+  .irow:has(select:focus-visible), .iown:focus-within, .ideal:has(textarea:focus-visible) { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 22px; }
   .irow[hidden] { display: none; } .irow:focus-within { background: var(--raised2); }
   .il { flex: none; font-size: 17px; } .iv { flex: 1; min-width: 0; text-align: right; color: var(--gold); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .iud { flex: none; width: 12px; height: 18px; color: var(--muted); }
   .irow select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 17px; cursor: pointer; }
-  .irow input[type=text] { min-height: 54px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 17px; outline: none; }
+  .irow input[type=text], .irow input[type=number], .irow input[type=datetime-local] { min-height: 54px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 17px; outline: none; }
+  .irow input[type=datetime-local] { flex: 1; min-width: 0; text-align: right; font-size: 16px; color: var(--gold); -webkit-appearance: none; appearance: none; }
+  .irow input::-webkit-date-and-time-value { text-align: right; }
+  .irow.switch { margin: 0; padding: 0 16px 0 18px; border: 0; border-radius: 0; background: none; } .irow.switch:focus-within { background: var(--raised2); }
+  .ideal .icount { float: right; font-size: 13px; line-height: 21px; }
   .inote { margin: 9px 18px 0; color: var(--muted); font-size: 13px; line-height: 1.45; } .ihead { margin: 28px 18px 10px; font-size: 17px; font-weight: 700; }
-  .stepper { display: flex; align-items: center; gap: 10px; }
-  .stepper input { text-align: center; flex: 1; font: 400 30px/1 var(--shout); letter-spacing: .5px; }
-  .stepper input::placeholder { font: 600 16px/1 var(--body); }
-  .stepper button { width: 56px; height: 56px; border-radius: 14px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line); font-size: 26px; font-weight: 700; flex: none; color: var(--gold); }
-  .stepper button:active { transform: scale(.95); }
   .switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 10px 16px;
     border-radius: 14px; background: var(--raised); border: 1px solid var(--line); margin-top: 20px; }
   .switch input { width: 51px; height: 31px; appearance: none; -webkit-appearance: none; border-radius: 16px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line);
@@ -257,6 +247,7 @@
   .switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; }
   .switch input:checked { background: var(--red); box-shadow: 0 0 12px rgba(255,90,78,.45); }
   .switch input:checked::after { transform: translateX(20px); }
+  .rules > div { min-width: 0; overflow-wrap: anywhere; }
   .rules { margin-top: 26px; padding: 14px 16px; border-radius: 16px; background: var(--raised); border: 1px solid var(--line); display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
   .rules b { color: var(--text); font-weight: 600; }
   .rule { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
@@ -267,7 +258,6 @@
   details.more summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(45deg); margin: -4px 4px 0 10px; transition: transform .2s; flex: none; }
   details.more[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
   details.more > div { padding-bottom: 16px; }
-  details.more label.field:first-child { margin-top: 4px; }
 
   /* Check a pass */
   .check-box { margin-top: 8px; }
@@ -1183,12 +1173,43 @@
   const DROP_LINE = 'A slow afternoon? Send a Drop and people near you get a buzz.';
   const LENGTHS = [[30, '30 min'], [60, '1 hour'], [120, '2 hours'], [180, '3 hours']];
   const CAPS = [[15, '15'], [30, '30'], [50, '50'], [null, 'No limit']];
-  const DROP_IDEAS = [
+  const DEAL_IDEAS = [
     ['Something free', ['Free chips & queso with any entree', 'Free dessert with two entrees', 'Free side of fries', 'Kids eat free with any entree']],
     ['Half off', ['Half off any appetizer', 'Half off any dessert', 'Buy one entree, get one half off']],
     ['Money off', ['$5 off any shareable plate', '$10 off two entrees']],
   ];
-  const DROP_FINE = ['Dine in. One per table.', 'Dine in.', 'One per guest.', 'With any entree.'];
+  const FINE = ['Dine in. One per table.', 'Dine in.', 'One per guest.', 'With any entree.'];
+  // ---------- Rows shared by New Drop and New offer (p is the id prefix, d or o).
+  // A list row whose menu is the phone's own (a real select laid over the whole row).
+  const pick = (id, label, opts) => `<div class="irow"><span class="il">${label}</span><span class="iv" id="${id}-v" aria-hidden="true"></span>
+      <svg class="iud" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5 6 3l3.5 3.5M2.5 11.5 6 15l3.5-3.5"/></svg>
+      <select id="${id}" aria-label="${label}">${opts}</select></div>`;
+  const opt = (v, l, on) => `<option value="${esc(String(v))}"${on ? ' selected' : ''}>${esc(l)}</option>`;
+  // Put the picked choice's words on the right of its row.
+  const say = (id) => { document.getElementById(`${id}-v`).textContent = document.getElementById(id).selectedOptions[0]?.textContent || ''; };
+  const ideaRow = (p) => pick(`${p}-idea`, 'Start from an example', `<option value="" hidden>Choose one</option>${DEAL_IDEAS.map(([g, l]) => `<optgroup label="${g}">${l.map((t) => opt(t, t)).join('')}</optgroup>`).join('')}`);
+  const fineRows = (p, terms) => {
+    const own = terms && !FINE.includes(terms);
+    return `${pick(`${p}-fine`, 'Fine print', FINE.map((t) => opt(t, t, terms === t)).join('') + opt('', 'None', !terms) + opt('own', 'Write my own', own))}
+          <div class="irow iown" id="${p}-own" ${own ? '' : 'hidden'}><input type="text" id="${p}-terms" maxlength="240" placeholder="Your fine print" value="${esc(terms)}" autocomplete="off" enterkeyhint="done" aria-label="Your fine print"></div>`;
+  };
+  // Reads the deal, and makes its box as tall as what's typed so nothing is cut off.
+  const dealText = (p) => {
+    const t = document.getElementById(`${p}-title`); t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`;
+    return t.value.replace(/\s*\n\s*/g, ' ');
+  };
+  const fineText = (p) => { const v = document.getElementById(`${p}-fine`).value; return v === 'own' ? document.getElementById(`${p}-terms`).value : v; };
+  function bindDeal(p, draw) {
+    const $ = (id) => document.getElementById(`${p}-${id}`);
+    $('idea').onchange = (e) => { if (e.target.value) $('title').value = e.target.value; e.target.value = ''; $('err').textContent = ''; draw(); };
+    $('title').addEventListener('input', draw); $('terms').addEventListener('input', draw);
+    $('title').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    $('fine').onchange = (e) => {
+      const mine = e.target.value === 'own'; $('own').hidden = !mine;
+      if (mine) { if (FINE.includes($('terms').value)) $('terms').value = ''; $('terms').focus(); }
+      draw();
+    };
+  }
   const D = { reach: null, stats: null, timers: [] };
   function stopDrops() { D.timers.forEach(clearInterval); D.timers = []; }
   const whyHtml = (r) => {
@@ -1248,7 +1269,7 @@
           <p class="line">${DROP_LINE}</p></div>${btn}</div>
         <div class="dc-foot">
           ${loading ? '' : whyHtml(R)}
-          ${loading ? '' : n != null ? `<p class="rs">${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} in ${esc(myTown())} with deal alerts on, within 10 miles</p>`
+          ${loading ? '' : n != null ? `<p class="rs">${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} within 10 miles with deal alerts on</p>`
             : R.error ? '<p class="rs">Couldn\'t count who\'s near right now. You can still set one up and see how it looks.</p>' : ''}
           <p class="droprules">${DROP_RULES}</p>
           <p class="drawn">${DRAWN}</p>
@@ -1314,35 +1335,29 @@
 
   // Compose: the deal, fine print, how long, how many, then both previews and who it reaches. f keeps what's typed.
   function dropSheet(prev) {
-    const f = prev || { title: '', terms: 'Dine in. One per table.', minutes: 120, cap: 30 };
+    // What they typed is kept if they close it, until it's sent.
+    const f = prev || (D.draft?.venue === S.venue && D.draft.f) || { title: '', terms: 'Dine in. One per table.', minutes: 120, cap: 30 };
+    D.draft = { venue: S.venue, f };
     const R = D.reach || {}, n = reachNum(R);
     const can = canDrop(R);
     const blocked = R.canSend === false ? whyHtml(R) : (!can ? '<p class="why" role="status">Drops can\'t go out right now. Try again in a bit.</p>' : '');
-    const own = f.terms && !DROP_FINE.includes(f.terms);
-    // A list row whose menu is the phone's own (a real select laid over the whole row).
-    const pick = (id, label, opts) => `<div class="irow"><span class="il">${label}</span><span class="iv" id="${id}-v" aria-hidden="true"></span>
-      <svg class="iud" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5 6 3l3.5 3.5M2.5 11.5 6 15l3.5-3.5"/></svg>
-      <select id="${id}" aria-label="${label}">${opts}</select></div>`;
-    const opt = (v, l, on) => `<option value="${esc(String(v))}"${on ? ' selected' : ''}>${esc(l)}</option>`;
     openSheet(`
       <div class="head inav"><button id="x">Cancel</button><h2 id="d-h" tabindex="-1">New Drop</h2><span class="muted small">${DEMO ? 'Demo' : ''}</span></div>
-      <form id="f-drop" class="d-two" novalidate><div>
+      ${blocked}<form id="f-drop" class="d-two" novalidate><div>
         <div class="ilist"><label class="ideal"><span>What's the deal?</span>
             <textarea id="d-title" rows="2" maxlength="80" placeholder="Half off any appetizer" autocomplete="off" enterkeyhint="done">${esc(f.title)}</textarea></label>
-          ${pick('d-idea', 'Start from an example', `<option value="" hidden>Choose one</option>${DROP_IDEAS.map(([g, l]) => `<optgroup label="${g}">${l.map((t) => opt(t, t)).join('')}</optgroup>`).join('')}`)}</div>
+          ${ideaRow('d')}</div>
         <p class="inote">Food only for now. If alcohol is ever added, those Drops go only to people 21 and over, so fewer people get them.</p>
 
         <div class="ilist">
           ${pick('d-len', 'How long', LENGTHS.map(([m, l]) => opt(m, l, f.minutes === m)).join(''))}
           ${pick('d-cap', 'How many', CAPS.map(([c, l]) => opt(c ?? '', c ? `First ${l}` : l, f.cap === c)).join(''))}
-          ${pick('d-fine', 'Fine print', DROP_FINE.map((t) => opt(t, t, f.terms === t)).join('') + opt('', 'None', !f.terms) + opt('own', 'Write my own', own))}
-          <div class="irow iown" id="d-own" ${own ? '' : 'hidden'}><input type="text" id="d-terms" maxlength="240" placeholder="Your fine print" value="${esc(f.terms)}" autocomplete="off" enterkeyhint="done" aria-label="Your fine print"></div></div>
+          ${fineRows('d', f.terms)}</div>
         <p class="inote" id="d-till"></p>
         </div><div>
         <p class="ihead">What their phone shows</p>
         <div class="lockscreen"><p class="lt" id="d-clock"></p><p class="ld" id="d-date"></p>${notifCard(myName(), '')}</div>
         <p class="inote">Goes to people within 10 miles who turned on deal alerts. ${n == null && R.reach !== 0 ? 'We couldn\'t count them right now. ' : ''}0.8 mi is an example.</p>
-        ${blocked}
         <p class="inote">1 Drop a day, 3 a week, between 11am and 9pm. Free while Bopsy is starting out.</p></div>
       </form>
       <div class="foot"><div class="in2"><p class="err" id="d-err" role="alert"></p><button class="btn huge" id="d-go" ${can ? '' : 'disabled'}>${n != null ? `Send to ${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}` : 'Send the Drop'}</button></div></div>`);
@@ -1350,9 +1365,8 @@
     sheetEl.classList.add('drops');
     const $ = (id) => document.getElementById(id);
     const draw = () => {
-      const say = (id) => { $(`${id}-v`).textContent = $(id).selectedOptions[0]?.textContent || ''; };
-      f.title = $('d-title').value.replace(/\s*\n\s*/g, ' '); f.minutes = +$('d-len').value; f.cap = +$('d-cap').value || null;
-      f.terms = $('d-fine').value === 'own' ? $('d-terms').value : $('d-fine').value;
+      f.title = dealText('d'); f.minutes = +$('d-len').value; f.cap = +$('d-cap').value || null;
+      f.terms = fineText('d');
       ['d-len', 'd-cap', 'd-fine'].forEach(say); $('d-idea-v').textContent = '';
       const end = new Date(Date.now() + f.minutes * 60e3);
       $('d-till').textContent = `Starts when you send it, ends at ${clock(end)}.${f.cap ? ` After ${f.cap} people use it, it says all gone.` : ''}`;
@@ -1361,15 +1375,8 @@
       $('d-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
       document.querySelector('[data-nv=body]').textContent = `${dealLine(f.title) || 'Your deal'}. Till ${clock(end)}, 0.8 mi away.`;
     };
-    $('d-idea').onchange = (e) => { if (e.target.value) $('d-title').value = e.target.value; e.target.value = ''; $('d-err').textContent = ''; draw(); };
-    $('d-title').addEventListener('input', draw); $('d-terms').addEventListener('input', draw);
-    $('d-title').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    bindDeal('d', draw);
     $('d-len').onchange = $('d-cap').onchange = draw;
-    $('d-fine').onchange = (e) => {
-      const mine = e.target.value === 'own'; $('d-own').hidden = !mine;
-      if (mine) { if (DROP_FINE.includes($('d-terms').value)) $('d-terms').value = ''; $('d-terms').focus(); }
-      draw();
-    };
     draw();
     const clk = setInterval(() => { if (!$('d-clock')) return clearInterval(clk); draw(); }, 15000);
     $('x').onclick = closeSheet;
@@ -1377,7 +1384,7 @@
       draw();
       const err = $('d-err'); err.textContent = '';
       const title = f.title.trim();
-      if (title.length < 3) { err.textContent = 'Say what they get.'; $('d-title').focus(); return; }
+      if (title.length < 3 || !/[\p{L}\p{N}]/u.test(title)) { err.textContent = 'Say what they get, like "Half off any appetizer".'; $('d-title').focus(); return; }
       if (DEMO && DRINK_RX.test(title + ' ' + f.terms)) { err.textContent = 'Drops are food only. Drink deals belong in your happy hour listing.'; return; }
       dropConfirm(f);
     };
@@ -1410,7 +1417,7 @@
       err.textContent = ''; busy(b, true); backs.forEach((x) => (x.disabled = true)); sheetHeld = true;
       try { r = await api.dropSend(S.venue, { title: f.title.trim(), terms: f.terms.trim(), minutes: f.minutes, cap: f.cap }); }
       catch (e) { sheetHeld = false; busy(b, false); backs.forEach((x) => (x.disabled = false)); err.textContent = e.message; b.focus(); return; }
-      sheetHeld = false; closeSheet(); D.loaded = false;
+      sheetHeld = false; closeSheet(); D.loaded = false; D.draft = null;
       dropMoment(f, r?.sent, end); viewOffers();
     };
   }
@@ -1458,149 +1465,114 @@
     restCity();
   }
 
-  // New or changed offer, on a full-screen sheet with Save at the thumb.
+  // New or changed offer, on a full-screen sheet with Save at the thumb. Same list rows as New Drop.
   function offerSheet(o) {
-    const now = new Date();
+    const now = new Date(), ev = S.events[0];
     const f = {
-      title: o?.title || '', terms: o?.terms || 'Dine in. One per table.',
+      title: o?.title || '', terms: o ? o.terms || '' : FINE[0],
       startNow: !o || new Date(o.starts_at) <= now, starts: o ? new Date(o.starts_at) : now,
       ends: o ? new Date(o.ends_at) : null, endPick: o ? 'pick' : 'week',
-      dailyCap: o ? o.daily_cap : 25, totalCap: o?.total_cap || null, eventId: o ? o.event_id : (S.events[0]?.id || null),
+      dailyCap: o ? o.daily_cap : 25, totalCap: o?.total_cap || null, eventId: o ? o.event_id : (ev?.id || null),
     };
+    const lastMinute = (d) => { d.setHours(23, 59, 0, 0); return d; };
     const endOptions = [
-      ['tonight', 'Tonight', () => { const d = new Date(); d.setHours(23, 59, 0, 0); return d; }],
-      ['week', '7 days', () => { const d = new Date(Date.now() + 7 * DAY); d.setHours(23, 59, 0, 0); return d; }],
-      ['event', 'When the event ends', () => S.events[0] ? new Date(S.events[0].ends_at) : null],
-      ['pick', 'Pick', null],
-    ].filter(([k]) => k !== 'event' || S.events[0]);
-    const ev = S.events[0];
-    const IDEAS = ['Free queso with any entree', 'Half off any appetizer', 'Free dessert with two entrees', 'Free side of fries', '$5 off any shareable plate'];
-    const FINE = ['Dine in. One per table.', 'Dine in.', 'One per guest.', 'With any entree.'];
-    openSheet(`
-      <div class="head"><button id="x">Cancel</button><span class="muted small">${o ? '' : 'Takes under a minute'}</span></div>
-      <h2 class="sheet-title">${o ? 'Change your <span class="lit">offer</span>' : 'New <span class="lit">offer</span>'}</h2>
-      <form id="f-offer" novalidate>
-        <div class="step-h"><i>1</i><div><b>What do they get?</b><span>Short and clear. This is the big line people see.</span></div></div>
-        <input type="text" id="o-title" maxlength="80" placeholder="Free queso with any entree" value="${esc(f.title)}" autocomplete="off" enterkeyhint="next" aria-label="What do they get?">
-        <div class="ideas" role="group" aria-label="Ideas">${IDEAS.map((t) => `<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-        <small class="muted small" style="display:block;margin-top:6px"><span id="o-count">${f.title.length}</span>/80</small>
-        <div class="foodonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
-          <span><b>Food only.</b> State alcohol rules limit drink discounts, so drink deals stay in your happy hour listing.</span></div>
-
-        <div class="step-h"><i>2</i><div><b>Fine print</b><span>So staff and guests are on the same page.</span></div></div>
-        <input type="text" id="o-terms" maxlength="240" placeholder="Dine in. One per table." value="${esc(f.terms)}" autocomplete="off" enterkeyhint="done" aria-label="Fine print">
-        <div class="ideas" role="group" aria-label="Fine print ideas">${FINE.map((t) => `<button type="button" class="chip" data-fine="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-
-        <div class="preview-wrap" style="margin-top:22px"><p class="preview-lab"><span>How it looks in the app</span><span>Live preview</span></p>
-          <div id="o-preview">${appCard({ title: f.title || 'Free queso with any entree', ph: !f.title, terms: f.terms, when: '' })}</div></div>
-
-        <div class="step-h"><i>3</i><div><b>When?</b><span>Up to 60 days.</span></div></div>
-        <div class="field" style="margin-top:4px"><span class="lab">Starts</span>
-          <div class="chips" id="o-start">
-            <button type="button" class="chip" data-s="now" aria-pressed="${f.startNow}">Now</button>
-            <button type="button" class="chip" data-s="pick" aria-pressed="${!f.startNow}">Pick a time</button>
-          </div>
-          <input type="datetime-local" id="o-starts" style="margin-top:10px" ${f.startNow ? 'hidden' : ''} value="${localInput(f.starts)}">
-        </div>
-        <div class="field" style="margin-top:18px"><span class="lab">Ends</span>
-          <div class="chips" id="o-end">${endOptions.map(([k, l]) => `<button type="button" class="chip" data-e="${k}" aria-pressed="${f.endPick === k}">${l}</button>`).join('')}</div>
-          <input type="datetime-local" id="o-ends" style="margin-top:10px" ${f.endPick === 'pick' ? '' : 'hidden'} value="${f.ends ? localInput(f.ends) : ''}">
-          <p class="when" id="o-when"></p>
-        </div>
-
-        <div class="step-h"><i>4</i><div><b>How many a day?</b><span>When they're gone, the app says "All gone for today". It starts over at midnight Central.</span></div></div>
-        <div class="stepper"><button type="button" data-d="-5" aria-label="5 fewer">−</button>
-          <input type="number" id="o-daily" inputmode="numeric" min="1" max="500" value="${f.dailyCap ?? ''}" placeholder="No limit" aria-label="How many a day">
-          <button type="button" data-d="5" aria-label="5 more">+</button></div>
-
-        <details class="more" ${f.totalCap || ev ? 'open' : ''}><summary>More options <span>optional</span></summary><div>
-          <label class="field"><span>Most in all</span>
-            <input type="number" id="o-total" inputmode="numeric" min="1" max="5000" value="${f.totalCap ?? ''}" placeholder="No limit">
-            <small>Stops the offer after this many, whatever the day.</small>
-          </label>
-          ${ev ? `<label class="switch"><span><b>Part of ${esc(ev.title)}</b><br><span class="muted small">Shows in the ${esc(ev.title)} list</span></span>
-            <input type="checkbox" id="o-event" ${f.eventId ? 'checked' : ''}></label>` : ''}
-        </div></details>
-
-        <div class="rules">
-          <div><b>3 at once.</b> Up to 3 offers on or coming up at a time.</div>
-          <div><b>Up to 60 days</b> each. Pause, change or end it any time.</div>
-          <div><b>Once per phone.</b> Guests tap "Use it now" when they order and show a moving pass with 4 letters. Staff look at it, or check it on Check a pass.</div>
-        </div>
-        <p class="err" id="o-err"></p>
-      </form>
-      <div class="foot"><div class="in2"><button class="btn" id="o-save">${o ? 'Save changes' : 'Put it on Bopsy'}</button></div></div>`);
-
-    const $ = (id) => document.getElementById(id);
-    const updateWhen = () => {
-      const s = f.startNow ? new Date() : new Date($('o-starts').value);
-      const opt = endOptions.find(([k]) => k === f.endPick);
-      const e = f.endPick === 'pick' ? ($('o-ends').value ? new Date($('o-ends').value) : null) : opt[2]();
-      f.ends = e;
-      $('o-when').textContent = e && !isNaN(e) && !isNaN(s) ? `${f.startNow ? 'Now' : when(s)} until ${when(e).replace(/^T/, 't').replace(/^Y/, 'y')}` : '';
-      preview(s, e);
+      ['tonight', 'Tonight', () => lastMinute(new Date())],
+      ['week', '7 days', () => lastMinute(new Date(Date.now() + 7 * DAY))],
+      ['event', 'When the event ends', () => (ev ? new Date(ev.ends_at) : null)],
+      ['pick', 'Pick a time', null],
+    ].filter(([k]) => k !== 'event' || ev);
+    const EXAMPLE = DEAL_IDEAS[0][1][0];
+    // A count: the usual ones in the menu, or type any number (blank is no limit).
+    const count = (id, label, list, v, max) => {
+      const own = v != null && !list.includes(v);
+      return `${pick(id, label, list.map((c) => opt(c, String(c), v === c)).join('') + opt('', 'No limit', v == null) + opt('own', 'Type a number', own))}
+          <div class="irow" id="${id}-own" ${own ? '' : 'hidden'}><input type="number" id="${id}-n" inputmode="numeric" min="1" max="${max}" value="${v ?? ''}" placeholder="No limit" aria-label="${label}, your number"></div>`;
     };
-    // Live preview, worded like the app's offer card.
-    const preview = (s, e) => {
-      const pv = $('o-preview'); if (!pv) return;
-      const t = $('o-title').value.trim(), terms = $('o-terms').value.trim();
-      const h = pv.querySelector('[data-pv=title]'); h.textContent = t || 'Free queso with any entree'; h.classList.toggle('ph', !t);
-      const p = pv.querySelector('[data-pv=terms]'); p.textContent = terms; p.hidden = !terms;
-      const daily = parseInt($('o-daily').value, 10);
+    openSheet(`
+      <div class="head inav"><button id="x">Cancel</button><h2 id="o-h" tabindex="-1">${o ? 'Change offer' : 'New offer'}</h2><span class="muted small">${DEMO ? 'Demo' : ''}</span></div>
+      <form id="f-offer" class="d-two" novalidate><div>
+        <div class="ilist"><label class="ideal"><span>What do they get?<span class="icount" aria-hidden="true"><span id="o-count" style="display:inline;font-size:inherit"></span>/80</span></span>
+            <textarea id="o-title" rows="2" maxlength="80" placeholder="${esc(EXAMPLE)}" autocomplete="off" enterkeyhint="done" aria-label="What do they get?">${esc(f.title)}</textarea></label>
+          ${ideaRow('o')}
+          ${fineRows('o', f.terms)}</div>
+        <p class="inote">Food only. State alcohol rules limit drink discounts, so drink deals stay in your happy hour listing.</p>
+
+        <div class="ilist">
+          ${pick('o-start', 'Starts', opt('now', 'Now', f.startNow) + opt('pick', 'Pick a time', !f.startNow))}
+          <label class="irow" id="o-starts-r" ${f.startNow ? 'hidden' : ''}><span class="il">Start time</span><input type="datetime-local" id="o-starts" value="${localInput(f.starts)}"></label>
+          ${pick('o-end', 'Ends', endOptions.map(([k, l]) => opt(k, l, f.endPick === k)).join(''))}
+          <label class="irow" id="o-ends-r" ${f.endPick === 'pick' ? '' : 'hidden'}><span class="il">End time</span><input type="datetime-local" id="o-ends" value="${f.ends ? localInput(f.ends) : ''}"></label></div>
+        <p class="inote" id="o-when"></p>
+
+        <div class="ilist">
+          ${count('o-daily', 'How many a day', [10, 15, 25, 50, 100], f.dailyCap, 500)}
+          ${count('o-total', 'Most in all', [25, 50, 100, 250, 500], f.totalCap, 5000)}
+          ${ev ? `<label class="irow switch"><span class="il">Part of ${esc(ev.title)}</span><input type="checkbox" id="o-event" ${f.eventId ? 'checked' : ''}></label>` : ''}</div>
+        <p class="inote">When they run out for the day, the app says "All gone for today". It starts over at midnight Central. "Most in all" stops the offer after that many, whatever the day.${ev ? ` Offers in ${esc(ev.title)} show in its list.` : ''}</p>
+        </div><div>
+        <p class="ihead">How it looks in the app</p>
+        <div id="o-preview">${appCard({ title: '', terms: '', when: '' })}</div>
+        <p class="inote">Each phone can use it once. Guests tap "Use it now" when they order and show a moving pass with 4 letters. Staff look at it, or type the letters on Check a pass.</p>
+        <p class="inote">Up to 3 offers on or coming up at a time. Pause, change or end one any time.</p></div>
+      </form>
+      <div class="foot"><div class="in2"><p class="err" id="o-err" role="alert"></p><button class="btn huge" id="o-save">${o ? 'Save changes' : 'Put it on Bopsy'}</button></div></div>`);
+
+    sheetEl.classList.add('drops');
+    const $ = (id) => document.getElementById(id);
+    const num = (id) => { const v = $(id).value; return parseInt(v === 'own' ? $(`${id}-n`).value : v, 10); };
+    const starts = () => (f.startNow ? new Date() : new Date($('o-starts').value));
+    const draw = () => {
+      ['o-fine', 'o-start', 'o-end', 'o-daily', 'o-total'].forEach(say);
+      $('o-count').textContent = $('o-title').value.length;
+      f.startNow = $('o-start').value === 'now'; f.endPick = $('o-end').value;
+      const s = starts(), e = f.endPick === 'pick' ? ($('o-ends').value ? new Date($('o-ends').value) : null) : endOptions.find(([k]) => k === f.endPick)[2]();
+      f.ends = e;
+      const ok = e && !isNaN(e) && !isNaN(s);
+      $('o-when').textContent = `${ok ? `${f.startNow ? 'Now' : when(s)} until ${when(e).replace(/^T/, 't').replace(/^Y/, 'y')}. ` : ''}Offers can run up to 60 days.`;
+      // Live preview, worded like the app's offer card.
+      const pv = (k) => $('o-preview').querySelector(`[data-pv=${k}]`), t = dealText('o').trim(), terms = fineText('o').trim(), daily = num('o-daily');
+      pv('title').textContent = t || EXAMPLE; pv('title').classList.toggle('ph', !t);
+      pv('terms').textContent = terms; pv('terms').hidden = !terms;
       let w = '';
-      if (s && e && !isNaN(s) && !isNaN(e)) {
+      if (ok) {
         const live = s <= new Date();
         w = live ? `Until ${dayWord(e) === 'today' ? '' : dayWord(e) + ' at '}${clock(e)}` : `Starts ${dayWord(s)} at ${clock(s)}`;
         if (daily > 0) w += `  ·  ${daily} left${live ? ' today' : ''}`;
       }
-      pv.querySelector('[data-pv=when]').textContent = w;
+      pv('when').textContent = w;
     };
-    const fill = (id, v) => { const i = $(id); i.value = v; i.dispatchEvent(new Event('input')); };
-    document.querySelectorAll('[data-idea]').forEach((b) => (b.onclick = () => fill('o-title', b.dataset.idea)));
-    document.querySelectorAll('[data-fine]').forEach((b) => (b.onclick = () => fill('o-terms', b.dataset.fine)));
-    $('o-title').addEventListener('input', (e) => { $('o-count').textContent = e.target.value.length; updateWhen(); });
-    $('o-terms').addEventListener('input', updateWhen);
-    $('o-daily').addEventListener('input', updateWhen);
-    $('o-start').querySelectorAll('.chip').forEach((c) => (c.onclick = () => {
-      f.startNow = c.dataset.s === 'now';
-      $('o-start').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-      $('o-starts').hidden = f.startNow; if (!f.startNow) $('o-starts').focus(); updateWhen();
-    }));
-    $('o-end').querySelectorAll('.chip').forEach((c) => (c.onclick = () => {
-      f.endPick = c.dataset.e;
-      $('o-end').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-      $('o-ends').hidden = f.endPick !== 'pick';
-      if (f.endPick === 'pick') { if (!$('o-ends').value) $('o-ends').value = localInput(new Date(Date.now() + 7 * DAY)); $('o-ends').focus(); }
-      updateWhen();
-    }));
-    $('o-starts').addEventListener('input', updateWhen);
-    $('o-ends').addEventListener('input', updateWhen);
-    document.querySelectorAll('[data-d]').forEach((b) => (b.onclick = () => {
-      const i = $('o-daily'); const v = Math.max(1, Math.min(500, (parseInt(i.value, 10) || 0) + parseInt(b.dataset.d, 10)));
-      i.value = v; updateWhen();
-    }));
-    updateWhen();
+    bindDeal('o', draw);
+    $('o-start').onchange = (e) => { const p = e.target.value === 'pick'; $('o-starts-r').hidden = !p; if (p) $('o-starts').focus(); draw(); };
+    $('o-end').onchange = (e) => {
+      const p = e.target.value === 'pick'; $('o-ends-r').hidden = !p;
+      if (p) { if (!$('o-ends').value) $('o-ends').value = localInput(new Date(Date.now() + 7 * DAY)); $('o-ends').focus(); }
+      draw();
+    };
+    ['o-daily', 'o-total'].forEach((id) => {
+      $(id).onchange = (e) => { const own = e.target.value === 'own'; $(`${id}-own`).hidden = !own; if (own) $(`${id}-n`).focus(); draw(); };
+      $(`${id}-n`).addEventListener('input', draw);
+    });
+    $('o-starts').addEventListener('input', draw);
+    $('o-ends').addEventListener('input', draw);
+    draw();
     $('x').onclick = closeSheet;
     $('o-save').onclick = async () => {
       const err = $('o-err'); err.textContent = '';
-      updateWhen();
-      const title = $('o-title').value.trim();
-      const starts = f.startNow ? new Date() : new Date($('o-starts').value);
-      const daily = $('o-daily').value ? parseInt($('o-daily').value, 10) : null;
-      const total = $('o-total').value ? parseInt($('o-total').value, 10) : null;
+      draw();
+      const title = dealText('o').trim(), from = starts(), daily = num('o-daily'), total = num('o-total');
       if (title.length < 3) { err.textContent = 'Say what guests get.'; $('o-title').focus(); return; }
-      if (isNaN(starts)) { err.textContent = 'Pick when it starts.'; return; }
+      if (isNaN(from)) { err.textContent = 'Pick when it starts.'; return; }
       if (!f.ends || isNaN(f.ends)) { err.textContent = 'Pick when it ends.'; return; }
-      if (f.ends <= starts) { err.textContent = 'The end has to be after the start.'; return; }
-      if (f.ends - starts > 60 * DAY) { err.textContent = 'Offers can run up to 60 days. Pick an earlier end.'; return; }
+      if (f.ends <= from) { err.textContent = 'The end has to be after the start.'; return; }
+      if (f.ends - from > 60 * DAY) { err.textContent = 'Offers can run up to 60 days. Pick an earlier end.'; return; }
       const b = $('o-save'); busy(b, true);
       try {
-        await api.save(S.venue, { id: o?.id, title, terms: $('o-terms').value.trim(), starts, ends: f.ends,
-          dailyCap: daily, totalCap: total, eventId: $('o-event')?.checked ? ev.id : null });
+        await api.save(S.venue, { id: o?.id, title, terms: fineText('o').trim(), starts: from, ends: f.ends,
+          dailyCap: isNaN(daily) ? null : daily, totalCap: isNaN(total) ? null : total, eventId: $('o-event')?.checked ? ev.id : null });
         closeSheet(); toast(o ? 'Saved' : 'It\'s on Bopsy'); viewOffers();
-      } catch (e) { busy(b, false); err.textContent = e.message; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      } catch (e) { busy(b, false); err.textContent = e.message; }
     };
-    setTimeout(() => { if (!o) $('o-title').focus(); }, 280);
+    if (o) $('o-h').focus({ preventScroll: true }); else setTimeout(() => $('o-title')?.focus(), 280);
   }
 
   let sheetEl = null;
@@ -1611,6 +1583,7 @@
     sheetEl = document.createElement('div'); sheetEl.className = 'sheet'; sheetEl.setAttribute('role', 'dialog'); sheetEl.setAttribute('aria-modal', 'true');
     sheetEl.innerHTML = `<div class="scroll"><div class="in">${html}</div></div>`;
     const foot = sheetEl.querySelector('.foot'); if (foot) sheetEl.appendChild(foot);
+    const h = sheetEl.querySelector('h2'); if (h) { h.id = h.id || 'sheet-h'; sheetEl.setAttribute('aria-labelledby', h.id); }
     document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden'; $app.inert = $tabs.inert = true; restCity();
   }
   function closeSheet() {
