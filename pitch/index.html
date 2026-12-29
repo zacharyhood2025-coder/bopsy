@@ -158,10 +158,10 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 /* claim */
 .qr { justify-self: center; width: min(100cqw, 380px, 100cqh - 90px); border-radius: 32px; background: #fff; padding: 7%; box-shadow: 0 0 80px rgba(255,90,78,.45) } .qr svg { display: block; width: 100%; height: auto }
 .scan { text-align: center; font-weight: 700; font-size: 21px; margin-top: 20px }
-.plans { width: 100%; max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
-.plans > div { padding: clamp(15px, 2vw, 24px); border-radius: 24px; background: var(--raised) } .plans h2 { font: 700 18px var(--body) }
-.plans strong { display: block; font: 400 clamp(32px, 4vw, 52px)/1.25 var(--shout) } .plans small { font: 600 16px var(--body); color: var(--muted) }
-.plans p { font-size: 16px; line-height: 1.45; color: var(--muted) } .plans b { color: var(--text) } .plans .pro { box-shadow: 0 0 0 1.5px var(--gold) } .pro strong { color: var(--gold) } .plans .year { margin-bottom: 8px } .plans .year b { color: var(--gold) }
+.plans { width: 100%; max-width: 640px; display: grid; gap: 10px }
+.plans > div { padding: 14px 20px; border-radius: 20px; background: var(--raised); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: center } .plans h2 { font: 700 19px var(--body) }
+.plans strong { grid-column: 2; grid-row: 1 / 3; font: 400 clamp(34px, 3.8vw, 46px)/1.15 var(--shout); text-align: right } .plans small { display: block; font: 600 14px var(--body); color: var(--muted) }
+.plans p { font-size: 15px; line-height: 1.4; color: var(--muted) } .plans b { color: var(--text) } .plans .pro { box-shadow: 0 0 0 1.5px var(--gold) } .pro strong { color: var(--gold) }
 .onphone { display: none; text-decoration: none; align-items: center; justify-content: center; width: 100% }
 
 /* ---------- tall screens: an iPad held upright, and phones ---------- */
@@ -380,22 +380,23 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
     <section class="tab" id="claim">
       <div class="say">
         <h1>Claim it free</h1>
-        <p class="lead">It's quick. We check that you work there, then this dashboard is yours.</p>
+        <p class="lead">Your listing, photos, deals and food offers are always free. We check that you work there, then this dashboard is yours.</p>
         <a class="btn onphone" id="link" target="_blank" rel="noopener">Claim my place</a>
         <div class="plans">
-          <div><h2>Your listing</h2><strong>Free</strong><p>Hours, deals, photos, food offers, passes and your numbers. Always free.</p></div>
-          <div class="pro"><h2>Bopsy Pro</h2><strong>$149 <small>/ month</small></strong><p class="year"><b>or $1,490 / year.</b> Pay for 10 months, get 12.</p><p>Drops and a Featured spot. No fee per guest. <b>Drops are free right now.</b></p></div>
+          <div><h2>Drops</h2><strong>$149 <small>/ month</small></strong><p>4 Drops a month, to phones within 10 miles of you.</p></div>
+          <div><h2>Billboard</h2><strong>$249 <small>/ month</small></strong><p><b>All of Drops, plus</b> the big spot at the top of the app and a brighter map pin.</p></div>
+          <div class="pro"><h2>Everything</h2><strong>$399 <small>/ month</small></strong><p><b>All of Billboard, plus</b> 8 Drops, first pick of times and a monthly report.</p></div>
         </div>
-        <p class="fine">You pay nothing today. When Pro starts, the first 25 places get 3 months free.</p>
+        <p class="fine">You pay nothing today, and Drops are free right now. When paid plans start, the first 25 places get 3 months free. Pay yearly and get 12 months for the price of 10. No fee per guest.</p>
       </div>
       <div class="show"><div><div class="qr" id="qr"></div><p class="scan">Point your phone's camera here</p></div></div>
     </section>
   </div>
 </div>
 
-<script src="places.js?v=a80710ae1b"></script>
-<script src="city.js?v=a80710ae1b"></script>
-<script src="qrcode.js?v=a80710ae1b"></script>
+<script src="places.js?v=b65088822c"></script>
+<script src="city.js?v=b65088822c"></script>
+<script src="qrcode.js?v=b65088822c"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -665,7 +666,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   chips(); draw(); tick();
   // #place-id opens that place; #place-id--drop (or list, check, nums, claim) opens its dashboard there. Handy for checking.
   Promise.all(['10px Anton', '700 10px Sora'].map((f) => document.fonts.load(f))).catch(() => 0).then(() => { const [id, t] = decodeURIComponent(location.hash.slice(1)).split('--'); const p = PLACES.find((x) => x.id === id); if (p) { open(p); if (t) dash(t); } });
-  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=a80710ae1b').catch(() => 0);
+  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=b65088822c').catch(() => 0);
 }
 </script>
 </body>
