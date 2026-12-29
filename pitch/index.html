@@ -125,6 +125,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 .chips { display: flex; flex-wrap: wrap; gap: 9px }
 .chips button { min-height: 46px; padding: 0 17px; border-radius: 23px; font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1.5px var(--line) }
 .chips [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--red); color: var(--red) }
+#adult { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; text-shadow: 0 0 8px var(--night), 0 0 8px var(--night) }
 #oops { color: var(--gold); font-weight: 600; font-size: 15px }
 
 /* what the guest opens, then the pass */
@@ -161,7 +162,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 .plans { width: 100%; max-width: 640px; display: grid; gap: 10px }
 .plans > div { padding: 14px 20px; border-radius: 20px; background: var(--raised); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: center } .plans h2 { font: 700 19px var(--body) }
 .plans strong { grid-column: 2; grid-row: 1 / 3; font: 400 clamp(34px, 3.8vw, 46px)/1.15 var(--shout); text-align: right } .plans small { display: block; font: 600 14px var(--body); color: var(--muted) }
-.plans p { font-size: 15px; line-height: 1.4; color: var(--muted) } .plans b { color: var(--text) } .plans .pro { box-shadow: 0 0 0 1.5px var(--gold) } .pro strong { color: var(--gold) }
+.plans p { font-size: 15px; line-height: 1.4; color: var(--muted) } .plans b { color: var(--text) } .plans .pro { background: var(--gold); color: var(--night) } .plans .pro h2, .plans .pro strong, .plans .pro small, .plans .pro p, .plans .pro b { color: var(--night) } .pro strong { color: var(--gold) }
 .onphone { display: none; text-decoration: none; align-items: center; justify-content: center; width: 100% }
 
 /* ---------- tall screens: an iPad held upright, and phones ---------- */
@@ -326,6 +327,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
           <div class="chips" id="ideas"></div>
           <div class="chips" id="hours" role="group" aria-label="How long"></div>
           <p id="oops" role="alert" hidden></p>
+          <p id="adult">Food only for now. If alcohol is added, those deals go only to people 21 and over, so fewer phones buzz.</p>
           <div class="peek"><img src="icon-180.png" alt=""><div><small>now</small><b id="peekT"></b><span id="peekB"></span></div></div>
         </div>
         <div class="live">
@@ -384,7 +386,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
         <a class="btn onphone" id="link" target="_blank" rel="noopener">Claim my place</a>
         <div class="plans">
           <div><h2>Drops</h2><strong>$149 <small>/ month</small></strong><p>4 Drops a month, to phones within 10 miles of you.</p></div>
-          <div><h2>Billboard</h2><strong>$249 <small>/ month</small></strong><p><b>All of Drops, plus</b> the big spot at the top of the app and a brighter map pin.</p></div>
+          <div><h2>Billboard</h2><strong>$249 <small>/ month</small></strong><p><b>All of Drops, plus</b> the big spot at the top of the app and a gold outline on the map.</p></div>
           <div class="pro"><h2>Everything</h2><strong>$399 <small>/ month</small></strong><p><b>All of Billboard, plus</b> 8 Drops, first pick of times and a monthly report.</p></div>
         </div>
         <p class="fine">You pay nothing today, and Drops are free right now. When paid plans start, the first 25 places get 3 months free. Pay yearly and get 12 months for the price of 10. No fee per guest.</p>
@@ -394,9 +396,9 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   </div>
 </div>
 
-<script src="places.js?v=b65088822c"></script>
-<script src="city.js?v=b65088822c"></script>
-<script src="qrcode.js?v=b65088822c"></script>
+<script src="places.js?v=77cbde5929"></script>
+<script src="city.js?v=77cbde5929"></script>
+<script src="qrcode.js?v=77cbde5929"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -568,7 +570,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   $('send').onclick = () => {
     if ($('drop').classList.contains('sent')) return;
     if ((deal().match(/[a-z]/gi) ?? []).length < 4) return oops('Write your deal first.');
-    if (DRINK.test(deal())) return oops('Drops are for food. Drink specials go on your listing.');
+    if (DRINK.test(deal())) return oops('Drops are food only for now. Put drink specials on your listing.');
     $('deal').blur(); came = 0; checked = false; passAt = 0; step = 'lock'; dropEnd = Date.now() + hours * 36e5;
     mySends.unshift({ t: deal(), came: 0 }); mySends.length = Math.min(mySends.length, 2); drawDrops();
     $('came').textContent = 0; $('liveDeal').textContent = deal(); $('tally').textContent = 0; $('hint').textContent = '';
@@ -666,7 +668,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   chips(); draw(); tick();
   // #place-id opens that place; #place-id--drop (or list, check, nums, claim) opens its dashboard there. Handy for checking.
   Promise.all(['10px Anton', '700 10px Sora'].map((f) => document.fonts.load(f))).catch(() => 0).then(() => { const [id, t] = decodeURIComponent(location.hash.slice(1)).split('--'); const p = PLACES.find((x) => x.id === id); if (p) { open(p); if (t) dash(t); } });
-  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=b65088822c').catch(() => 0);
+  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=77cbde5929').catch(() => 0);
 }
 </script>
 </body>

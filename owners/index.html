@@ -1310,7 +1310,7 @@
         <input type="text" id="d-title" maxlength="80" placeholder="Free chips & queso with any entree" value="${esc(f.title)}" autocomplete="off" enterkeyhint="next" aria-label="The deal">
         <div class="ideas" role="group" aria-label="Ideas">${DROP_IDEAS.map((t) => `<button type="button" class="chip" data-di="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="foodonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
-          <span><b>Food only.</b> State alcohol rules limit drink discounts, so drink deals stay in your happy hour listing.</span></div>
+          <span><b>Food only for now.</b> Drink deals stay in your happy hour listing. If Drops ever include alcohol, they'll go only to people 21 and over, so they'll reach fewer people.</span></div>
 
         <div class="step-h"><i>2</i><div><b>Fine print</b><span>So staff and guests are on the same page.</span></div></div>
         <input type="text" id="d-terms" maxlength="240" placeholder="Dine in. One per table." value="${esc(f.terms)}" autocomplete="off" enterkeyhint="done" aria-label="Fine print">
