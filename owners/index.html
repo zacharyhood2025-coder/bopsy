@@ -1196,7 +1196,7 @@
     const next = r.nextAt && !isNaN(new Date(r.nextAt)) ? `<small>Next one: ${esc(when(new Date(r.nextAt)))}.</small>` : '';
     return `<p class="why" role="status">${esc(r.why || 'You can\'t send a Drop right now.')}${next}</p>`;
   };
-  // A 0 is never shown big: the server's why says it kindly ("Nobody within 5 miles has deal alerts on yet").
+  // A 0 is never shown big: the server's why says it kindly ("Nobody within 10 miles has deal alerts on yet").
   const reachNum = (r) => (r && typeof r.reach === 'number' && isFinite(r.reach) && r.reach > 0 ? r.reach : null);
 
   // ---------- The night city behind Drops (city.js). The lights are made up: Bopsy never shows where anyone is.
@@ -1248,7 +1248,7 @@
           <p class="line">${DROP_LINE}</p></div>${btn}</div>
         <div class="dc-foot">
           ${loading ? '' : whyHtml(R)}
-          ${loading ? '' : n != null ? `<p class="rs">${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} in ${esc(myTown())} with deal alerts on, within 5 miles</p>`
+          ${loading ? '' : n != null ? `<p class="rs">${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} in ${esc(myTown())} with deal alerts on, within 10 miles</p>`
             : R.error ? '<p class="rs">Couldn\'t count who\'s near right now. You can still set one up and see how it looks.</p>' : ''}
           <p class="droprules">${DROP_RULES}</p>
           <p class="drawn">${DRAWN}</p>
@@ -1341,7 +1341,7 @@
         </div><div>
         <p class="ihead">What their phone shows</p>
         <div class="lockscreen"><p class="lt" id="d-clock"></p><p class="ld" id="d-date"></p>${notifCard(myName(), '')}</div>
-        <p class="inote">Goes to people within 5 miles with deal alerts on. ${n == null && R.reach !== 0 ? 'We couldn\'t count them right now. ' : ''}0.8 mi is an example.</p>
+        <p class="inote">Goes to people within 10 miles who turned on deal alerts. ${n == null && R.reach !== 0 ? 'We couldn\'t count them right now. ' : ''}0.8 mi is an example.</p>
         ${blocked}
         <p class="inote">1 Drop a day, 3 a week, between 11am and 9pm. Free while Bopsy is starting out.</p></div>
       </form>
@@ -1391,7 +1391,7 @@
     openSheet(`
       <div class="head"><button id="back">Back</button><span class="muted small">${DEMO ? 'Demo' : ''}</span></div>
       <h2 class="sheet-title" id="c-ask" tabindex="-1">Send it <span class="lit">now?</span></h2>
-      <p style="margin-top:12px;font-size:18px">This goes to <b>${esc(who)}</b> within 5 miles, right now.</p>
+      <p style="margin-top:12px;font-size:18px">This goes to <b>${esc(who)}</b> within 10 miles, right now.</p>
       <div style="margin-top:18px">${notifCard(myName(), `${dealLine(f.title)}. Till ${clock(end)}, 0.8 mi away.`, true)}</div>
       <div class="rules">
         <div><b>${esc(f.title.trim())}</b>${f.terms.trim() ? `<br>${esc(f.terms.trim())}` : ''}</div>
