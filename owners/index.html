@@ -2010,9 +2010,9 @@
     ['Everything', '$399', 'All of Billboard, plus 8 Drops a month, first pick of times and a monthly report. Or $3,990 a year.'],
   ];
   const plansHtml = () => `<p class="ihead">Want more people?</p>
-        <div class="ioffer" style="margin-top:0"><b>First 25 places get 3 months free</b><span>When paid plans start. You pay nothing today, and Drops are free right now.</span></div>
+        <div class="ioffer" style="margin-top:0"><b>You pay nothing today</b><span>Claiming is free, and Drops are free right now too.</span></div>
         <div class="ilist iplans">${PLANS.map(([n, d, line]) => `<details class="iplan" name="plan"><summary><span class="il">${n}</span><span class="iv">${d} / month</span><svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg></summary><p>${line}</p></details>`).join('')}</div>
-        <p class="inote">Always optional. Your listing and claiming it stay free. No fee per guest.</p>`;
+        <p class="inote">For when paid plans start. Always optional. Your listing stays free, and there's no fee per guest.</p>`;
   function renderClaim(c) {
     document.body.classList.add('out'); $tabs.hidden = true; window.scrollTo(0, 0);
     let keep = () => {}; // puts what's typed into c, so Back never loses it
