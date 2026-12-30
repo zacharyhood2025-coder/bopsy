@@ -346,7 +346,7 @@
   .hh-head b { font: 400 22px/1 var(--shout); text-transform: uppercase; letter-spacing: .4px; }
 
   /* Claim: iPhone settings rows, like New Drop (the owners, Dec 30: "make everything native") */
-  .big-t { margin: 20px 18px 0; font: 700 32px/1.15 var(--body); letter-spacing: -.4px; } .big-s { margin: 8px 18px 0; color: var(--muted); font-size: 16px; }
+  .big-t { margin: 20px 18px 0; font: 700 32px/1.15 var(--body); letter-spacing: -.4px; } .big-s { margin: 8px 18px 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
   .isearch { position: relative; margin-top: 18px; } .isearch svg { position: absolute; left: 14px; top: 16px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
   .isearch input[type=text] { min-height: 50px; padding: 0 14px 0 42px; border: 0; border-radius: 16px; background: var(--raised2); }
   button.irow:focus-visible, details.iplan summary:focus-visible { outline-offset: -2px; } .inav .linkbtn { min-width: 44px; text-align: left; } .irow .two span { overflow-wrap: anywhere; }
@@ -767,7 +767,7 @@
       amAdmin: () => wait(false),
       claim: (b) => b.action === 'start'
         ? wait({ claim_id: 'demo', sent: b.method, to: b.method === 'phone' ? 'the number ending in 2772' : b.email })
-        : (b.code === '123456' ? wait({ ok: true }) : Promise.reject(new Error('That code isn\'t right. In the demo, it\'s 123456.'))),
+        : (b.code === '123456' ? wait({ ok: true, in: true }) : Promise.reject(new Error('That code isn\'t right. In the demo, it\'s 123456.'))),
       // No network: the photo stays in this page. ?demo&photo=live or ?demo&photo=waiting start with one.
       photoStatus: () => wait(demoPhoto),
       sendPhoto: (v, image) => new Promise((r) => setTimeout(() => {
@@ -1998,7 +1998,8 @@
     render();
   }
 
-  // ---------- Claim your place: find it, say who you are, prove it by phone or work email, then Bopsy approves.
+  // ---------- Claim your place: find it, say who you are, prove it by phone or work email, and they're in
+  // (Bopsy approves first only when somebody already runs the place).
   const ROLES = [['owner', 'Owner'], ['manager', 'Manager'], ['marketing', 'Marketing'], ['other', 'Other']];
   const GO = '<svg class="go" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg>';
   const placeLine = (v) => [v[1], TOWNS[v[4]] || ''].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
@@ -2149,6 +2150,8 @@
         if (!c.role) { err.textContent = 'Pick your role.'; document.getElementById('c-role').focus(); return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Check the email address.'; document.getElementById('c-email').focus(); return; }
         if (c.method === 'email' && !(email.endsWith('@' + domain) || email.endsWith('.' + domain))) { err.textContent = `Use an email ending in @${domain}, or ${last4 ? 'check by phone' : `write to ${SUPPORT}`}.`; return; }
+        // The code only proves the place, so a typo here would send their page to a stranger.
+        if (c.method === 'phone' && !confirm(`We'll send your sign-in to ${email}. Is that right?`)) { document.getElementById('c-email').focus(); return; }
         const b = document.getElementById('c-go'); busy(b, true);
         try {
           const r = await api.claim({ action: 'start', venue_id: c.venue, name: c.name.trim(), role: c.role, email, method: c.method });
@@ -2170,12 +2173,20 @@
         const err = document.getElementById('c-err'); err.textContent = '';
         if (i.value.length < (c.method === 'email' ? 6 : 4)) { err.textContent = 'Type the whole code.'; return; }
         const b = document.getElementById('c-go'); busy(b, true);
-        try { await api.claim({ action: 'verify', claim_id: c.claimId, code: i.value }); renderClaim({ ...c, step: 'done' }); }
+        try {
+          const r = await api.claim({ action: 'verify', claim_id: c.claimId, code: i.value });
+          // They typed the code from this very email, so they're signed in without another one.
+          if (r.token) {
+            const { data } = await sb.auth.verifyOtp({ token_hash: r.token, type: 'magiclink' });
+            if (data?.session) { localStorage.setItem('bopsy-owner-email', c.email); localStorage.setItem('bopsy-owner-venue', c.venue); toast('You\'re in'); start(data.session.user.email); return; }
+          }
+          renderClaim({ ...c, step: 'done', in: !!r.in, why: r.why });
+        }
         catch (x) { busy(b, false); err.textContent = x.message; i.value = ''; i.focus(); }
       });
     } else {
-      $app.innerHTML = `${nav('Claim your place').replace('id="c-back"', 'id="c-back" style="visibility:hidden"')}<h1 class="big-t">You're checked</h1>
-        <p class="big-s">We take one last look at <b>${esc(VENUES[c.venue][0])}</b>, then email <b>${esc(c.email)}</b> when you're in. Sign in here with that email.</p>
+      $app.innerHTML = `${nav('Claim your place').replace('id="c-back"', 'id="c-back" style="visibility:hidden"')}<h1 class="big-t">${c.in ? 'You\'re in' : 'You\'re checked'}</h1>
+        <p class="big-s">${c.in ? `<b>${esc(VENUES[c.venue][0])}</b> is yours to run. We emailed <b>${esc(c.email)}</b>. Tap <b>Open my page</b> in it.` : `${c.why === 'owner' ? 'Someone already runs this place on Bopsy, so we' : 'We'} take one last look at <b>${esc(VENUES[c.venue][0])}</b>, then email <b>${esc(c.email)}</b> when you're in.`}</p>
         <button class="btn huge inext" id="c-home">Done</button>
         ${plansHtml()}`;
       document.getElementById('c-home').onclick = () => renderSignIn('email', c.email);

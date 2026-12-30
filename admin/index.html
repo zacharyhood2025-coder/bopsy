@@ -53,7 +53,7 @@
   a { color: var(--gold); }
   .muted { color: var(--muted); }
   .small { font-size: 14px; }
-  .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
 
   /* Signs: Comfortaa lowercase neon, like the app's little signs */
   .sign {
@@ -92,6 +92,8 @@
   }
   input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,90,78,.15), 0 0 18px rgba(255,90,78,.18); }
   input::placeholder { color: #6E5F5B; }
+  .su-sel { width: 100%; min-height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23F2B33D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center; padding-right: 44px; font-size: 17px; -webkit-appearance: none; appearance: none; }
+  .su-hit { display: block; width: 100%; min-height: 48px; text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .err { color: var(--red-light); font-size: 15px; margin-top: 12px; }
   .ok { color: var(--gold-light); font-size: 15px; margin-top: 12px; }
 
@@ -261,7 +263,7 @@
   /* Feedback */
   .toast {
     position: fixed; left: 50%; bottom: calc(var(--bottom) + 24px); transform: translateX(-50%); z-index: 30;
-    background: var(--gold); color: #1F160A; font-weight: 700; padding: 12px 18px; border-radius: 14px; white-space: nowrap;
+    background: var(--gold); color: #1F160A; font-weight: 700; padding: 12px 18px; border-radius: 14px; width: max-content; max-width: calc(100vw - 32px); text-align: center;
     box-shadow: 0 0 24px rgba(242,179,61,.4); animation: toast .2s ease-out both;
   }
   @keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -385,7 +387,9 @@
   // The public key, same as in the app. Every number and button here is checked on the server: admins only.
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
   const VENUES = window.BOPSY_VENUES || {};
-  const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford', milwaukee: 'Milwaukee', auburn: 'Auburn' };
+  const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford', milwaukee: 'Milwaukee',
+    auburn: 'Auburn', starkville: 'Starkville', fayetteville: 'Fayetteville', batonrouge: 'Baton Rouge', gainesville: 'Gainesville', lacrosse: 'La Crosse',
+    fairhope: 'Fairhope', daphne: 'Daphne', gulfshores: 'Gulf Shores', clarksville: 'Clarksville', lebanon: 'Lebanon', columbiatn: 'Columbia' };
   const REASONS = { place: 'Not this place', inappropriate: 'Inappropriate', spam: 'Spam', copyright: 'Someone else\'s photo' };
   const ROLES = { owner: 'Owner', manager: 'Manager', marketing: 'Marketing', other: 'Other' };
   const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -1269,13 +1273,21 @@
   async function viewOwners($p, fresh) {
     const again = () => loadPage('places');
     // Place requests ("Add my place" on the owners' page, Dec 22); [] until that migration is on the server.
-    const [claims, edits, owners, asks, notes] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners'), rpc('admin_place_requests'), rpc('admin_messages')]);
+    const [claims, edits, owners, asks, notes, letIn] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners'), rpc('admin_place_requests'), rpc('admin_messages'), rpc('admin_let_in')]);
     const runs = (v) => owners.filter((o) => o.venue_id === v).map((o) => o.email);
     const webLink = (w) => { const u = /^https?:\/\//i.test(w) ? w : 'https://' + w; return /^https:\/\/[^\s"<>]+$/i.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(w)}</a>` : esc(w); };
     const summary = (d) => `${(d.windows || []).map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline || ''}`;
     const newAsks = asks.filter((a) => a.status === 'new');
     const open = notes.filter((m) => !m.done).length;
+    const HOW = { phone: 'phone check', email: 'work email', person: 'set up in person' };
     const html = `
+      <button class="btn" id="setup" style="margin-top:18px">Set up a restaurant</button>
+      <p class="muted small" style="margin-top:8px">For when you're standing there. No code needed.</p>
+      ${letIn.length ? `<h2 class="title">just joined</h2>${letIn.map((c) => `<div class="admin-row">
+          <p><b>${esc(c.place)}</b></p>
+          <p class="meta">${esc(c.name)}, ${esc(ROLES[c.role] || c.role)}, ${esc(c.email)}</p>
+          <p class="meta">${esc(HOW[c.method] || c.method)}, ${esc(ago(new Date(c.decided_at)))}</p>
+          <button class="linkbtn red" data-uncl="${c.id}">Wrong person, undo</button></div>`).join('')}` : ''}
       <h2 class="title">messages${open ? ` <span class="badge red">${open} new</span>` : ''}</h2>
       ${notes.length ? notes.map((m) => `<div class="admin-row">
           ${m.done ? '<span class="badge gray">Done</span>' : ''}
@@ -1334,6 +1346,12 @@
       try { await rpc('admin_place_request_done', { p_id: b.dataset.padd || b.dataset.pno, p_status: add ? 'added' : 'declined' }); toast(add ? 'Marked added. Email them that it\'s live.' : 'Marked not adding'); again(); }
       catch (e) { busy(b, false); toast(e.message); }
     }));
+    document.getElementById('setup').onclick = (e) => setupSheet(e.currentTarget, again);
+    $p.querySelectorAll('[data-uncl]').forEach((b) => (b.onclick = async () => {
+      const c = letIn.find((x) => x.id === b.dataset.uncl);
+      if (!confirm(`Take ${c.place} back from ${c.email}? Their edits, offers and Drops for it leave the app too.`)) return;
+      busy(b, true); try { await rpc('admin_undo_claim', { p_claim: c.id }); toast('Undone'); again(); } catch (x) { busy(b, false); toast(x.message); }
+    }));
     $p.querySelectorAll('[data-mdone]').forEach((b) => (b.onclick = async () => {
       busy(b, true); try { await rpc('admin_message_done', { p_id: b.dataset.mdone }); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
@@ -1346,6 +1364,59 @@
       if (!confirm(`Remove ${email} from ${placeName(v)}? They can't change it anymore.`)) return;
       busy(b, true); try { await rpc('admin_remove_owner', { p_email: email, p_venue: v }); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
+  }
+
+  // Set up a restaurant on the spot (Dec 30): you've met them, so they get in with no code and an email that opens their page.
+  function setupSheet(from, again) {
+    let venue = null;
+    sheets.setup = { title: 'set up a restaurant', html: `<form id="su" novalidate>
+        <label class="field"><span>Place</span><input type="text" id="su-q" placeholder="Restaurant or bar name" autocomplete="off" autocorrect="off"></label>
+        <div id="su-list"></div>
+        <label class="field"><span>Their email</span><input type="email" id="su-email" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" placeholder="They sign in with this"></label>
+        <label class="field"><span>Their name</span><input type="text" id="su-name" autocomplete="off" maxlength="80"></label>
+        <label class="field"><span>Role</span><select id="su-role" class="su-sel">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+        <p class="err" id="su-err" role="alert"></p>
+        <button class="btn" id="su-go" style="margin-top:18px">Let them in</button></form>` };
+    openSheet('setup', from);
+    const $ = (id) => document.getElementById('su-' + id);
+    // The owners page's forgiving search. The town always shows: some places share a name and a neighborhood.
+    const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\bthe\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const near = (a, b) => { // true if a is within one edit of b's start (a typed word vs a name word)
+      if (b.startsWith(a)) return true;
+      if (a.length < 4) return false;
+      const c = b.slice(0, a.length + 1);
+      let i = 0, j = 0, d = 0;
+      while (i < a.length && j < c.length) { if (a[i] === c[j]) { i++; j++; continue; } if (++d > 1) return false;
+        if (a[i + 1] === c[j]) i++; else if (a[i] === c[j + 1]) j++; else { i++; j++; } }
+      return d + (a.length - i) <= 1;
+    };
+    const label = (v) => [v[0], v[1], town(v[4])].filter((x, i, l) => x && l.indexOf(x) === i).join(', ');
+    const all = Object.entries(VENUES).map(([id, v]) => [id, v, norm(v[0]).replace(/ /g, ''), norm(label(v)).split(' ')]);
+    $('q').oninput = () => {
+      venue = null; $('err').textContent = ''; const t = norm($('q').value), tc = t.replace(/ /g, '');
+      const score = ([, , n, words]) => (n === tc ? 4 : n.startsWith(tc) ? 3 : n.includes(tc) ? 2 : t.split(' ').every((w) => words.some((x) => near(w, x))) ? 1 : 0);
+      const hits = tc.length < 2 ? [] : all.map((e) => [e, score(e)]).filter(([, k], i, l) => k > (l.some((x) => x[1] > 1) ? 1 : 0)).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([e]) => e);
+      $('list').innerHTML = hits.map(([id, v]) => `<button type="button" class="su-hit" data-v="${esc(id)}"><b>${esc(v[0])}</b> <span class="muted">${esc(label(v).slice(v[0].length + 2))}</span></button>`).join('') || (tc.length < 2 ? '' : '<p class="muted small" style="margin-top:8px">Not on Bopsy yet. It has to be added first.</p>');
+      $('list').querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => {
+        venue = b.dataset.v; $('q').value = label(VENUES[venue]); $('list').innerHTML = ''; $('err').textContent = ''; $('email').focus();
+      }));
+    };
+    document.getElementById('su').onsubmit = async (e) => {
+      e.preventDefault(); if ($('go').disabled) return; // already sending
+      const say = (m, id) => { $('err').textContent = m; if (id) $(id).focus(); };
+      say('');
+      if (!venue) return say('Pick the place from the list.', 'q');
+      const email = $('email').value.trim().toLowerCase(), name = $('name').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Check the email address.', 'email');
+      if (name.length < 2) return say('Write their name.', 'name');
+      if (!confirm(`Let ${email} run ${label(VENUES[venue])}?`)) return;
+      const f = e.target; // the sheet can be closed while this is sending
+      busy($('go'), true);
+      try {
+        const r = await fn('admin-approve', { action: 'setup', venue_id: venue, email, name, role: $('role').value });
+        if (f.isConnected) closeSheet(); toast(r.emailed ? 'They\'re in. The email opens their page.' : 'They\'re in, but the email didn\'t send.'); again();
+      } catch (x) { if (!f.isConnected) return toast(x.message); busy($('go'), false); say(x.message); }
+    };
   }
 
   // ---------- boot
