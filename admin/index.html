@@ -941,9 +941,11 @@
   // (Directions, Rides, Offers used, To do), and the long lists behind three buttons that open a bottom sheet.
   // Rides opens Waymo, Uber and Lyft each big (Zach: "when you click rides u can see how many rides for each service").
   async function viewNumbers($p, fresh) {
-    const d = await numbers();
+    const [d, asks] = await Promise.all([numbers(), rpc('admin_place_requests').catch(() => [])]);
     if (!fresh()) return;
-    cache.counts = { ...(cache.counts || {}), photos: d.photos.waiting || 0, places: (d.owners.claims_waiting || 0) + (d.owners.messages || 0) };
+    // New "Add my place" asks count with the owners' to-dos.
+    const newPlaces = asks.filter((x) => x.status === 'new').length;
+    cache.counts = { ...(cache.counts || {}), photos: d.photos.waiting || 0, places: (d.owners.claims_waiting || 0) + (d.owners.messages || 0) + newPlaces };
     const key = PKEY[period];
     const k = Object.fromEntries(d.kinds.map((x) => [x.kind, x]));
     const get = (kind, f = key) => Number((k[kind] || {})[f] || 0);
@@ -955,7 +957,7 @@
     const pct = (x) => (rides ? Math.round((x / rides) * 100) : 0);
     const waymoPct = pct(waymo), uberPct = pct(uber), lyftPct = rides ? 100 - waymoPct - uberPct : 0;
     const rbar = rides ? `<div class="rbar" aria-hidden="true"><span class="w" style="width:${waymoPct}%"></span><span class="u" style="width:${uberPct}%"></span><span class="l" style="width:${lyftPct}%"></span></div>` : '';
-    const todo = (d.photos.waiting || 0) + (d.owners.claims_waiting || 0) + (d.owners.messages || 0);
+    const todo = (d.photos.waiting || 0) + (d.owners.claims_waiting || 0) + (d.owners.messages || 0) + newPlaces;
     const dayLabel = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
     const max = Math.max(1, ...d.days.map((x) => x.views));
     const placesNote = d.old && period !== 7 ? '<p class="muted small" style="margin-bottom:10px">Places and towns show the last 7 days until the server update is on.</p>' : '';
@@ -996,7 +998,7 @@
         <div class="kpi"><p class="sl">Offers used</p><p class="sn">${n(used)}</p>${wk ? vs(used, d.offers.used_last_week, 1) : ''}<p class="sh">${n(get('offer_view'))} seen · ${n(d.offers.live)} live now</p></div>
         <div class="kpi tap" role="button" tabindex="0" data-sheet="todo" aria-haspopup="dialog" aria-expanded="false" aria-label="To do: ${n(todo)}">
           <span class="go" aria-hidden="true">Open ›</span>
-          <p class="sl">To do</p><p class="sn${todo ? ' gold' : ' mid'}">${n(todo)}</p><p class="sh">${todo ? `${n(d.photos.waiting)} photos · ${n((d.owners.claims_waiting || 0) + (d.owners.messages || 0))} owners` : 'All caught up'}</p>
+          <p class="sl">To do</p><p class="sn${todo ? ' gold' : ' mid'}">${n(todo)}</p><p class="sh">${todo ? `${n(d.photos.waiting)} photos · ${n((d.owners.claims_waiting || 0) + (d.owners.messages || 0) + newPlaces)} owners` : 'All caught up'}</p>
         </div>
       </div>
 
@@ -1267,11 +1269,21 @@
   async function viewOwners($p, fresh) {
     const again = () => loadPage('places');
     // Place requests ("Add my place" on the owners' page, Dec 22); [] until that migration is on the server.
-    const [claims, edits, owners, asks] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners'), rpc('admin_place_requests').catch(() => [])]);
+    const [claims, edits, owners, asks, notes] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners'), rpc('admin_place_requests'), rpc('admin_messages')]);
+    const runs = (v) => owners.filter((o) => o.venue_id === v).map((o) => o.email);
     const webLink = (w) => { const u = /^https?:\/\//i.test(w) ? w : 'https://' + w; return /^https:\/\/[^\s"<>]+$/i.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(w)}</a>` : esc(w); };
     const summary = (d) => `${(d.windows || []).map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline || ''}`;
     const newAsks = asks.filter((a) => a.status === 'new');
+    const open = notes.filter((m) => !m.done).length;
     const html = `
+      <h2 class="title">messages${open ? ` <span class="badge red">${open} new</span>` : ''}</h2>
+      ${notes.length ? notes.map((m) => `<div class="admin-row">
+          ${m.done ? '<span class="badge gray">Done</span>' : ''}
+          <p style="margin-top:${m.done ? 8 : 0}px"><b>${esc(m.place || m.venue_id)}</b></p>
+          <p style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.message)}</p>
+          <p class="meta"><a href="mailto:${esc(m.email)}">${esc(m.email)}</a>, ${esc(ago(new Date(m.created_at)))}</p>
+          ${m.done ? '' : `<button class="btn quiet slim" style="margin-top:12px" data-mdone="${m.id}">Done</button>`}
+        </div>`).join('') : '<p class="muted">No messages yet.</p>'}
       <h2 class="title">places to add${newAsks.length ? ` <span class="badge red">${newAsks.length} new</span>` : ''}</h2>
       ${asks.length ? asks.slice(0, 40).map((a) => `<div class="admin-row">
           ${a.status === 'new' ? '' : `<span class="badge gray">${a.status === 'added' ? 'Added' : 'Not adding'}</span>`}
@@ -1281,7 +1293,7 @@
           ${a.note ? `<p class="meta">"${esc(a.note)}"</p>` : ''}
           <p class="meta">${esc(a.name)}, ${esc(ROLES[a.role] || a.role)}, <a href="mailto:${esc(a.email)}">${esc(a.email)}</a></p>
           <p class="meta">${esc(ago(new Date(a.created_at)))}</p>
-          ${a.status === 'new' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-padd="${a.id}">Added it</button><button class="btn quiet slim" data-pno="${a.id}">Not adding</button></div>` : ''}
+          ${a.status === 'new' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-padd="${a.id}">It's in the app</button><button class="btn quiet slim" data-pno="${a.id}">Not adding</button></div>` : ''}
         </div>`).join('') : '<p class="muted">No requests yet.</p>'}
       <h2 class="title">claims</h2>
       ${claims.length ? claims.map((c) => `<div class="admin-row">
@@ -1289,6 +1301,7 @@
           <p style="margin-top:8px"><b>${esc(c.place)}</b></p>
           <p class="meta">${esc(c.name)}, ${esc(ROLES[c.role] || c.role)}, ${esc(c.email)}</p>
           <p class="meta">${esc(ago(new Date(c.created_at)))}</p>
+          ${runs(c.venue_id).length ? `<p class="meta" style="color:var(--red-light)">Already run by ${esc(runs(c.venue_id).join(', '))}. Approving adds a second person who can change everything.</p>` : ''}
           ${c.status === 'verified' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-ok="${c.id}">Approve</button><button class="btn quiet slim" data-no="${c.id}">Turn down</button></div>` : ''}
         </div>`).join('') : '<p class="muted">No claims waiting.</p>'}
       <h2 class="title">their edits</h2>
@@ -1315,10 +1328,14 @@
     }));
     $p.querySelectorAll('[data-padd],[data-pno]').forEach((b) => (b.onclick = async () => {
       const add = !!b.dataset.padd;
+      if (add && !confirm('This only marks it and adds nothing by itself. Is the place already showing in Bopsy?')) return;
       if (!add && !confirm('Mark this as not adding? Email them yourself if you want to tell them why.')) return;
       busy(b, true);
       try { await rpc('admin_place_request_done', { p_id: b.dataset.padd || b.dataset.pno, p_status: add ? 'added' : 'declined' }); toast(add ? 'Marked added. Email them that it\'s live.' : 'Marked not adding'); again(); }
       catch (e) { busy(b, false); toast(e.message); }
+    }));
+    $p.querySelectorAll('[data-mdone]').forEach((b) => (b.onclick = async () => {
+      busy(b, true); try { await rpc('admin_message_done', { p_id: b.dataset.mdone }); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
     $p.querySelectorAll('[data-undo]').forEach((b) => (b.onclick = async () => {
       if (!confirm('Undo this edit? The app goes back to the one before it.')) return;

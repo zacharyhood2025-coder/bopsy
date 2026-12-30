@@ -87,7 +87,6 @@
   .btn[disabled] { opacity: .45; pointer-events: none; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
-  .add-place { margin-top: 14px; padding: 18px; border-radius: 16px; background: var(--raised2); box-shadow: inset 0 0 0 1px var(--line); }
   .linkbtn { color: var(--gold); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 2px; }
   .linkbtn.red { color: var(--red-light); }
 
@@ -346,22 +345,24 @@
   .hh-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
   .hh-head b { font: 400 22px/1 var(--shout); text-transform: uppercase; letter-spacing: .4px; }
 
-  /* Claim */
-  .search-list { margin-top: 12px; }
-  .search-list button { display: block; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; background: var(--raised);
-    border: 1px solid var(--line); margin-bottom: 8px; min-height: 60px; transition: border-color .15s; }
-  .search-list button:active { border-color: var(--red); }
-  .search-list button b { display: block; font-size: 16px; }
-  .search-list button span { color: var(--muted); font-size: 14px; }
-  .pick { display: grid; gap: 10px; }
-  .pick button { text-align: left; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--raised); min-height: 64px; }
-  .pick button[aria-pressed=true] { border-color: var(--red); background: rgba(255,90,78,.08); box-shadow: 0 0 18px rgba(255,90,78,.2); }
-  .pick button b { display: block; font-size: 16px; }
-  .pick button span { color: var(--muted); font-size: 14px; }
-  .pick button[disabled] { opacity: .45; }
-  .claim-steps { display: flex; gap: 6px; margin-top: 16px; }
-  .claim-steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--raised2); }
-  .claim-steps i.on { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  /* Claim: iPhone settings rows, like New Drop (the owners, Dec 30: "make everything native") */
+  .big-t { margin: 20px 18px 0; font: 700 32px/1.15 var(--body); letter-spacing: -.4px; } .big-s { margin: 8px 18px 0; color: var(--muted); font-size: 16px; }
+  .isearch { position: relative; margin-top: 18px; } .isearch svg { position: absolute; left: 14px; top: 16px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+  .isearch input[type=text] { min-height: 50px; padding: 0 14px 0 42px; border: 0; border-radius: 16px; background: var(--raised2); }
+  button.irow:focus-visible, details.iplan summary:focus-visible { outline-offset: -2px; } .inav .linkbtn { min-width: 44px; text-align: left; } .irow .two span { overflow-wrap: anywhere; }
+  button.irow, details.iplan summary { width: 100%; text-align: left; touch-action: manipulation; } button.irow:active, details.iplan summary:active { background: var(--raised2); }
+  .irow .two { flex: 1; min-width: 0; padding: 11px 0; } .irow .two b { display: block; font-size: 17px; font-weight: 400; } .irow .two span { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 1px; }
+  .irow .go { flex: none; width: 8px; height: 14px; color: var(--muted); } .irow .tick { flex: none; width: 18px; height: 18px; color: var(--red); visibility: hidden; } .irow[aria-checked=true] .tick { visibility: visible; }
+  .irow[disabled] { opacity: .45; } .irow.add .two b { color: var(--gold); }
+  .itext { cursor: text; } .itext .il { width: 74px; } .irow.itext input[type=text], .irow.itext input[type=email] { flex: 1; min-width: 0; min-height: 54px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 17px; outline: none; }
+  .itext input:-webkit-autofill { -webkit-text-fill-color: var(--text); transition: background-color 99999s; }
+  .icode input.code-input { border: 0; background: none; box-shadow: none; } .inext { margin-top: 24px; } .claim-err { margin: 14px 18px 0; }
+  /* What paid plans add */
+  .ioffer { margin-top: 18px; padding: 16px 18px; border-radius: 22px; background: var(--gold-dim); box-shadow: inset 0 0 0 1px rgba(242,179,61,.45); } .ioffer b { display: block; font-size: 19px; line-height: 1.3; color: var(--gold-light); } .ioffer span { display: block; margin-top: 4px; color: var(--text); font-size: 15px; }
+  .iplans { margin-top: 10px; } details.iplan { position: relative; } details.iplan + details.iplan::before { content: ''; position: absolute; top: 0; left: 18px; right: 0; height: 1px; background: var(--line); }
+  details.iplan summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 16px 0 18px; font-size: 17px; cursor: pointer; } details.iplan summary::-webkit-details-marker { display: none; }
+  details.iplan summary .iv svg { display: none; } details.iplan summary > svg { flex: none; width: 14px; height: 8px; color: var(--muted); transition: transform .2s; } details.iplan[open] summary > svg { transform: rotate(180deg); }
+  details.iplan p { padding: 0 18px 16px; color: var(--muted); font-size: 15px; line-height: 1.45; }
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--gold-dim); color: var(--gold-light); }
 
   /* Your photo (owners upload their place's one photo; Zach checks it on the admin page first) */
@@ -756,7 +757,7 @@
         return wait(row.id);
       },
       pause: (v, id, active) => { const o = offers.find((x) => x.id === id); if (o) o.active = active; return wait(); },
-      end: (v, id) => { const o = offers.find((x) => x.id === id); if (o) o.ends_at = new Date().toISOString(); return wait(); },
+      end: (v, id) => { [...offers, ...demoDrops].filter((x) => x.id === id).forEach((o) => { o.ends_at = new Date().toISOString(); }); return wait(); },
       check: (v, code) => wait(code === 'K7QM' ? { ok: true, title: offers[0].title, used_at: new Date(now - 3 * 60e3).toISOString(), checked_before: null }
         : code === 'PT2B' ? { ok: true, title: offers[0].title, used_at: new Date(now - 95 * 60e3).toISOString(), checked_before: new Date(now - 90 * 60e3).toISOString() }
         : { ok: false }),
@@ -800,7 +801,7 @@
   // Numbers that grow like a real Drop: most opens in the first 20 minutes, a few come in, some use it.
   function demoDropNumbers(x) {
     const live = new Date(x.ends_at) > Date.now();
-    const base = { title: x.title, terms: x.terms, starts_at: x.starts_at, ends_at: x.ends_at, cap: x.cap, sent: x.sent, live };
+    const base = { id: x.id, title: x.title, terms: x.terms, starts_at: x.starts_at, ends_at: x.ends_at, cap: x.cap, sent: x.sent, live };
     if (x.done) return { ...base, ...x.done };
     const m = (Date.now() - new Date(x.starts_at)) / 60000 + 12;
     const opened = Math.round(212 * (1 - Math.exp(-m / 9)));
@@ -881,16 +882,9 @@
               <li><div><b>Food offers.</b> <span>A reason to pick you tonight.</span></div></li>
               <li><div><b>Pass checks.</b> <span>Know a pass is real in a second.</span></div></li>
               <li><div><b>Your numbers.</b> <span>See what's working, week by week.</span></div></li>
-              <li><div><b>Drops.</b><span class="new">Here now</span> <span>A slow afternoon? Send a flash deal and people near you who turned on deal alerts get a buzz. Free while Bopsy is starting out.</span></div></li>
             </ul>
           </div>
-          <div class="plan soon">
-            <div class="ph"><b>Coming soon</b><em>Optional</em></div>
-            <ul>
-              <li><div><b>Billboard.</b> <span>The big spot at the top of Bopsy for a month, marked Ad.</span></div></li>
-            </ul>
-            <p class="fine">No prices yet. Nothing is charged today, and being listed is never paid.</p>
-          </div>
+          <div>${plansHtml()}</div>
         </div>
       </section>
 
@@ -1305,6 +1299,12 @@
     const go = document.getElementById('drop-new'); go.onclick = () => dropSheet(); if (had) go.focus({ preventScroll: true });
     placeCity();
     if (live) {
+      const stop = document.getElementById('live-end');
+      if (stop) stop.onclick = async () => {
+        if (!confirm(`End "${live.title}" now? It leaves the app right away.`)) return;
+        busy(stop, true);
+        try { await api.end(S.venue, live.offer_id || live.id); toast('Ended'); mountDrops(true); } catch (e) { busy(stop, false); toast(e.message); }
+      };
       const end = new Date(live.ends_at || live.ends);
       const tick = () => {
         const el = document.getElementById('live-cd');
@@ -1330,6 +1330,7 @@
       <p class="deal">${esc(x.title)}</p>${x.terms ? `<p class="terms muted small">${esc(x.terms)}${esc(cap)}</p>` : cap ? `<p class="muted small">${esc(cap.slice(3))}</p>` : ''}
       <div class="kpis">${k('Reached', x.sent, true, !(x.used > 0))}${x.used > 0 ? k('Came in with it', x.used, true) : ''}</div>
       <p class="fresh">Updates every 30 seconds.</p>
+      ${x.offer_id || DEMO ? '<button class="btn quiet slim" id="live-end" style="margin-top:14px">End it now</button>' : ''}
     </section>`;
   }
 
@@ -1816,8 +1817,13 @@
     let edit = null;
     try { edit = await api.listing(S.venue); } catch (e) { return fatal(e.message); }
     if (S.tab !== 'listing') return;
-    const L = window.BOPSY_LISTINGS || {};
-    const bundled = L[S.venue] || (DEMO && L['pucketts-downtown']) || { headline: '', items: [], tags: [], windows: [] };
+    // What the app shows now, from our own list (listings.js), unless they've changed it already.
+    if (!edit && !window.BOPSY_LISTINGS) await new Promise((ok) => { const s = document.createElement('script'); s.src = 'listings.js'; s.onload = s.onerror = ok; document.head.append(s); });
+    if (S.tab !== 'listing') return;
+    const L = window.BOPSY_LISTINGS;
+    // Never open a blank form over a real listing: saving it would wipe their hours.
+    if (!edit && !L) return fatal('Your happy hours didn\'t load. Check your signal and try again.');
+    const bundled = L?.[S.venue] || (DEMO && L?.['pucketts-downtown']) || { headline: '', items: [], tags: [], windows: [] };
     const f = toForm(edit ? edit.data : bundled);
     const render = () => {
       $app.innerHTML = header() + `
@@ -1994,18 +2000,35 @@
 
   // ---------- Claim your place: find it, say who you are, prove it by phone or work email, then Bopsy approves.
   const ROLES = [['owner', 'Owner'], ['manager', 'Manager'], ['marketing', 'Marketing'], ['other', 'Other']];
+  const GO = '<svg class="go" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg>';
+  const placeLine = (v) => [v[1], TOWNS[v[4]] || ''].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
+  // What paid plans add, for later (the owners, Dec 30: "we can show an offer for them on that page as well"). Same
+  // prices and words as the iPad demo (web/pitch). Nothing is charged yet, and it always says so.
+  const PLANS = [
+    ['Drops', '$149', 'A flash deal that buzzes phones within 10 miles of you, 4 a month. Or $1,490 a year. Free while Bopsy is starting out.'],
+    ['Billboard', '$249', 'All of Drops, plus the big spot at the top of the app and a gold outline on the map. Limited number of restaurants. Or $2,490 a year.'],
+    ['Everything', '$399', 'All of Billboard, plus 8 Drops a month, first pick of times and a monthly report. Or $3,990 a year.'],
+  ];
+  const plansHtml = () => `<p class="ihead">Want more people?</p>
+        <div class="ioffer" style="margin-top:0"><b>First 25 places get 3 months free</b><span>When paid plans start. You pay nothing today, and Drops are free right now.</span></div>
+        <div class="ilist iplans">${PLANS.map(([n, d, line]) => `<details class="iplan" name="plan"><summary><span class="il">${n}</span><span class="iv">${d} / month</span><svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg></summary><p>${line}</p></details>`).join('')}</div>
+        <p class="inote">Always optional. Your listing and claiming it stay free. No fee per guest.</p>`;
   function renderClaim(c) {
     document.body.classList.add('out'); $tabs.hidden = true; window.scrollTo(0, 0);
-    const back = '<button type="button" class="linkbtn" id="c-back">Back</button>';
-    const bar = (n) => `<div class="claim-steps" aria-label="Step ${n} of 4">${[1, 2, 3, 4].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+    let keep = () => {}; // puts what's typed into c, so Back never loses it
+    const nav = (title) => `<div class="inav"><button type="button" class="linkbtn" id="c-back">Back</button><h2 style="align-self:center">${title}</h2><span></span></div>`;
+    // Your role: the phone's own menu.
+    const rolePick = pick('c-role', 'Role', `<option value="" ${c.role ? '' : 'selected'} hidden>Choose</option>${ROLES.map(([k, l]) => opt(k, l, c.role === k)).join('')}`);
+    const bindRole = () => { const el = document.getElementById('c-role'); say('c-role'); el.onchange = () => { c.role = el.value; say('c-role'); }; };
     if (c.step === 'find') {
-      $app.innerHTML = `${back}${bar(1)}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Claim your <span class="lit">place</span></h1>
-        <p class="muted" style="margin-top:12px">Free, about 2 minutes. We check you really work there, then your listing, offers and numbers are yours to run.</p>
-        <label class="field"><span>Find your place</span>
-          <input type="text" id="c-q" placeholder="Name of your restaurant or bar" autocomplete="off" autocorrect="off" enterkeyhint="search">
-        </label>
-        <div class="search-list" id="c-list"></div>
-        <button type="button" class="linkbtn" id="c-addlink" style="margin-top:10px">Don't see your place? Ask us to add it</button>`;
+      $app.innerHTML = `${nav('Claim your place')}<h1 class="big-t">Find your place</h1>
+        <p class="big-s">Claiming is free and takes about 2 minutes. No card.</p>
+        <div class="isearch"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5"/><path d="m12 12 4.5 4.5"/></svg>
+          <input type="text" id="c-q" aria-label="Find your place" placeholder="Restaurant or bar name" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${esc(c.q || '')}"></div>
+        <div id="c-list"></div>
+        <div id="c-more"><div class="ilist"><button type="button" class="irow add" id="c-addlink"><span class="two"><b>Add a place that isn't here</b></span>${GO}</button></div>
+        <p class="inote">Free with your place: your listing, hours, deals, photos, food offers, pass checks and numbers.</p>
+        ${plansHtml()}</div>`;
       const q = document.getElementById('c-q'), list = document.getElementById('c-list');
       // Forgiving search (Zach, Dec 22: "Bar Taco" found nothing, the place is "bartaco"): ignores case, accents,
       // spaces, "the", "&" vs "and", apostrophes and word order, and lets each longer word be one letter off.
@@ -2019,48 +2042,47 @@
           if (a[i + 1] === c[j]) i++; else if (a[i] === c[j + 1]) j++; else { i++; j++; } }
         return d + (a.length - i) <= 1;
       };
-      const score = (name, t) => {
-        const n = norm(name), nc = n.replace(/ /g, ''), tc = t.replace(/ /g, '');
+      const score = (v, t) => {
+        const n = norm(v[0]), nc = n.replace(/ /g, ''), tc = t.replace(/ /g, '');
         if (!tc) return 0;
         if (nc.startsWith(tc)) return 3;
         if (nc.includes(tc)) return 2;
-        const words = n.split(' ');
+        const words = norm(`${v[0]} ${placeLine(v)}`).split(' '); // "chilis oxford" finds the one in Oxford
         return t.split(' ').every((w) => words.some((x) => near(w, x))) ? 1 : 0;
       };
       const all = Object.entries(VENUES).sort((a, b) => a[1][0].localeCompare(b[1][0]));
       const draw = () => {
         const t = norm(q.value.trim());
-        const hits = t.length < 2 ? [] : all.map((e) => [e, score(e[1][0], t)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || (b[0][1][4] === 'nashville') - (a[0][1][4] === 'nashville')).map(([e]) => e).slice(0, 8);
-        list.innerHTML = hits.map(([id, v]) => `<button type="button" data-id="${esc(id)}"><b>${esc(v[0])}</b><span>${esc([v[1], TOWNS[v[4]] || ''].filter(Boolean).join(', '))}</span></button>`).join('')
-          || (t.length >= 2 ? `<div class="add-place"><p><b>No place by that name on Bopsy yet.</b></p>
-              <p class="muted small">Send it to us and we'll add your happy hour from your own website or menu.</p>
-              <button type="button" class="btn" id="c-add" style="margin-top:14px">Add my place to Bopsy</button></div>` : '');
-        const add = document.getElementById('c-add'); if (add) add.onclick = () => renderClaim({ step: 'add', place: q.value.trim() });
-        list.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => renderClaim({ step: 'who', venue: b.dataset.id, method: VENUES[b.dataset.id][2] ? 'phone' : 'email' })));
+        const hits = t.length < 2 ? [] : all.map((e) => [e, score(e[1], t)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || (b[0][1][4] === 'nashville') - (a[0][1][4] === 'nashville')).map(([e]) => e).slice(0, 25);
+        list.innerHTML = hits.length ? `<div class="ilist">${hits.map(([id, v]) => `<button type="button" class="irow" data-id="${esc(id)}"><span class="two"><b>${esc(v[0])}</b><span>${esc(placeLine(v))}</span></span>${GO}</button>`).join('')}</div>`
+          : (t.length >= 2 ? `<div class="ilist"><button type="button" class="irow add" id="c-add"><span class="two"><b>Add my place to Bopsy</b><span>No place by that name yet. Send it to us and we'll add your happy hour from your own website or menu.</span></span>${GO}</button></div>` : '');
+        document.getElementById('c-more').hidden = t.length >= 2;
+        const add = document.getElementById('c-add'); if (add) add.onclick = () => renderClaim({ ...c, step: 'add', q: q.value, place: q.value.trim() });
+        list.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => renderClaim({ ...c, step: 'who', q: q.value, venue: b.dataset.id, method: VENUES[b.dataset.id][2] ? 'phone' : 'email' })));
       };
-      q.addEventListener('input', draw); q.focus();
-      document.getElementById('c-addlink').onclick = () => renderClaim({ step: 'add', place: q.value.trim() });
+      q.addEventListener('input', draw); if (q.value) draw();
+      document.getElementById('c-addlink').onclick = () => renderClaim({ ...c, step: 'add', q: q.value, place: q.value.trim() || c.place });
     } else if (c.step === 'add') {
       // "Add my place" (Zach, Dec 22): a place that isn't on Bopsy asks to be put on. It lands on the admin page;
       // we add the happy hour only from the place's own website or menu, never from what's typed here.
-      $app.innerHTML = `${back}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Add your <span class="lit">place</span></h1>
-        <p class="muted" style="margin-top:12px">Tell us where you are. We read your happy hour from your own website or menu, put it on Bopsy, and email you when it's live. Then you can claim it.</p>
+      const row = (id, label, more) => `<label class="irow itext"><span class="il">${label}</span><input id="${id}" ${more}></label>`;
+      $app.innerHTML = `${nav('Add your place')}<h1 class="big-t">Add your place</h1>
+        <p class="big-s">We read your happy hour from your own website or menu and email you when it's live. Then you can claim it.</p>
         <form id="a-form" novalidate>
-          <label class="field"><span>Name of your place</span><input type="text" id="a-place" maxlength="120" autocomplete="organization" value="${esc(c.place || '')}"></label>
-          <label class="field"><span>Where is it?</span><input type="text" id="a-loc" maxlength="200" autocomplete="street-address" placeholder="Street address or neighborhood" value="${esc(c.loc || '')}"></label>
-          <label class="field"><span>Website or Instagram</span><input type="text" id="a-web" maxlength="300" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Where your happy hour is posted" value="${esc(c.web || '')}"></label>
-          <label class="field"><span>Your name</span><input type="text" id="a-name" autocomplete="name" maxlength="80" value="${esc(c.name || '')}"></label>
-          <div class="field"><span class="lab">Your role</span>
-            <div class="chips" id="a-role">${ROLES.map(([k, l]) => `<button type="button" class="chip" data-r="${k}" aria-pressed="${c.role === k}">${l}</button>`).join('')}</div></div>
-          <label class="field"><span>Your email</span><input type="email" id="a-email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" value="${esc(c.email || '')}"></label>
-          <label class="field"><span>Anything else? (optional)</span><textarea id="a-note" maxlength="500" placeholder="Your happy hour days and times, or anything we should know">${esc(c.note || '')}</textarea></label>
-          <p class="err" id="a-err"></p>
-          <button class="btn" style="margin-top:16px" id="a-go">Send it</button>
-          <p class="muted small" style="margin-top:12px">We use this only to add your place and to reach you about it.</p>
+          <div class="ilist">${row('a-place', 'Place', `type="text" maxlength="120" autocomplete="organization" placeholder="Its name" value="${esc(c.place || '')}"`)}
+            ${row('a-loc', 'Where', `type="text" maxlength="200" autocomplete="street-address" placeholder="Address or area" value="${esc(c.loc || '')}"`)}
+            ${row('a-web', 'Website', `type="text" maxlength="300" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Or Instagram" value="${esc(c.web || '')}"`)}</div>
+          <div class="ilist">${row('a-name', 'Name', `type="text" maxlength="80" autocomplete="name" placeholder="Your name" value="${esc(c.name || '')}"`)}
+            ${rolePick}
+            ${row('a-email', 'Email', `type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your email" value="${esc(c.email || '')}"`)}</div>
+          <div class="ilist"><label class="irow itext"><span class="il">Note</span><input type="text" id="a-note" maxlength="500" placeholder="Optional" value="${esc(c.note || '')}"></label></div>
+          <p class="err claim-err" id="a-err" role="alert"></p>
+          <button class="btn huge inext" id="a-go">Send it</button>
+          <p class="inote">We use this only to add your place and to reach you about it.</p>
         </form>`;
+      bindRole();
       const val = (id) => document.getElementById(id).value;
-      const keep = () => { c.place = val('a-place'); c.loc = val('a-loc'); c.web = val('a-web'); c.name = val('a-name'); c.email = val('a-email'); c.note = val('a-note'); };
-      document.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { c.role = b.dataset.r; document.querySelectorAll('[data-r]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+      keep = () => { c.place = val('a-place'); c.loc = val('a-loc'); c.web = val('a-web'); c.name = val('a-name'); c.email = val('a-email'); c.note = val('a-note'); };
       document.getElementById('a-form').addEventListener('submit', async (e) => {
         e.preventDefault(); keep();
         const err = document.getElementById('a-err'); err.textContent = '';
@@ -2082,43 +2104,51 @@
         }
       });
     } else if (c.step === 'added') {
-      $app.innerHTML = `${back}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Got <span class="lit">it</span></h1>
-        <p style="margin-top:16px">We'll look up <b>${esc(c.place)}</b>'s happy hour on its own website or menu and email <b>${esc(c.email)}</b> when it's on Bopsy. Then come back here and claim it.</p>
-        <p class="muted small" style="margin-top:12px">Questions? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`;
+      $app.innerHTML = `${nav('Add your place')}<h1 class="big-t">Got it</h1>
+        <p class="big-s">We'll look up <b>${esc(c.place)}</b>'s happy hour on its own website or menu and email <b>${esc(c.email)}</b> when it's on Bopsy. Then come back here and claim it.</p>
+        <p class="inote">Questions? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`;
     } else if (c.step === 'who') {
       const v = VENUES[c.venue], last4 = v[2], domain = v[3];
-      $app.innerHTML = `${back}${bar(2)}<p class="kicker" style="margin-top:18px">claim your place</p>
-        <p class="place" style="margin-top:10px">${esc(v[0])}</p>
-        <p class="muted small">${esc([v[1], TOWNS[v[4]] || ''].filter(Boolean).join(', '))}</p>
+      const how = (m, on, title, line) => `<button type="button" class="irow" role="radio" data-m="${m}" aria-checked="${c.method === m}" tabindex="${c.method === m ? 0 : -1}" ${on ? '' : 'disabled'}><span class="two"><b>${title}</b><span>${line}</span></span>
+          <svg class="tick" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9.5 4 4 8-9"/></svg></button>`;
+      const goWord = () => (c.method === 'email' ? 'Email me the code' : 'Call the restaurant');
+      $app.innerHTML = `${nav('Claim your place')}<h1 class="big-t">${esc(v[0])}</h1>
+        <p class="big-s">${esc(placeLine(v))}</p>
         <form id="c-form" novalidate>
-          <label class="field"><span>Your name</span><input type="text" id="c-name" autocomplete="name" maxlength="80" value="${esc(c.name || '')}"></label>
-          <div class="field" style="margin-top:20px"><span class="lab">Your role</span>
-            <div class="chips" id="c-role">${ROLES.map(([k, l]) => `<button type="button" class="chip" data-r="${k}" aria-pressed="${c.role === k}">${l}</button>`).join('')}</div></div>
-          <label class="field"><span>Your work email</span>
-            <input type="email" id="c-email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.email || '')}" placeholder="${domain ? 'you@' + esc(domain) : 'you@yourplace.com'}">
-            <small>You'll sign in with this.</small></label>
-          <div class="field" style="margin-top:22px"><span class="lab">How should we check it's you?</span>
-            <div class="pick" id="c-method">
-              <button type="button" data-m="phone" aria-pressed="${c.method === 'phone'}" ${last4 ? '' : 'disabled'}>
-                <b>Call the restaurant</b><span>${last4 ? `We call your place's number, ending in ${last4}, and a recording reads a short code. Be by that phone.` : 'We don\'t have a phone number for this place.'}</span></button>
-              <button type="button" data-m="email" aria-pressed="${c.method === 'email'}" ${domain ? '' : 'disabled'}>
-                <b>Email a code</b><span>${domain ? `Only for emails ending in @${esc(domain)}, your website's own address.` : 'We don\'t have a website for this place.'}</span></button>
-            </div></div>
-          <p class="err" id="c-err"></p>
-          <button class="btn" style="margin-top:16px" id="c-go">${c.method === 'email' ? 'Email me the code' : 'Call the restaurant'}</button>
-          <p class="muted small" style="margin-top:12px">We use this only to check you and to reach you about your place.</p>
+          <div class="ilist">
+            <label class="irow itext"><span class="il">Name</span><input type="text" id="c-name" autocomplete="name" maxlength="80" placeholder="Your name" value="${esc(c.name || '')}"></label>
+            ${rolePick}
+            <label class="irow itext"><span class="il">Email</span><input type="email" id="c-email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="254" value="${esc(c.email || '')}" placeholder="${domain ? 'you@' + esc(domain) : 'Your work email'}"></label>
+          </div>
+          <p class="inote">You'll sign in with this email.</p>
+          <p class="ihead" id="c-how">How should we check it's you?</p>
+          <div class="ilist" style="margin-top:0" role="radiogroup" aria-labelledby="c-how">
+            ${how('phone', last4, 'Call the restaurant', last4 ? `We call your place's number ending in ${last4} and read out a code. Be by that phone.` : 'We don\'t have a phone number for this place.')}
+            ${how('email', domain, 'Email a code', domain ? `Only for emails ending in @${esc(domain)}.` : 'We don\'t have a website for this place.')}
+          </div>
+          <p class="err claim-err" id="c-err" role="alert"></p>
+          <button class="btn huge inext" id="c-go">${goWord()}</button>
+          <p class="inote">We use this only to check you and to reach you about your place.</p>
         </form>`;
-      const keep = () => { c.name = document.getElementById('c-name').value; c.email = document.getElementById('c-email').value; };
-      document.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { c.role = b.dataset.r; document.querySelectorAll('[data-r]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
-      document.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { keep(); c.method = b.dataset.m; renderClaim(c); }));
+      bindRole();
+      keep = () => { c.name = document.getElementById('c-name').value; c.email = document.getElementById('c-email').value; };
+      document.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => {
+        c.method = b.dataset.m; document.getElementById('c-go').textContent = goWord(); document.getElementById('c-err').textContent = '';
+        document.querySelectorAll('[data-m]').forEach((x) => { x.setAttribute('aria-checked', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
+      }));
+      document.querySelector('[role=radiogroup]').onkeydown = (e) => {
+        if (!/^Arrow/.test(e.key)) return;
+        const o = [...document.querySelectorAll('[data-m]:not([disabled])')].find((x) => x.dataset.m !== c.method);
+        e.preventDefault(); if (o) { o.click(); o.focus(); }
+      };
       document.getElementById('c-form').addEventListener('submit', async (e) => {
         e.preventDefault(); keep();
         const err = document.getElementById('c-err'); err.textContent = '';
         const email = c.email.trim().toLowerCase();
-        if (c.name.trim().length < 2) { err.textContent = 'Write your name.'; return; }
-        if (!c.role) { err.textContent = 'Pick your role.'; return; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Check the email address.'; return; }
-        if (c.method === 'email' && !(email.endsWith('@' + domain) || email.endsWith('.' + domain))) { err.textContent = `Use an email ending in @${domain}, or check by phone.`; return; }
+        if (c.name.trim().length < 2) { err.textContent = 'Write your name.'; document.getElementById('c-name').focus(); return; }
+        if (!c.role) { err.textContent = 'Pick your role.'; document.getElementById('c-role').focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Check the email address.'; document.getElementById('c-email').focus(); return; }
+        if (c.method === 'email' && !(email.endsWith('@' + domain) || email.endsWith('.' + domain))) { err.textContent = `Use an email ending in @${domain}, or ${last4 ? 'check by phone' : `write to ${SUPPORT}`}.`; return; }
         const b = document.getElementById('c-go'); busy(b, true);
         try {
           const r = await api.claim({ action: 'start', venue_id: c.venue, name: c.name.trim(), role: c.role, email, method: c.method });
@@ -2126,13 +2156,12 @@
         } catch (x) { busy(b, false); err.textContent = x.message; }
       });
     } else if (c.step === 'code') {
-      $app.innerHTML = `${back}${bar(3)}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">Type the <span class="lit">code</span></h1>
-        <p style="margin-top:16px">${c.method === 'phone' ? `We're calling <b>${esc(c.to)}</b> now. Answer it and write down the code.` : `We emailed a code to <b>${esc(c.to)}</b>.`}</p>
+      $app.innerHTML = `${nav('Claim your place')}<h1 class="big-t">Type the code</h1>
+        <p class="big-s">${c.method === 'phone' ? `We're calling <b>${esc(c.to)}</b> now. Answer it and write down the code.` : `We emailed a code to <b>${esc(c.to)}</b>. Check spam if it's not there.`}</p>
         <form id="c-code" novalidate>
-          <label class="field"><span>Code</span>
-            <input type="text" id="c-c" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="Code"></label>
-          <p class="err" id="c-err"></p>
-          <button class="btn" style="margin-top:16px" id="c-go">Check the code</button>
+          <div class="ilist icode"><input type="text" id="c-c" class="code-input" aria-label="Code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="······"></div>
+          <p class="err claim-err" id="c-err" role="alert"></p>
+          <button class="btn huge inext" id="c-go">Check the code</button>
         </form>`;
       const i = document.getElementById('c-c'); i.focus();
       i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 8); if (c.method === 'email' && i.value.length === 6) document.getElementById('c-code').requestSubmit(); });
@@ -2142,20 +2171,21 @@
         if (i.value.length < (c.method === 'email' ? 6 : 4)) { err.textContent = 'Type the whole code.'; return; }
         const b = document.getElementById('c-go'); busy(b, true);
         try { await api.claim({ action: 'verify', claim_id: c.claimId, code: i.value }); renderClaim({ ...c, step: 'done' }); }
-        catch (x) { busy(b, false); err.textContent = x.message; i.value = ''; }
+        catch (x) { busy(b, false); err.textContent = x.message; i.value = ''; i.focus(); }
       });
     } else {
-      $app.innerHTML = `${bar(4)}<h1 class="shout" style="font-size:clamp(46px,13vw,68px);margin-top:18px">You're <span class="lit">checked</span></h1>
-        <div class="result good" style="margin-top:20px"><p class="big good">${esc(VENUES[c.venue][0])}</p>
-          <p>Bopsy takes a last look, then emails <b>${esc(c.email)}</b> when you're in.</p></div>
-        <p class="muted small" style="margin-top:16px">Then sign in on this page with that email. First thing to do: post a food offer. It puts a ticket on your map pin.</p>
-        <button class="btn quiet" style="margin-top:20px" id="c-home">Done</button>`;
+      $app.innerHTML = `${nav('Claim your place').replace('id="c-back"', 'id="c-back" style="visibility:hidden"')}<h1 class="big-t">You're checked</h1>
+        <p class="big-s">We take one last look at <b>${esc(VENUES[c.venue][0])}</b>, then email <b>${esc(c.email)}</b> when you're in. Sign in here with that email.</p>
+        <button class="btn huge inext" id="c-home">Done</button>
+        ${plansHtml()}`;
       document.getElementById('c-home').onclick = () => renderSignIn('email', c.email);
       return;
     }
-    document.getElementById('c-back').onclick = () => (c.step === 'find' ? renderSignIn('email', '') : renderClaim({ ...c, step: c.step === 'code' ? 'who' : 'find' }));
+    document.getElementById('c-back').onclick = () => (keep(), c.step === 'find' ? renderSignIn('email', '') : renderClaim({ ...c, step: c.step === 'code' ? 'who' : 'find' }));
   }
-  const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford', milwaukee: 'Milwaukee' };
+  const TOWNS = { nashville: 'Nashville', knoxville: 'Knoxville', athens: 'Athens', tuscaloosa: 'Tuscaloosa', oxford: 'Oxford', milwaukee: 'Milwaukee',
+    auburn: 'Auburn', starkville: 'Starkville', fayetteville: 'Fayetteville', batonrouge: 'Baton Rouge', gainesville: 'Gainesville', lacrosse: 'La Crosse',
+    fairhope: 'Fairhope', daphne: 'Daphne', gulfshores: 'Gulf Shores', clarksville: 'Clarksville', lebanon: 'Lebanon', columbiatn: 'Columbia' };
 
   // Bopsy's own admin page is separate (Zach, Dec 19): ../admin/
 
