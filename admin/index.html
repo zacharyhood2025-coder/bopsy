@@ -1324,7 +1324,7 @@
           ${e.undone_at ? '' : `<button class="linkbtn red" data-undo="${e.id}">Undo this edit</button>`}
         </div>`).join('') : '<p class="muted">No owner edits yet.</p>'}
       <h2 class="title">who has access</h2>
-      ${owners.map((o) => `<div class="admin-row"><p><b>${esc(o.place || o.venue_id)}</b></p><p class="meta">${esc(o.email)}, since ${esc(new Date(o.added_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</p>
+      ${owners.map((o) => `<div class="admin-row"><p><b>${esc(o.place || o.venue_id)}</b></p><p class="meta">${esc(o.email)}, since ${esc(new Date(o.added_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}${o.added_by ? `, added by ${esc(o.added_by)}` : ''}</p>${o.checked_at && !o.added_by ? `<p class="meta">Said it's still right ${esc(new Date(o.checked_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</p>` : ''}
         <button class="linkbtn red" data-rmo="${esc(o.email)}|${esc(o.venue_id)}">Remove access</button></div>`).join('') || '<p class="muted">Nobody yet.</p>'}`;
     if (!fresh()) return;
     $p.innerHTML = html;

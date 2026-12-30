@@ -353,8 +353,14 @@
   button.irow, details.iplan summary { width: 100%; text-align: left; touch-action: manipulation; } button.irow:active, details.iplan summary:active { background: var(--raised2); }
   .irow .two { flex: 1; min-width: 0; padding: 11px 0; } .irow .two b { display: block; font-size: 17px; font-weight: 400; } .irow .two span { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 1px; }
   .irow .go { flex: none; width: 8px; height: 14px; color: var(--muted); } .irow .tick { flex: none; width: 18px; height: 18px; color: var(--red); visibility: hidden; } .irow[aria-checked=true] .tick { visibility: visible; }
+  .itext .eye { flex: none; min-width: 44px; } .irow .iv { color: var(--muted); font-size: 16px; text-align: right; overflow-wrap: anywhere; min-width: 0; max-width: 62%; }
+  .lsign { margin: 26px 18px 0; } .lsign + .big-t { margin-top: 8px; }
+  .hid { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .hbtns { display: flex; align-items: center; gap: 8px; } .acct { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); color: var(--gold); touch-action: manipulation; } .acct svg { width: 24px; height: 24px; } .acct:active { background: var(--raised2); }
+  .okmark { margin: 9vh auto 0; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; color: var(--red-light); border: 3px solid var(--red); box-shadow: 0 0 34px rgba(255,90,78,.38); } .okmark svg { width: 48px; height: 48px; }
+  .irow.switch .two { flex: 1; } #ac .btn { margin-top: 14px; }
   .irow[disabled] { opacity: .45; } .irow.add .two b { color: var(--gold); }
-  .itext { cursor: text; } .itext .il { width: 74px; } .irow.itext input[type=text], .irow.itext input[type=email] { flex: 1; min-width: 0; min-height: 54px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 17px; outline: none; }
+  .itext { cursor: text; } .itext .il { width: 74px; } .irow.itext input[type=text], .irow.itext input[type=email], .irow.itext input[type=password] { flex: 1; min-width: 0; min-height: 54px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 17px; outline: none; }
   .itext input:-webkit-autofill { -webkit-text-fill-color: var(--text); transition: background-color 99999s; }
   .icode input.code-input { border: 0; background: none; box-shadow: none; } .inext { margin-top: 24px; } .claim-err { margin: 14px 18px 0; }
   /* What paid plans add */
@@ -689,6 +695,14 @@
     check: (v, code) => rpc('owner_check_code', { p_venue: v, p_code: code }).then((r) => r[0]),
     request: (v, m) => rpc('owner_request_change', { p_venue: v, p_message: m }),
     addPlace: (d) => rpc('place_request_add', d),
+    // People, emails and the pages emails open (Dec 30).
+    team: (v) => rpc('owner_team', { p_venue: v }),
+    teamAdd: (v, email) => fn('owner-team', { venue_id: v, email }, true),
+    teamOff: (v, email) => rpc('owner_team_remove', { p_venue: v, p_email: email }),
+    mailMine: (o = {}) => rpc('owner_mail_mine', { p_weekly: o.weekly ?? null, p_monthly: o.monthly ?? null }).then((r) => r[0]),
+    mailStop: (t, kind) => rpc('owner_mail_stop', { p_token: t, p_kind: kind }),
+    checkList: (t) => rpc('owner_check_list', { p_token: t }),
+    checkYes: (t, v) => rpc('owner_check_yes', { p_token: t, p_venue: v }),
     listing: (v) => rpc('owner_listing', { p_venue: v }).then((r) => r[0] || null),
     saveListing: (v, d) => rpc('owner_save_listing', { p_venue: v, p_data: d }),
     amAdmin: () => rpc('am_admin'),
@@ -739,8 +753,17 @@
         ends_at: new Date(now + 3 * DAY + 8 * 3600e3).toISOString(), daily_cap: 15, total_cap: 15, active: true, event_id: null, used_today: 0, used_total: 0 },
     ];
     const wait = (x) => new Promise((r) => setTimeout(() => r(x), 250));
+    let team = [{ email: 'you@yourplace.com', main: true, me: true, added_at: new Date(now - 30 * DAY).toISOString() }, { email: 'manager@yourplace.com', main: false, me: false, added_at: new Date(now - 3 * DAY).toISOString() }];
+    const mails = { weekly: true, monthly: true };
     return {
       addPlace: () => wait(true),
+      team: () => wait(team.map((t) => ({ ...t }))),
+      teamAdd: (v, email) => { if (team.some((t) => t.email === email)) return Promise.reject(new Error('They can already run this place.')); team.push({ email, main: false, me: false, added_at: new Date().toISOString() }); return wait({ ok: true, emailed: true }); },
+      teamOff: (v, email) => { team = team.filter((t) => t.email !== email); return wait(); },
+      mailMine: (o = {}) => { Object.assign(mails, o); return wait({ ...mails }); },
+      mailStop: (t, kind) => { mails[kind] = false; return wait(true); },
+      checkList: () => wait([{ venue_id: 'pucketts-downtown', data: null, checked_at: null }]),
+      checkYes: () => wait(true),
       venues: () => wait([{ venue_id: 'demo', city: 'nashville' }]),
       stats: () => wait([
         { kind: 'view', today: 18, week: 142, last_week: 97 }, { kind: 'directions', today: 6, week: 41, last_week: 30 },
@@ -835,7 +858,8 @@
   // ---------- sign in: email, then the code from the email (iPhone offers to fill it in)
   function renderSignIn(step, email, err) {
     document.body.classList.add('out'); $tabs.hidden = true;
-    $app.innerHTML = step === 'email' ? `
+    if (step !== 'email' || err) return renderLogin({ email, err });
+    $app.innerHTML = `
       <section class="hero">
         <p class="kicker">bopsy for restaurants</p>
         <h1 class="shout" aria-label="Fill your happy hour">Fill your<br><span class="lit">happy hour</span></h1>
@@ -889,82 +913,237 @@
       </section>
 
       <section class="signbox" id="signin" aria-labelledby="h-in">
-        <h2 id="h-in">Sign in</h2>
-        <p class="muted small" style="margin-top:6px">For places that are already set up. We'll email you a link.</p>
-        <form id="f-email" novalidate>
-          <label class="field"><span>Your work email</span>
-            <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@yourplace.com" value="${esc(email || '')}" required>
-          </label>
-          <p class="err" id="err">${esc(err || '')}</p>
-          <button class="btn" style="margin-top:14px" id="send">Email me a sign-in link</button>
-        </form>
+        <h2 id="h-in">Already set up?</h2>
+        <button type="button" class="btn" style="margin-top:14px" id="send">Sign in</button>
         <p class="or">New here? <button type="button" class="linkbtn" id="claim2">Claim your place first</button></p>
       </section>
       <p class="foot-note">We use your email only to sign you in and to reach you about your place. You stay signed in on this device. No tracking or ads. <a href="../#privacy">Privacy</a></p>`
-    : `
-      <section class="hero">
-        <p class="kicker">bopsy for restaurants</p>
-        <h1 class="shout" style="font-size:clamp(52px,15vw,80px)">Check your<br><span class="lit">email</span></h1>
-        <form id="f-code" novalidate style="margin-top:22px">
-          <p>We emailed <b>${esc(email)}</b>. Tap the link in it, or type the code from it here.</p>
-          <p class="muted small" style="margin-top:6px">Not there? Check spam. It can take a minute.</p>
-          <label class="field"><span>Code</span>
-            <input type="text" id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="······" required>
-          </label>
-          <p class="err" id="err">${esc(err || '')}</p>
-          <button class="btn" style="margin-top:16px" id="verify">Sign in</button>
-          <button type="button" class="btn ghost slim" style="margin-top:10px" id="back">Use a different email</button>
-        </form>
-      </section>`;
-    if (step === 'email') {
-      const f = document.getElementById('f-email');
-      f.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const v = document.getElementById('email').value.trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { document.getElementById('err').textContent = 'Check the email address.'; return; }
-        const b = document.getElementById('send'); busy(b, true);
-        if (DEMO) { renderSignIn('code', v); return; }
-        const { error } = await sb.auth.signInWithOtp({ email: v, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
-        if (error) {
-          busy(b, false);
-          const m = /signups? not allowed|not found|user/i.test(error.message)
-            ? 'That email isn\'t linked to a place yet. Tap Claim your place below.'
-            : /rate|seconds|too many/i.test(error.message) ? 'Too many codes for now. Wait a minute and try again.' : cleanError(error.message);
-          document.getElementById('err').textContent = m; return;
-        }
-        localStorage.setItem('bopsy-owner-email', v);
-        renderSignIn('code', v);
-      });
-      document.getElementById('claim').onclick = () => renderClaim({ step: 'find' });
-      document.getElementById('claim2').onclick = () => renderClaim({ step: 'find' });
-      document.getElementById('to-signin').onclick = () => {
-        document.getElementById('signin').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => document.getElementById('email').focus({ preventScroll: true }), 350);
-      };
-      if (err) document.getElementById('signin').scrollIntoView({ block: 'start' });
-    } else {
-      const input = document.getElementById('code');
-      input.focus();
-      input.addEventListener('input', () => {
-        input.value = input.value.replace(/\D/g, '').slice(0, 8);
-        if (input.value.length >= 6 && input.dataset.auto !== input.value) { input.dataset.auto = input.value; if (input.value.length === 6 || input.value.length === 8) document.getElementById('f-code').requestSubmit(); }
-      });
-      document.getElementById('back').onclick = () => renderSignIn('email', email);
-      document.getElementById('f-code').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const token = input.value.trim();
-        if (token.length < 6) { document.getElementById('err').textContent = 'Type the whole code from the email.'; return; }
-        const b = document.getElementById('verify'); busy(b, true);
-        if (DEMO) { start('demo@yourplace.com'); return; }
-        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+;
+    document.getElementById('claim').onclick = () => renderClaim({ step: 'find' });
+    document.getElementById('claim2').onclick = () => renderClaim({ step: 'find' });
+    document.getElementById('to-signin').onclick = document.getElementById('send').onclick = () => renderLogin({ email });
+  }
+
+  // ---------- sign in (Dec 30: "reset their password", "save their sign in on their device", "everything native")
+  // Laid out like an iPhone settings page. The fields say what they are (username, current-password, new-password,
+  // one-time-code), so the phone itself offers Face ID, strong passwords and the code from the email. Signing in lasts
+  // until they sign out. Steps: in (email and password), send (email a code, to sign in or to reset), code, pw (new password).
+  const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const bigNav = (title, back) => `<div class="inav"><button type="button" class="linkbtn" id="c-back"${back ? '' : ' style="visibility:hidden"'}>Back</button><h2 style="align-self:center">${title}</h2><span></span></div>`;
+  const pwRow = (id, label, kind) => `<div class="irow itext"><label class="il" for="${id}">${label}</label><input type="password" id="${id}" name="password" autocomplete="${kind}"${kind === 'new-password' ? ' passwordrules="minlength: 10;" minlength="10"' : ''} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button type="button" class="linkbtn eye" data-eye="${id}" aria-label="Show password">Show</button></div>`;
+  function bindEye() {
+    $app.querySelectorAll('[data-eye]').forEach((b) => (b.onclick = () => {
+      const i = document.getElementById(b.dataset.eye), on = i.type === 'password';
+      i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+    }));
+  }
+  function renderLogin(c) {
+    c = { step: 'in', email: localStorage.getItem('bopsy-owner-email') || '', ...c };
+    document.body.classList.add('out'); $tabs.hidden = true; if (sheetEl) closeSheet();
+    const go = (x) => renderLogin({ step: c.step, email: document.getElementById('l-email')?.value.trim().toLowerCase() ?? c.email, reset: c.reset, ...x });
+    const mailRow = (more) => `<label class="irow itext"><span class="il">Email</span><input type="email" id="l-email" name="email" inputmode="email" autocomplete="${more}" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@yourplace.com" enterkeyhint="${c.step === 'in' ? 'next' : 'send'}" value="${esc(c.email || '')}" required></label>`;
+    const err = `<p class="err claim-err" id="err" role="alert">${esc(c.err || '')}</p>`;
+    if (c.step === 'in') {
+      $app.innerHTML = `${bigNav('Sign in', true)}<p class="sign lsign" aria-hidden="true">bopsy</p><h1 class="big-t">Welcome back</h1>
+        <p class="big-s">Run your place on Bopsy.</p>
+        <form id="f-in" novalidate><div class="ilist">${mailRow('username')}${pwRow('l-pw', 'Password', 'current-password')}</div>${err}
+          <button class="btn huge inext" id="l-go">Sign in</button></form>
+        <div class="ilist"><button type="button" class="irow" id="l-code"><span class="two"><b>Email me a code instead</b></span>${GO}</button>
+          <button type="button" class="irow" id="l-forgot"><span class="two"><b>Forgot your password?</b></span>${GO}</button></div>
+        <p class="inote">You stay signed in on this device.</p>
+        <p class="or" style="margin-top:22px">New here? <button type="button" class="linkbtn" id="l-claim">Claim your place first</button></p>`;
+      bindEye();
+      document.getElementById('l-code').onclick = () => go({ step: 'send', reset: false, err: '' });
+      document.getElementById('l-forgot').onclick = () => go({ step: 'send', reset: true, err: '' });
+      document.getElementById('l-claim').onclick = () => renderClaim({ step: 'find' });
+      document.getElementById('c-back').onclick = () => renderSignIn('email', c.email);
+      const em = document.getElementById('l-email'), pw = document.getElementById('l-pw'), say = (m) => { document.getElementById('err').textContent = m; };
+      em.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !pw.value) { e.preventDefault(); pw.focus(); } });
+      document.getElementById('f-in').onsubmit = async (e) => {
+        e.preventDefault(); const b = document.getElementById('l-go'); if (b.disabled) return;
+        const v = em.value.trim().toLowerCase(); say('');
+        if (!EMAIL_OK.test(v)) { say('Check the email address.'); em.focus(); return; }
+        if (!pw.value) { say('Type your password, or get a code by email.'); pw.focus(); return; }
+        busy(b, true);
+        const { data, error } = DEMO ? { data: { session: { user: { email: v } } } } : await sb.auth.signInWithPassword({ email: v, password: pw.value });
         if (error || !data.session) {
-          busy(b, false);
-          document.getElementById('err').textContent = /expired|invalid/i.test(error?.message || '') ? 'That code is wrong or too old. Check the newest email, or go back and get a new one.' : cleanError(error?.message || 'Try again.');
+          busy(b, false); say(/invalid login|credentials|not confirmed/i.test(error?.message || '') ? 'That email and password don\'t match. If you never made a password, get a code by email.'
+            : /rate|too many/i.test(error?.message || '') ? 'Too many tries. Wait a few minutes and try again.' : cleanError(error?.message || 'Try again.'));
           return;
         }
-        start(data.session.user.email);
-      });
+        localStorage.setItem('bopsy-owner-email', v); S.pwAsk = false; start(data.session.user.email);
+      };
+    } else if (c.step === 'send') {
+      $app.innerHTML = `${bigNav(c.reset ? 'Reset password' : 'Sign in', true)}<h1 class="big-t">${c.reset ? 'Reset your password' : 'Get a code'}</h1>
+        <p class="big-s">${c.reset ? 'We\'ll email you a code. Then you pick a new password.' : 'We\'ll email you a code to sign in with.'}</p>
+        <form id="f-send" novalidate><div class="ilist">${mailRow('email')}</div>${err}
+          <button class="btn huge inext" id="l-go">Email me a code</button></form>`;
+      document.getElementById('c-back').onclick = () => go({ step: 'in', err: '' });
+      document.getElementById('f-send').onsubmit = (e) => {
+        e.preventDefault(); const b = document.getElementById('l-go'); if (b.disabled) return;
+        const v = document.getElementById('l-email').value.trim().toLowerCase();
+        if (!EMAIL_OK.test(v)) { document.getElementById('err').textContent = 'Check the email address.'; return; }
+        busy(b, true); sendCode(v, c.reset).then(() => renderLogin({ step: 'code', email: v, reset: c.reset }), (x) => { busy(b, false); document.getElementById('err').textContent = x.message; });
+      };
+      if (!c.email) document.getElementById('l-email').focus();
+    } else if (c.step === 'code') {
+      $app.innerHTML = `${bigNav('Check your email', true)}<h1 class="big-t">Type the code</h1>
+        <p class="big-s">We emailed <b>${esc(c.email)}</b>. It can take a minute. Check spam too.</p>
+        <form id="f-code" novalidate><div class="ilist icode"><input type="text" id="code" class="code-input" aria-label="Code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="······" required></div>${err}
+          <button class="btn huge inext" id="l-go">${c.reset ? 'Next' : 'Sign in'}</button></form>
+        <div class="ilist"><button type="button" class="irow" id="l-again"><span class="two"><b>Send a new code</b></span></button></div>`;
+      const i = document.getElementById('code'), say = (m) => { document.getElementById('err').textContent = m; };
+      i.focus();
+      document.getElementById('c-back').onclick = () => renderLogin({ step: 'send', email: c.email, reset: c.reset });
+      document.getElementById('l-again').onclick = async (e) => {
+        const b = e.currentTarget; b.disabled = true;
+        try { await sendCode(c.email, c.reset); toast('New code sent'); say(''); } catch (x) { say(x.message); }
+        b.disabled = false;
+      };
+      i.oninput = () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); if (i.value.length === 6) document.getElementById('f-code').requestSubmit(); };
+      document.getElementById('f-code').onsubmit = async (e) => {
+        e.preventDefault(); const b = document.getElementById('l-go'); if (b.disabled) return;
+        if (i.value.length < 6) { say('Type the whole code from the email.'); return; }
+        busy(b, true);
+        const { data, error } = DEMO ? (i.value === '123456' ? { data: { session: { user: { email: c.email } } } } : { error: { message: 'invalid' } }) : await sb.auth.verifyOtp({ email: c.email, token: i.value, type: 'email' });
+        if (error || !data.session) {
+          busy(b, false); i.value = ''; i.focus();
+          say(/expired|invalid/i.test(error?.message || '') ? 'That code is wrong or too old. Check the newest email.' : cleanError(error?.message || 'Try again.')); return;
+        }
+        localStorage.setItem('bopsy-owner-email', c.email);
+        if (c.reset) renderLogin({ step: 'pw', email: data.session.user.email, reset: true }); else start(data.session.user.email);
+      };
+    } else {
+      // A new password: the first time in, after a reset, or from Account. The hidden email is what the phone saves it with.
+      const first = !c.reset && !c.change;
+      $app.innerHTML = `${bigNav(c.change ? 'Password' : c.reset ? 'Reset password' : 'Almost done', c.change)}<h1 class="big-t">${first ? 'Make a password' : 'New password'}</h1>
+        <p class="big-s">${first ? 'Your phone can save it, so next time it\'s just Face ID.' : 'Your phone can save the new one for you.'}</p>
+        <form id="f-pw" novalidate><input type="email" name="email" class="hid" autocomplete="username" value="${esc(c.email)}" tabindex="-1" aria-hidden="true" readonly>
+          <div class="ilist">${pwRow('l-new', 'Password', 'new-password')}</div><p class="inote">At least 10 characters.</p>${err}
+          <button class="btn huge inext" id="l-go">Save password</button></form>
+        ${c.change ? '' : '<button type="button" class="btn ghost slim" style="margin-top:10px" id="l-later">Not now</button>'}`;
+      bindEye();
+      const out = () => { S.pwAsk = false; start(c.email); };
+      const later = document.getElementById('l-later'); if (later) later.onclick = () => { localStorage.setItem('bopsy-owner-pwlater', '1'); out(); };
+      document.getElementById('c-back').onclick = out;
+      document.getElementById('f-pw').onsubmit = async (e) => {
+        e.preventDefault(); const b = document.getElementById('l-go'), i = document.getElementById('l-new'), say = (m) => { document.getElementById('err').textContent = m; };
+        if (b.disabled) return;
+        if (i.value.length < 10) { say('Use at least 10 characters.'); i.focus(); return; }
+        busy(b, true);
+        const { error } = DEMO ? {} : await sb.auth.updateUser({ password: i.value, data: { has_password: true } });
+        if (error && !/different from the old|same/i.test(error.message)) {
+          busy(b, false); say(/weak|pwned|leaked|known/i.test(error.message) ? 'That one is too easy to guess. Try another.' : cleanError(error.message)); return;
+        }
+        S.hasPw = true; toast('Password saved'); out();
+      };
     }
+    window.scrollTo(0, 0);
+  }
+  async function sendCode(email, reset) {
+    if (DEMO) return;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + (reset ? '?pw=1' : '') } });
+    if (!error) return;
+    throw new Error(/signups? not allowed|not found|user/i.test(error.message) ? 'That email isn\'t linked to a place yet. Go back and claim your place first.'
+      : /rate|seconds|too many/i.test(error.message) ? 'Too many codes for now. Wait a minute and try again.' : cleanError(error.message));
+  }
+
+  // ---------- pages the emails open, no sign-in: ?right=<token> and ?stop=weekly|monthly&t=<token> (Dec 30)
+  const loadListings = () => (window.BOPSY_LISTINGS ? Promise.resolve() : new Promise((ok) => { const s = document.createElement('script'); s.src = 'listings.js'; s.onload = s.onerror = ok; document.head.append(s); }));
+  const daysLine = (d) => { d = d.slice().sort(); const run = d.length > 2 && d.every((x, i) => !i || x === d[i - 1] + 1);
+    return d.length === 7 ? 'Every day' : run ? `${DAY_NAMES[d[0]]} to ${DAY_NAMES[d[d.length - 1]]}` : d.map((x) => (d.length > 2 ? DAY_NAMES[x].slice(0, 3) : DAY_NAMES[x])).join(', '); };
+  async function renderRight(token) {
+    document.body.classList.add('out'); $tabs.hidden = true;
+    $app.innerHTML = '<div class="loading"><div class="spin"></div></div>';
+    let list = [];
+    try { [list] = await Promise.all([api.checkList(token), loadListings()]); }
+    catch (e) { $app.innerHTML = `${bigNav('Still right?')}<h1 class="big-t">That didn't load</h1><p class="big-s">${esc(e.message)}</p><button class="btn huge inext" id="r-again">Try again</button>`; document.getElementById('r-again').onclick = () => renderRight(token); return; }
+    const L = window.BOPSY_LISTINGS || {}, done = new Set();
+    list = list.map((r) => ({ id: r.venue_id, d: r.data || L[r.venue_id] })).filter((r) => r.d && (r.d.windows || []).length);
+    if (!list.length) { $app.innerHTML = `${bigNav('Still right?')}<h1 class="big-t">Nothing to check</h1><p class="big-s">This link is old, or your place has no happy hour on Bopsy yet.</p><button class="btn huge inext" id="r-in">Open my page</button>`;
+      document.getElementById('r-in').onclick = () => { location.href = location.pathname + '#listing'; }; return; }
+    const draw = () => {
+      const r = list.find((x) => !done.has(x.id));
+      if (!r) { $app.innerHTML = `${bigNav('Still right?')}<div class="okmark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25l8 8 16-18"/></svg></div>
+          <h1 class="big-t" style="text-align:center">All set, thanks</h1><p class="big-s" style="text-align:center">We'll check again in about a month.</p>`; return; }
+      const wins = r.d.windows, main = (r.d.items || []).filter(Boolean);
+      $app.innerHTML = `${bigNav(list.length > 1 ? `${done.size + 1} of ${list.length}` : 'Still right?')}<h1 class="big-t">${esc(placeName(r.id))}</h1>
+        <p class="big-s">This is what Bopsy shows people. Is it still right?</p>
+        ${wins.map((w) => { const it = w.items && w.items.length ? w.items : main;
+          return `<div class="ilist"><div class="irow"><span class="two"><b>${esc(daysLine(w.days))}</b></span><span class="iv">${esc(clockMin(w.start))} to ${w.untilClose ? 'close' : esc(clockMin(w.end))}</span></div>
+          ${(it.length ? it : [r.d.headline]).filter(Boolean).map((x) => `<div class="irow"><span class="two"><span style="margin:0;color:var(--text)">${esc(x)}</span></span></div>`).join('')}</div>`; }).join('')}
+        <p class="err claim-err" id="err" role="alert"></p>
+        <button class="btn huge inext" id="r-yes">Yes, still right</button>
+        <button class="btn quiet" style="margin-top:10px" id="r-no">Something changed</button>`;
+      window.scrollTo(0, 0);
+      document.getElementById('r-yes').onclick = async (e) => {
+        const b = e.currentTarget; busy(b, true);
+        try { if (!(await api.checkYes(token, r.id))) throw new Error('This link is old. Sign in to check your place.'); done.add(r.id); draw(); }
+        catch (x) { busy(b, false); document.getElementById('err').textContent = x.message; }
+      };
+      document.getElementById('r-no').onclick = () => { localStorage.setItem('bopsy-owner-venue', r.id); history.replaceState(null, '', location.pathname + (DEMO ? '?demo' : '') + '#listing'); DEMO ? start(S.email || 'you@yourplace.com') : boot(true); };
+    };
+    draw();
+  }
+  function renderStop(kind, token) {
+    document.body.classList.add('out'); $tabs.hidden = true;
+    const what = kind === 'weekly' ? 'weekly numbers' : 'monthly check';
+    $app.innerHTML = `${bigNav('Emails')}<h1 class="big-t">Stop the ${what} emails?</h1><p class="big-s">You can turn them back on any time in Account.</p>
+      <p class="err claim-err" id="err" role="alert"></p><button class="btn huge inext" id="s-go">Stop them</button>`;
+    document.getElementById('s-go').onclick = async (e) => {
+      const b = e.currentTarget; busy(b, true);
+      try { if (!(await api.mailStop(token, kind))) throw new Error('This link is old. Sign in and turn them off in Account.');
+        $app.innerHTML = `${bigNav('Emails')}<h1 class="big-t">Stopped</h1><p class="big-s">No more ${what} emails.</p>`; }
+      catch (x) { busy(b, false); document.getElementById('err').textContent = x.message; }
+    };
+  }
+
+  // ---------- Account: people at this place, emails, password, sign out (Dec 30)
+  async function openAccount() {
+    openSheet(`<div class="head"><span></span><button id="x">Done</button></div><h2 class="sheet-title">Your <span class="lit">account</span></h2>
+      <div id="ac"><div class="loading"><div class="spin"></div></div></div>`);
+    document.getElementById('x').onclick = closeSheet;
+    const box = document.getElementById('ac'), v = S.venue;
+    let team, mails;
+    try { [team, mails] = await Promise.all([api.team(v), api.mailMine()]); } catch (e) { if (box.isConnected) box.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+    if (!box.isConnected) return;
+    const main = team.some((t) => t.me && t.main);
+    const sw = (id, title, sub, on) => `<label class="irow switch"><span class="two"><b>${title}</b><span>${sub}</span></span><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''}></label>`;
+    box.innerHTML = `<h3 class="ihead">People who run ${esc(DEMO ? 'your restaurant' : placeName(v))}</h3>
+      <div class="ilist" style="margin-top:0">${team.map((t) => `<div class="irow"><span class="two"><b>${esc(t.email)}</b><span>${t.me ? 'You' : t.main ? 'Runs this place' : `Added ${esc(new Date(t.added_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}`}</span></span>${main && !t.main ? `<button type="button" class="linkbtn red" data-off="${esc(t.email)}">Remove</button>` : ''}</div>`).join('')}
+        ${main ? '<button type="button" class="irow add" id="ac-add"><span class="two"><b>Add someone</b></span></button>' : ''}</div>
+      ${main ? `<form id="ac-form" hidden novalidate><div class="ilist"><label class="irow itext"><span class="il">Email</span><input type="email" id="ac-email" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="manager@yourplace.com" enterkeyhint="send"></label></div>
+        <p class="err claim-err" id="ac-err" role="alert"></p><button class="btn" id="ac-go">Add them</button></form>
+        <p class="inote">They get their own sign-in. They can edit deals, post offers and see the numbers. Only you can add or remove people.</p>` : '<p class="inote">The person who claimed this place adds and removes people.</p>'}
+      <h3 class="ihead">Emails from Bopsy</h3>
+      <div class="ilist" style="margin-top:0">${sw('ac-w', 'Weekly numbers', 'How your week went', mails.weekly)}${sw('ac-m', 'Monthly check', 'Are your hours still right?', mails.monthly)}</div>
+      <h3 class="ihead">Sign-in</h3>
+      <div class="ilist" style="margin-top:0"><div class="irow"><span class="two"><b>Email</b><span>${esc(S.email)}</span></span></div>
+        <button type="button" class="irow" id="ac-pw"><span class="two"><b>${S.hasPw ? 'Change password' : 'Make a password'}</b></span>${GO}</button></div>
+      <div class="ilist"><button type="button" class="irow" id="ac-out"><span class="two"><b style="color:var(--red-light)">Sign out</b></span></button></div>`;
+    for (const [id, k] of [['ac-w', 'weekly'], ['ac-m', 'monthly']]) {
+      const el = document.getElementById(id);
+      el.onchange = async () => { el.disabled = true; try { await api.mailMine({ [k]: el.checked }); } catch (e) { el.checked = !el.checked; toast(e.message); } el.disabled = false; };
+    }
+    document.getElementById('ac-pw').onclick = () => { closeSheet(); renderLogin({ step: 'pw', email: S.email, change: true }); };
+    document.getElementById('ac-out').onclick = () => { closeSheet(); signOut(); };
+    box.querySelectorAll('[data-off]').forEach((b) => (b.onclick = async () => {
+      if (!confirm(`Remove ${b.dataset.off}? They can't open this place any more.`)) return;
+      b.disabled = true;
+      try { await api.teamOff(v, b.dataset.off); toast('Removed'); if (box.isConnected) openAccount(); } catch (e) { b.disabled = false; toast(e.message); }
+    }));
+    const add = document.getElementById('ac-add'); if (!add) return;
+    const form = document.getElementById('ac-form'), em = document.getElementById('ac-email'), err = document.getElementById('ac-err');
+    add.onclick = () => { form.hidden = false; add.hidden = true; em.focus(); };
+    form.onsubmit = async (e) => {
+      e.preventDefault(); const b = document.getElementById('ac-go'); if (b.disabled) return;
+      const x = em.value.trim().toLowerCase(); err.textContent = '';
+      if (!EMAIL_OK.test(x)) { err.textContent = 'Check the email address.'; em.focus(); return; }
+      if (!confirm(`Let ${x} run ${DEMO ? 'your restaurant' : placeName(v)}?`)) return;
+      busy(b, true);
+      try { const r = await api.teamAdd(v, x); toast(r.emailed ? 'Added. We emailed them.' : 'Added. Tell them to sign in with that email.'); if (box.isConnected) openAccount(); }
+      catch (y) { busy(b, false); err.textContent = y.message; }
+    };
   }
 
   // ---------- signed in
@@ -984,6 +1163,10 @@
         <button class="btn quiet" style="margin-top:24px" id="out">Sign out</button>`;
       document.getElementById('out').onclick = signOut; return;
     }
+    // Offer a password once per device to someone who has only used codes and links.
+    if (!DEMO) { const { data } = await sb.auth.getSession(); S.hasPw = !!data.session?.user.user_metadata?.has_password; }
+    if (S.pwAsk === false && !DEMO) S.hasPw = S.hasPw || !localStorage.getItem('bopsy-owner-pwlater');
+    else if (!DEMO && !S.hasPw && !localStorage.getItem('bopsy-owner-pwlater')) return renderLogin({ step: 'pw', email });
     const saved = localStorage.getItem('bopsy-owner-venue');
     S.venue = (S.venues.find((v) => v.venue_id === saved) || S.venues[0]).venue_id;
     $tabs.hidden = false;
@@ -997,18 +1180,20 @@
   async function signOut() {
     if (sb) await sb.auth.signOut();
     localStorage.removeItem('bopsy-owner-venue');
-    location.hash = ''; renderSignIn('email', localStorage.getItem('bopsy-owner-email') || '');
+    location.hash = ''; renderLogin({});
   }
 
   function header() {
     const many = S.venues.length > 1;
     return `<div class="top"><h1 class="sign small">bopsy for owners</h1>
-        ${many ? `<button class="place-pick" id="pick">Switch place <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>` : ''}
+        <span class="hbtns">${many ? `<button class="place-pick" id="pick">Switch place <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>` : ''}
+        <button class="acct" id="acct" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.8-3.8 3.7-5.8 7.2-5.8s6.4 2 7.2 5.8"/></svg></button></span>
       </div>
       <p class="place">${esc(DEMO ? 'Your restaurant' : placeName(S.venue))}</p>
       ${DEMO ? '<p class="demo-note">Demo with sample numbers. Nothing here is real.</p>' : ''}`;
   }
   function bindHeader() {
+    const a = document.getElementById('acct'); if (a) a.onclick = openAccount;
     const p = document.getElementById('pick');
     if (!p) return;
     p.onclick = () => {
@@ -1818,7 +2003,7 @@
     try { edit = await api.listing(S.venue); } catch (e) { return fatal(e.message); }
     if (S.tab !== 'listing') return;
     // What the app shows now, from our own list (listings.js), unless they've changed it already.
-    if (!edit && !window.BOPSY_LISTINGS) await new Promise((ok) => { const s = document.createElement('script'); s.src = 'listings.js'; s.onload = s.onerror = ok; document.head.append(s); });
+    if (!edit) await loadListings();
     if (S.tab !== 'listing') return;
     const L = window.BOPSY_LISTINGS;
     // Never open a blank form over a real listing: saving it would wipe their hours.
@@ -1872,9 +2057,9 @@
         </form>
         <div class="links">
           <a class="btn ghost slim" href="mailto:${SUPPORT}?subject=${encodeURIComponent('Bopsy for owners')}">Email us</a>
-          <button class="btn quiet slim" id="out">Sign out</button>
+          <button class="btn quiet slim" id="acct2">Account</button>
         </div>
-        <p class="muted small" style="margin-top:16px">Signed in as ${esc(S.email)}</p>`;
+`;
       bindHeader(); bind();
     };
     function dealFields(o, key) {
@@ -1935,7 +2120,7 @@
     }
     S.lp = lp;
     function bind() {
-      document.getElementById('out').onclick = signOut;
+      document.getElementById('acct2').onclick = openAccount;
       mountPhoto();
       lp();
       const fl = document.getElementById('f-list');
@@ -2201,7 +2386,11 @@
   // Bopsy's own admin page is separate (Zach, Dec 19): ../admin/
 
   // ---------- boot
-  async function boot() {
+  let watching = false;
+  async function boot(skipLinks) {
+    const q = new URLSearchParams(location.search), uuid = /^[0-9a-f-]{36}$/i;
+    if (!skipLinks && (uuid.test(q.get('right') || '') || (DEMO && q.has('right')))) return renderRight(q.get('right'));
+    if (!skipLinks && ['weekly', 'monthly'].includes(q.get('stop')) && (DEMO || uuid.test(q.get('t') || ''))) return renderStop(q.get('stop'), q.get('t'));
     if (DEMO) { renderSignIn('email', 'you@yourplace.com'); return; }
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.get('error')) {
@@ -2211,11 +2400,15 @@
       return;
     }
     const { data } = await sb.auth.getSession();
-    if (data.session) start(data.session.user.email);
+    // ?pw=1: the link in a password reset email.
+    if (data.session && q.has('pw')) { history.replaceState(null, '', location.pathname); renderLogin({ step: 'pw', email: data.session.user.email, reset: true }); }
+    else if (data.session) start(data.session.user.email);
     // The code on the restaurant demo (/pitch) opens that place's claim screen: ?claim=<place id>.
     else if (Object.hasOwn(VENUES, CLAIM)) renderClaim({ step: 'who', venue: CLAIM, method: VENUES[CLAIM][2] ? 'phone' : 'email' });
-    else renderSignIn('email', localStorage.getItem('bopsy-owner-email') || '');
-    sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') renderSignIn('email', localStorage.getItem('bopsy-owner-email') || ''); });
+    else if (localStorage.getItem('bopsy-owner-email') || skipLinks) renderLogin({}); // signed in here before
+    else renderSignIn('email', '');
+    if (watching) return; watching = true;
+    sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') renderLogin({}); });
   }
   boot();
 })();
