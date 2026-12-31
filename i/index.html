@@ -73,6 +73,22 @@ var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
     if (/iPhone|iPad|iPod/.test(navigator.userAgent)) setTimeout(function () { location.href = store; }, 2000);
     return;
   }
+  // A group chat's link (bopsyapp.com/i/?chat=ABCDEF): Bopsy installed opens it in the app; otherwise this page.
+  var g = (q.get('chat') || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (/^[A-Z]{6}$/.test(g)) {
+    document.title = 'Join the chat on Bopsy';
+    document.getElementById('head').innerHTML = 'JOIN<br>THE CHAT.';
+    document.getElementById('name').textContent = 'A friend invited you to their chat';
+    document.getElementById('bar').style.display = 'none';
+    var cb = document.getElementById('code');
+    g.split('').forEach(function (ch) { var s = document.createElement('span'); s.textContent = ch; cb.appendChild(s); });
+    document.getElementById('note').textContent = 'The chat code';
+    document.getElementById('open').textContent = 'I have it: open the chat';
+    document.getElementById('open').href = 'happyhour://chat/join?code=' + g;
+    var li = document.querySelectorAll('.steps li');
+    li[1].textContent = 'Come back here and tap "I have it: open the chat".';
+    return;
+  }
   if (!/^[A-Z2-9]{8}$/.test(c)) {
     document.getElementById('ok').style.display = 'none';
     document.getElementById('bad').style.display = 'block';
