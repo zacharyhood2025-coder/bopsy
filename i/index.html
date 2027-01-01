@@ -46,8 +46,8 @@ a.plain{color:#F2B33D}
   <div class="code" id="code" aria-label="Your invite code"></div>
   <p class="muted" style="margin:0" id="note">Your invite code</p>
   <ol class="steps">
-    <li>Get Bopsy and sign up.</li>
-    <li>Come back here and tap "I have it: open my invite". You and your friend are friends on Bopsy.</li>
+    <li>Get Bopsy and sign up with the number your friend invited.</li>
+    <li>You and your friend are friends on Bopsy. If not, come back here and tap "I have it: open my invite".</li>
   </ol>
 </div>
 <div class="bad" id="bad">
@@ -57,7 +57,6 @@ a.plain{color:#F2B33D}
 <p class="muted foot">Bopsy lists bar deals. For 18 and over. Drinks are 21+. <a class="plain" href="/">bopsyapp.com</a></p>
 </main>
 <script>
-var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvb3pld2Vncnlsd2Z3eWdraW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDU1ODksImV4cCI6MjExMzAyMTU4OX0.B6Ni27e6NO8am1Q2hEFZoNMeSCgPhWRsUywgoNaeqik';
 (function () {
   var q = new URLSearchParams(location.search);
   var c = (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -86,6 +85,7 @@ var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
     document.getElementById('open').textContent = 'I have it: open the chat';
     document.getElementById('open').href = 'happyhour://chat/join?code=' + g;
     var li = document.querySelectorAll('.steps li');
+    li[0].textContent = 'Get Bopsy and sign up.';
     li[1].textContent = 'Come back here and tap "I have it: open the chat".';
     return;
   }
@@ -113,22 +113,9 @@ var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
   c.split('').forEach(function (ch) { var s = document.createElement('span'); s.textContent = ch; box.appendChild(s); });
   // Bopsy installed: iOS opens this page's link in the app (universal link). Opened in Safari anyway: the app's own link.
   document.getElementById('open').href = 'happyhour://social/add?code=' + c;
-  // Not installed (Zach, Dec 21): remember the tap so the app can say who invited them after the download, then go
-  // to the App Store after a moment. Only a scrambled key of the connection and screen size is kept, for 2 hours.
-  var sig = Math.round(screen.width) + 'x' + Math.round(screen.height) + '@' + (Math.round(devicePixelRatio * 100) / 100);
-  var gone = false;
-  // On the page 2 seconds (Zach, Dec 21: "stay on the website for 2 seconds"), then the App Store.
-  var t0 = Date.now();
-  var go = function () { if (!gone) { gone = true; location.href = store; } };
-  var after2 = function () { setTimeout(go, Math.max(0, 2000 - (Date.now() - t0))); };
+  // Not installed: 2 seconds here (Zach, Dec 21: "stay on the website for 2 seconds"), then the App Store.
   if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) { document.getElementById('bar').style.display = 'none'; return; }
-  fetch('https://qoozewegrylwfwygkinu.supabase.co/rest/v1/rpc/invite_tap', {
-    method: 'POST',
-    keepalive: true,
-    headers: { 'Content-Type': 'application/json', apikey: K, Authorization: 'Bearer ' + K },
-    body: JSON.stringify({ p_code: c, p_sig: sig })
-  }).catch(function () {}).then(after2);
-  setTimeout(go, 3500);
+  setTimeout(function () { location.href = store; }, 2000);
 })();
 </script>
 </body></html>
