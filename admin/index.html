@@ -691,10 +691,10 @@
     });
     paintTodo();
   }
-  // What's waiting on us, page by page. Owners is claims + messages + places to add.
+  // What's waiting on us, page by page. Owners is claims + messages + places to add + wrong info reports.
   function counts() {
     const o = cache.owners;
-    return { ...(cache.counts || {}), ...(o ? { places: o.claims + o.messages + o.asks } : {}) };
+    return { ...(cache.counts || {}), ...(o ? { places: o.claims + o.messages + o.asks + (o.wrong || 0) } : {}) };
   }
   // The To do card on Numbers: everything waiting on every page, and it says so while a page is still loading or failed.
   function paintTodo() {
@@ -709,7 +709,7 @@
     const row = (k, label, v) => `<button data-go="${k}"><span>${label}</span><b${v ? '' : ' class="zero"'}>${bad[k] ? '?' : v == null ? '…' : n(v)}</b></button>`;
     sheets.todo = { title: 'to do', html: `<div class="todo">
         ${row('nights', 'Reports and held posts', c.nights)}${row('photos', 'Restaurant photos to check', c.photos)}
-        ${row('places', 'Restaurant claims to approve', o.claims)}${row('places', 'Messages from restaurants', o.messages)}${row('places', 'Restaurants asking to be added', o.asks)}
+        ${row('places', 'Restaurant claims to approve', o.claims)}${row('places', 'Messages from restaurants', o.messages)}${row('places', 'Restaurants asking to be added', o.asks)}${row('places', 'Places with wrong info reported', o.wrong)}
         ${row('ideas', 'Game ideas to read', c.ideas)}</div>` };
   }
 
@@ -1009,12 +1009,12 @@
   // (Directions, Rides, Offers used, To do), and the long lists behind three buttons that open a bottom sheet.
   // Rides opens Waymo, Uber and Lyft each big (Zach: "when you click rides u can see how many rides for each service").
   async function viewNumbers($p, fresh) {
-    const [d, asks, scans] = await Promise.all([numbers(), rpc('admin_place_requests').catch(() => null), rpc('admin_scans', { p_days: period }).catch(() => null)]);
+    const [d, asks, wrong, scans] = await Promise.all([numbers(), rpc('admin_place_requests').catch(() => null), rpc('admin_place_reports').catch(() => null), rpc('admin_scans', { p_days: period }).catch(() => null)]);
     if (!fresh()) return;
     // New "Add my place" asks count with the owners' to-dos.
     // Once the Photos and Owners pages have loaded, their own lists are the count.
     if (!loaded.photos) cache.counts = { ...(cache.counts || {}), photos: d.photos.waiting || 0 };
-    if (!loaded.places && asks) cache.owners = { claims: d.owners.claims_waiting || 0, messages: d.owners.messages || 0, asks: asks.filter((x) => x.status === 'new').length };
+    if (!loaded.places && asks) cache.owners = { claims: d.owners.claims_waiting || 0, messages: d.owners.messages || 0, asks: asks.filter((x) => x.status === 'new').length, wrong: waitingPlaces(wrong) };
     cache.photosWaiting = d.photos.waiting || 0;
     const key = PKEY[period];
     const k = Object.fromEntries(d.kinds.map((x) => [x.kind, x]));
@@ -1359,21 +1359,50 @@
     act('data-pblock', 'block', 'Remove it and block this person? Every photo they sent is deleted and they can\'t send more.', 'Removed and blocked');
   }
 
+  // "Report wrong info" from a place's page in the app (Zach, Jan 1, 2027). Counted by place: five people saying the same
+  // place is wrong is one thing to check. What the app says now and the page we read it on load only when there are some.
+  const WRONG = { times: 'Days or times', deal: 'Deal or price', contact: 'Address or phone', closed: 'This place has closed', other: 'Something else' };
+  const waitingPlaces = (l) => (l ? new Set(l.filter((x) => !x.outcome).map((x) => x.venue_id)).size : undefined);
+  const script = (src) => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.append(el); });
+  let checksReady;
+  const loadChecks = () => (checksReady ||= Promise.all([script('../owners/listings.js'), script('checks.js')]).catch(() => { checksReady = null; }));
+
   // ---------- restaurant owners: claims, their edits, who has access
   async function viewOwners($p, fresh) {
     const again = () => loadPage('places');
     // Place requests ("Add my place" on the owners' page, Dec 22); [] until that migration is on the server.
-    const [claims, edits, owners, asks, notes, letIn] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners'), rpc('admin_place_requests'), rpc('admin_messages'), rpc('admin_let_in')]);
+    const [claims, edits, owners, asks, notes, letIn, wrongAll] = await Promise.all([rpc('admin_claims'), rpc('admin_edits'), rpc('admin_owners'), rpc('admin_place_requests'), rpc('admin_messages'), rpc('admin_let_in'),
+      rpc('admin_place_reports').catch((e) => { if (OUT.test(e.message)) throw e; return null; })]);
+    const wrong = new Map();
+    for (const x of (wrongAll || []).filter((y) => !y.outcome)) wrong.set(x.venue_id, [...(wrong.get(x.venue_id) || []), x]);
+    if (wrong.size) await loadChecks();
     const runs = (v) => owners.filter((o) => o.venue_id === v).map((o) => o.email);
     const webLink = (w) => { const u = /^https?:\/\//i.test(w) ? w : 'https://' + w; return /^https:\/\/[^\s"<>]+$/i.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(w)}</a>` : esc(w); };
     const summary = (d) => `${(d.windows || []).map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline || ''}`;
     const newAsks = asks.filter((a) => a.status === 'new');
     const open = notes.filter((m) => !m.done).length;
     const toCheck = claims.filter((c) => c.status === 'verified').length;
-    cache.owners = { claims: toCheck, messages: open, asks: newAsks.length };
+    cache.owners = { claims: toCheck, messages: open, asks: newAsks.length, wrong: wrongAll ? wrong.size : undefined };
     const HOW = { phone: 'phone check', email: 'work email', person: 'set up in person' };
     // What's waiting comes first; a list with nothing in it isn't shown.
     const lists = [
+      [wrong.size || !wrongAll, 0, () => `<h2 class="title">wrong info${wrong.size ? ` <span class="badge red">${wrong.size} to check</span>` : ''}</h2>
+      ${wrongAll ? '<p class="muted small">People say these places are wrong in the app. Nothing changes until you check.</p>' : '<p class="err">Couldn\'t load these, so there may be some waiting.</p>'}
+      ${[...wrong].map(([v, l]) => {
+        const [page, phone, address, read] = (window.BOPSY_CHECKS || {})[v] || [];
+        const mine = edits.find((e) => e.venue_id === v && !e.undone_at), now = mine ? mine.data : (window.BOPSY_LISTINGS || {})[v];
+        const where = [VENUES[v] && VENUES[v][1], VENUES[v] && town(VENUES[v][4])].filter(Boolean).join(', ');
+        return `<div class="admin-row">
+          <p><b>${esc(l[0].place || placeName(v))}</b></p>
+          ${where ? `<p class="meta">${esc(where)}</p>` : ''}
+          ${l.map((x) => `<p style="margin-top:10px"><span style="color:var(--gold)">${esc(WRONG[x.kind] || x.kind)}</span>${x.note ? `<br><span style="white-space:pre-wrap;overflow-wrap:anywhere">"${esc(x.note)}"</span>` : ''}</p>
+          <p class="meta">${esc(x.name || 'Someone')}${x.username ? ' @' + esc(x.username) : ''}, ${esc(ago(new Date(x.created_at)))}</p>`).join('')}
+          ${now ? `<p class="meta" style="margin-top:12px"><b>The app says:</b> ${esc(summary(now))}</p>` : ''}
+          ${address && l.some((x) => x.kind === 'contact' || x.kind === 'closed') ? `<p class="meta">${esc(address)}</p>` : ''}
+          <p class="meta">${mine ? `The restaurant set this itself ${esc(ago(new Date(mine.created_at)))}.` : read ? `We read it on their website ${esc(new Date(read + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}.` : ''}</p>
+          <div class="row wrap" style="margin-top:12px">${page && /^https?:/i.test(page) ? `<a class="btn slim" href="${esc(page)}" target="_blank" rel="noopener">Check their site</a>` : ''}${phone ? `<a class="btn quiet slim" href="tel:${esc(phone.replace(/[^0-9+]/g, ''))}">Call</a>` : ''}</div>
+          <div class="row wrap" style="margin-top:8px"><button class="btn quiet slim" data-wr="${esc(v)}" data-v="fixed">Fixed it</button><button class="btn quiet slim" data-wr="${esc(v)}" data-v="right">App is right</button></div>
+        </div>`; }).join('')}`],
       [toCheck, claims.length, () => `<h2 class="title">claims${toCheck ? ` <span class="badge red">${toCheck} to check</span>` : ''}</h2>
       <p class="muted small">People asking to run their restaurant's page.</p>
       ${claims.map((c) => `<div class="admin-row">
@@ -1409,7 +1438,7 @@
     const html = `
       <button class="btn" id="setup" style="margin-top:6px">Set up a restaurant</button>
       <p class="muted small" style="margin-top:8px">For when you're there with them. They get in right away, no code.</p>
-      ${show(lists.filter(([w]) => w)) || '<h2 class="qh">All caught up</h2><p class="muted none">No claims, messages or places to add.</p>'}
+      ${show(lists.filter(([w]) => w)) || '<h2 class="qh">All caught up</h2><p class="muted none">No claims, messages, places to add or wrong info.</p>'}
       ${letIn.length ? `<h2 class="title">just joined</h2>${letIn.map((c) => `<div class="admin-row">
           <p><b>${esc(c.place)}</b></p>
           <p class="meta">${esc(c.name)}, ${esc(ROLES[c.role] || c.role)}, ${esc(c.email)}</p>
@@ -1454,6 +1483,13 @@
       const c = letIn.find((x) => x.id === b.dataset.uncl);
       if (!confirm(`Take ${c.place} back from ${c.email}? Their edits, offers and Drops for it leave the app too.`)) return;
       busy(b, true); try { await rpc('admin_undo_claim', { p_claim: c.id }); toast('Undone'); again(); } catch (x) { busy(b, false); toast(x.message); }
+    }));
+    $p.querySelectorAll('[data-wr]').forEach((b) => (b.onclick = async () => {
+      const fixed = b.dataset.v === 'fixed';
+      if (fixed && !confirm('This only clears the report. Is it already fixed in Bopsy?')) return;
+      busy(b, true);
+      try { await rpc('admin_place_reports_done', { p_ids: wrong.get(b.dataset.wr).map((x) => x.id), p_outcome: b.dataset.v }); toast(fixed ? 'Marked fixed' : 'Cleared'); again(); }
+      catch (e) { busy(b, false); toast(e.message); }
     }));
     $p.querySelectorAll('[data-mdone]').forEach((b) => (b.onclick = async () => {
       busy(b, true); try { await rpc('admin_message_done', { p_id: b.dataset.mdone }); again(); } catch (e) { busy(b, false); toast(e.message); }
