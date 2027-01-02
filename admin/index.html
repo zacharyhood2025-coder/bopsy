@@ -1009,7 +1009,7 @@
   // (Directions, Rides, Offers used, To do), and the long lists behind three buttons that open a bottom sheet.
   // Rides opens Waymo, Uber and Lyft each big (Zach: "when you click rides u can see how many rides for each service").
   async function viewNumbers($p, fresh) {
-    const [d, asks] = await Promise.all([numbers(), rpc('admin_place_requests').catch(() => null)]);
+    const [d, asks, scans] = await Promise.all([numbers(), rpc('admin_place_requests').catch(() => null), rpc('admin_scans', { p_days: period }).catch(() => null)]);
     if (!fresh()) return;
     // New "Add my place" asks count with the owners' to-dos.
     // Once the Photos and Owners pages have loaded, their own lists are the count.
@@ -1046,6 +1046,14 @@
         <div><p class="sl">Drops (flash deals) · ${esc(word)}</p><p class="sh">${n(dv(dr.sent))} ${dv(dr.sent) === 1 ? 'deal' : 'deals'} · ${n(dv(dr.opened))} opened · ${n(dv(dr.used))} used${dr.live ? ` · ${n(dr.live)} live now` : ''}</p></div>
         <div style="text-align:right"><p class="sn">${n(dv(dr.reached))}</p><span class="go" aria-hidden="true">alerts sent ›</span></div>
       </div>` : '';
+    // Printed QR codes (bopsyapp.com/get/?c=...): scans are ours, downloads per code are Apple's.
+    const codes = (scans || []).filter((c) => c.code !== 'other' || c.scans > 0);
+    const scanned = codes.reduce((t, c) => t + Number(c.scans), 0);
+    const scanCard = scans ? `
+      <div class="kpi drops tap" role="button" tabindex="0" data-sheet="scans" aria-haspopup="dialog" aria-expanded="false" aria-label="QR codes: ${n(scanned)} scans">
+        <div><p class="sl">QR codes · ${esc(word)}</p><p class="sh">Kangaroo sign and posters</p></div>
+        <div style="text-align:right"><p class="sn">${n(scanned)}</p><span class="go" aria-hidden="true">scans ›</span></div>
+      </div>` : '';
     const html = `
       <nav class="seg small" aria-label="Time">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
 
@@ -1071,7 +1079,7 @@
         <div class="kpi"><p class="sl">Offers used</p><p class="sn">${n(used)}</p>${wk ? vs(used, d.offers.used_last_week, 1) : ''}<p class="sh">${n(get('offer_view'))} looked at · ${n(d.offers.live)} live now</p></div>
       </div>
 
-      ${dropsCard}
+      ${dropsCard}${scanCard}
       <div class="morerow">
         <button data-sheet="places" aria-haspopup="dialog">Top places</button>
         <button data-sheet="towns" aria-haspopup="dialog">Towns</button>
@@ -1103,6 +1111,14 @@
           <div><span>People with deal alerts on</span><b>${n(dr.alerts_on)}</b></div>
         </div>
         <p class="muted small" style="margin-top:14px">Only people who turned on Deal alerts get Drops. </p>` },
+      scans: { title: `qr codes · ${word}`, html: `
+        <div class="plist">${codes.map((c) => `<div class="prow"><div class="pl"><b>${esc(c.label)}</b></div>
+            <div class="pn"><b>${n(c.scans)}</b><span>${Number(c.scans) === 1 ? 'scan' : 'scans'}</span></div>
+            <p class="pm">${n(c.iphone)} on iPhone${Number(c.scans) > Number(c.iphone) ? ` · ${n(c.scans - c.iphone)} on other phones, which can't get Bopsy` : ''}</p></div>`).join('')}</div>
+        <p class="muted small" style="margin-top:14px">Someone who scans twice counts twice.</p>
+        <p class="muted small" style="margin-top:10px"><b>How many downloaded it?</b> Apple counts that, by code, in
+          <a href="https://appstoreconnect.apple.com/apps/6848408589/analytics/acquisition/campaigns" target="_blank" rel="noopener">App Store Connect</a>.
+          A code shows up there about a day later, once 5 people have downloaded from it.</p>` },
       places: { title: 'top places', html: `${placesNote}
         ${places.length ? `<div class="plist">${places.map((p, i) => `<div${i >= 10 ? ' class="more" hidden' : ''}>${placeRow(p.name || placeName(p.venue_id), [VENUES[p.venue_id] && VENUES[p.venue_id][1], town(p.city)].filter(Boolean).join(', '), p)}</div>`).join('')}</div>
           ${places.length > 10 ? `<button class="linkbtn" id="allp">Show all ${places.length} places</button>` : ''}` : '<p class="muted">Nothing yet for this time.</p>'}` },
