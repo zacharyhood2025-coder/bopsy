@@ -73,14 +73,14 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 .bar > * { pointer-events: auto }
 #head { top: calc(env(safe-area-inset-top) + 14px) }
 #foot { bottom: calc(env(safe-area-inset-bottom) + 18px) }
-.home { font: 700 25px/1 Comfortaa, var(--body); color: #FFD2CD; text-shadow: 0 0 12px var(--red), 0 0 26px rgba(255,90,78,.7); min-height: 44px }
+.home { font: 700 25px/1 Comfortaa, var(--body); color: #FFD2CD; text-shadow: 0 0 12px var(--red), 0 0 26px rgba(255,90,78,.7); min-height: 44px; flex: none }
 .bar .who { color: var(--muted); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 20px }
 #dots { display: flex }
 #dots button { width: 44px; height: 44px; display: grid; place-items: center }
 #dots i { width: 9px; height: 9px; border-radius: 9px; background: rgba(247,241,238,.3); transition: width .3s, background .3s }
 #dots [aria-current] i { width: 26px; background: var(--red) }
 .go { height: 54px; min-width: 54px; padding: 0 24px; border-radius: 27px; background: var(--raised2); font-weight: 700; font-size: 17px }
-.go[disabled] { visibility: hidden }
+.go[disabled] { visibility: hidden } #next { background: var(--red); color: var(--ink) }
 
 /* ---------- a phone; everything inside is sized by its width (cqw) ---------- */
 .phone { --ar: .487; --pw: min(100cqw, 100cqh * var(--ar), 400px); width: var(--pw); aspect-ratio: var(--ar); border-radius: calc(var(--pw) * .135); padding: calc(var(--pw) * .024);
@@ -126,7 +126,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 .chips button { min-height: 46px; padding: 0 17px; border-radius: 23px; font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1.5px var(--line) }
 .chips [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--red); color: var(--red) }
 #adult { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; text-shadow: 0 0 8px var(--night), 0 0 8px var(--night) }
-#oops { color: var(--gold); font-weight: 600; font-size: 15px }
+#oops { color: var(--gold); font-weight: 600; font-size: 15px } #oops:not([hidden]) + #adult { display: none }
 
 /* what the guest opens, then the pass */
 .sheet { position: absolute; inset: 0; padding: 17cqw 6cqw 8cqw; display: flex; flex-direction: column; justify-content: center }
@@ -195,7 +195,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 #rail [data-tab] { min-height: 78px; border-radius: 20px; font-weight: 600; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px }
 #rail svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
 #rail [aria-current] { background: var(--red); color: var(--ink); box-shadow: 0 0 30px rgba(255,90,78,.4) } #rail .gold { margin-top: auto; color: var(--gold) } #rail .gold[aria-current] { background: var(--gold); color: var(--ink); box-shadow: 0 0 30px rgba(242,179,61,.4) }
-#stage { position: relative; overflow: hidden }
+#stage { position: relative; overflow: hidden; overflow: clip }
 .dtop { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top) + 18px); left: 32px; right: 32px; display: flex; justify-content: space-between; align-items: center; gap: 14px; pointer-events: none } .dtop b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .dtop .home { display: none; pointer-events: auto; font-size: 21px } .dtop b { flex: 1 } .egg i { font-style: normal } .egg { flex: none; display: block; white-space: nowrap; padding: 6px 12px; border-radius: 9px; background: rgba(242,179,61,.16); color: var(--gold-light); font-weight: 600; font-size: 13.5px }
 .tab { position: absolute; inset: 0; padding: calc(env(safe-area-inset-top) + 72px) 32px calc(env(safe-area-inset-bottom) + 28px); visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s } .tab.up { visibility: visible; opacity: 1 }
@@ -253,12 +253,12 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   #list, #claim { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 20px; align-items: stretch } #list .phone { --ar: .6 }
 }
 @media (max-width: 600px) {
-  .tab { padding: calc(env(safe-area-inset-top) + 58px) 20px 14px } .dtop { left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 14px) } .dtop b { font-size: 16px } .egg { text-transform: none } .egg i { display: none } .egg::first-letter { text-transform: uppercase } .egg { font-size: 12px }
-  .col, .guest { left: 20px; right: 20px } .col { top: calc(env(safe-area-inset-top) + 56px) } #drop .lead { display: none } #drop .write { gap: 10px } #ideas { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none } #ideas button { flex: none; display: block !important }
-  #send { width: 150px; height: 150px; margin-left: -75px; bottom: 34px } #send b { font-size: 48px } #send span { font-size: 12.5px } .safe { bottom: 6px; font-size: 13px } .peek { display: none } #drop:has(#deal:focus) #send, #drop:has(#deal:focus) .safe { display: none } .tiny { display: none } .tally span { font-size: 17px } .sent .tally { top: calc(env(safe-area-inset-top) + 42px) }
+  .tab { padding: calc(env(safe-area-inset-top) + 58px) 20px 14px } .dtop { left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 14px) } .dtop b { font-size: 13px; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 } .egg { text-transform: none } .egg i { display: none } .egg::first-letter { text-transform: uppercase } .egg { font-size: 12px }
+  .col, .guest { left: 20px; right: 20px } .col { top: calc(env(safe-area-inset-top) + 56px) } #drop .lead { display: none } #drop .write { gap: 10px } #ideas { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none } #ideas button { flex: none; display: block !important; font-size: 14px; padding: 0 11px }
+  #send { width: 150px; height: 150px; margin-left: -75px; bottom: 34px } #send b { font-size: 48px } #send span { font-size: 12.5px } .safe { bottom: 6px; font-size: 13px } .peek { display: none } #drop:has(#deal:focus) #send, #drop:has(#deal:focus) .safe { display: none } .tiny { display: none } .tally span { font-size: 17px } .sent .tally { top: calc(env(safe-area-inset-top) + 50px) }
   .live { top: 122px; padding: 8px 16px; border-radius: 20px } .live h2 { display: none } .two { grid-template-columns: auto auto; gap: 18px } .two strong { font-size: 25px } .two span { font-size: 12.5px } .live .btn { grid-row: 1; font-size: 14px; padding: 0 12px; min-height: 44px } .guest { top: calc(env(safe-area-inset-top) + 252px); bottom: 6px; height: auto; gap: 4px } .guest .phone { --ar: .66 } .hint { font-size: 15px; height: 26px }
   .tally strong { font-size: 78px } .sheet { padding: 12cqw 6cqw 4cqw } .lock .big { top: 20cqw } .lock .day { top: 15cqw } .note { top: 52cqw }
-  #list .say { gap: 8px } #list .say > .lead, #list label { display: none } #list .write { gap: 9px; padding: 14px } .days { gap: 5px } .days button { height: 44px; font-size: 13px } #lh, select { min-height: 48px; font-size: 16px } #list .btn { min-height: 48px }
+  #list .say { gap: 8px } #list .say > .lead, #list label { display: none } #list .write { gap: 9px; padding: 14px 12px } .days { gap: 3px } .days button { height: 44px; font-size: 13px } #lh, select { min-height: 48px; font-size: 16px } #list .btn { min-height: 48px }
   #claim { overflow-y: auto } #claim .show { display: none } .bars div { grid-template-columns: 76px 1fr; gap: 12px } .bars span { left: 14px; font-size: 15px } #drops div { padding: 12px 16px } #drops b { font-size: 16px }
 }
 </style>
@@ -267,7 +267,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 
 <section id="pick" aria-label="Pick a place">
   <h1>Who are you visiting?</h1>
-  <input id="q" type="search" placeholder="Restaurant or bar name" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Restaurant or bar name">
+  <input id="q" type="search" placeholder="Restaurant, bar or town" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Restaurant, bar or town">
   <div id="results"></div>
 </section>
 
@@ -396,9 +396,9 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   </div>
 </div>
 
-<script src="places.js?v=8d5ca2b9a3"></script>
-<script src="city.js?v=8d5ca2b9a3"></script>
-<script src="qrcode.js?v=8d5ca2b9a3"></script>
+<script src="places.js?v=a14fe66089"></script>
+<script src="city.js?v=a14fe66089"></script>
+<script src="qrcode.js?v=a14fe66089"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -471,7 +471,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
 
   // ---------- picking a place ----------
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\bthe\b/g, ' ').replace(/\s+/g, ' ').trim();
-  const index = PLACES.map((p) => [p, norm(p.n)]);
+  const index = PLACES.map((p) => [p, norm(p.n), norm(`${p.n} ${p.a} ${CITIES[p.c]}`).split(' ')]);
   const row = (p) => `<button class="place" data-id="${esc(p.id)}"><b>${esc(p.n)}</b><span>${esc([p.a, CITIES[p.c]].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '))}</span></button>`;
   function draw() {
     const t = norm($('q').value), tight = t.replace(/ /g, '');
@@ -479,8 +479,8 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
       const town = PLACES.filter((p) => p.c === 'nashville').sort((a, b) => a.n.localeCompare(b.n));
       $('results').innerHTML = `<h2>Nashville</h2>${town.map(row).join('')}`;
     } else {
-      const hits = index.filter(([, n]) => n.replace(/ /g, '').includes(tight) || t.split(' ').every((w) => n.split(' ').some((x) => x.startsWith(w))))
-        .sort((a, b) => b[1].startsWith(t) - a[1].startsWith(t) || (b[0].c === 'nashville') - (a[0].c === 'nashville') || a[1].localeCompare(b[1])).slice(0, 40);
+      const hits = index.filter(([, n, all]) => n.replace(/ /g, '').includes(tight) || t.split(' ').every((w) => all.some((x) => x.startsWith(w))))
+        .sort((a, b) => b[1].startsWith(t) - a[1].startsWith(t) || b[1].includes(t) - a[1].includes(t) || (b[0].c === 'nashville') - (a[0].c === 'nashville') || a[1].localeCompare(b[1])).slice(0, 40);
       $('results').innerHTML = hits.map(([p]) => row(p)).join('') + `<button class="place own" data-own><b>${esc($('q').value.trim())}</b><span>Not on Bopsy yet? Show it with this name</span></button>`;
     }
     $('results').scrollTop = 0;
@@ -544,7 +544,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   // The first idea comes from their own deals ("Half off wings").
   const FOODS = ['wings', 'sliders', 'tacos', 'pizza', 'oysters', 'nachos', 'flatbreads', 'burgers', 'sushi rolls', 'fries', 'pretzels', 'queso'];
   let IDEAS = [];
-  function ideas() { const t = place.w.flatMap((w) => [w.h, ...(w.i ?? [])]).concat(place.h, place.i).join(' ').toLowerCase(); const f = FOODS.find((x) => t.includes(x.replace(/^sushi /, '').replace(/s$/, ''))); IDEAS = [f ? `Half off ${f}` : 'Half off appetizers', 'Free dessert with any entree']; }
+  function ideas() { const t = place.w.flatMap((w) => [w.h, ...(w.i ?? [])]).concat(place.h, place.i).join(' ').toLowerCase(); const f = FOODS.find((x) => t.includes(x.replace(/^sushi /, '').replace(/s$/, ''))); IDEAS = [f ? `Half off ${f}` : 'Half off appetizers', 'Free dessert with entree']; }
   // Food that only sounds like a drink ("beer battered fish", "vodka sauce") is taken out before looking for drinks.
   const DISH = /\b(beer|wine|bourbon|whiske?y|rum|tequila|vodka|ale|cider|champagne)[- ](batter(ed)?|braised|sauce|glazed?|cake|cheese|brined|marinated|mustard|vinegar|vinaigrette|bbq|can chicken)\b|\broot beers?\b|\bginger ales?\b|\bshot glass(es)?\b|\b(soft|fountain) drinks?\b/gi;
   const DRUNK = /\b(beers?|wines?|cocktails?|margs?|margaritas?|martinis?|shots?|shooters?|drinks?|drafts?|draughts?|pints?|liquors?|vodka|tequila|mezcal|whiske?y|bourbon|scotch|rum|gin|sangria|mimosas?|bellinis?|champagne|prosecco|ros[eé]|seltzers?|ales?|ipas?|lagers?|stouts?|ciders?|booze|alcohol|wells?|daiquiris?|mules?|mojitos?|palomas?|spritz(es)?|old fashioneds?|bloody mary'?s?|sake|soju|pbr|bud light|budweiser|coors|miller lite|michelob|modelo|corona|white claw|truly|high noon|domestics?|tall ?boys?|buckets? of)\b/i;
@@ -564,6 +564,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   $('ideas').onclick = (e) => { const b = e.target.closest('button'); if (b) { $('deal').value = b.textContent; $('oops').hidden = true; chips(); } };
   $('hours').onclick = (e) => { const b = e.target.closest('button'); if (b) { hours = +b.dataset.h; chips(); } };
   $('deal').oninput = () => { $('oops').hidden = true; chips(); }; $('deal').onkeydown = (e) => { if (e.key === 'Enter') $('deal').blur(); };
+  $('drop').addEventListener('click', (e) => { if (e.target !== $('deal')) $('deal').blur(); });
   const sound = (() => { const a = {}; return (f) => { try { (a[f] ??= new Audio(f)).currentTime = 0; a[f].play().catch(() => 0); } catch {} }; })();
   function unsend() { timers.forEach(clearTimeout); timers = []; $('drop').classList.remove('sent', 'landed'); document.querySelector('.guest .phone').classList.remove('buzz'); City.reset(); passAt = 0; step = 'lock'; }
   $('again').onclick = unsend;
@@ -632,34 +633,36 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   $('lh').oninput = () => { L[li].h = $('lh').value.trim(); preview(); }; $('ls').onchange = () => { L[li].s = +$('ls').value; preview(); }; $('le').onchange = () => { const v = $('le').value; L[li].x = v === 'x' ? 1 : 0; if (v !== 'x') L[li].e = +v; preview(); };
   $('save').onclick = () => {
     const w = L[li], long = (w.e <= w.s ? w.e + 1440 : w.e) - w.s; $('lh').blur();
-    $('save').textContent = !w.h ? 'Write the deal first' : !w.d.length ? 'Pick at least one day' : !w.x && (w.e === w.s || long > 960) ? 'Check your times' : 'Saved';
+    $('save').textContent = !w.h ? 'Write the deal first' : !w.d.length ? 'Pick at least one day' : !w.x && (w.e === w.s || long > 1200) ? 'Check your times' : 'Saved';
   };
 
   // ---------- passes ----------
   const code = $('code');
   function tiles() { const v = code.value; document.querySelectorAll('.tiles i').forEach((e, i) => { e.textContent = v[i] ?? ''; e.classList.toggle('next', i === v.length); }); }
-  function resetCheck() { code.value = ''; $('check').className = 'tab' + (tab === 'check' ? ' up' : ''); $('ckTitle').textContent = 'Check a pass'; $('ckLead').textContent = "Type the 4 letters on the guest's phone."; $('fillcode').textContent = passAt ? `Use the guest's code, ${CODE}` : 'Send a Drop to get one'; checked = false; tiles(); }
+  const fresh = () => passAt && Date.now() - passAt <= 6e5;
+  function resetCheck() { code.value = ''; $('check').className = 'tab' + (tab === 'check' ? ' up' : ''); $('ckTitle').textContent = 'Check a pass'; $('ckLead').textContent = "Type the 4 letters on the guest's phone."; $('fillcode').textContent = fresh() ? `Use the guest's code, ${CODE}` : 'Send a Drop to get one'; checked = false; tiles(); }
   function verdict() {
     if (code.value.length < 4) { $('check').classList.remove('ok', 'no'); return; }
     const real = code.value === CODE && !!passAt, old = real && Date.now() - passAt > 6e5, ok = real && !checked && !old; $('check').classList.toggle('ok', ok); $('check').classList.toggle('no', !ok);
     $('ckTitle').textContent = ok ? "It's real" : old ? 'Ran out' : real ? 'Already checked' : 'Not a real pass'; $('ckLead').textContent = ok ? `Give them: ${mySends[0]?.t ?? ''}` : old ? 'Passes last 10 minutes.' : real ? 'Someone already showed this one.' : 'Look again at the 4 letters.';
-    if (real) checked = true; if (ok) $('fillcode').textContent = 'See your numbers'; code.blur(); if (ok) sound('buzz.mp3');
+    if (old) $('fillcode').textContent = 'Send a new Drop'; if (real) checked = true; if (ok) $('fillcode').textContent = 'See your numbers'; code.blur(); if (ok) sound('buzz.mp3');
   }
   code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); tiles(); verdict(); };
-  $('fillcode').onclick = () => { if (!passAt) return show('drop'); if ($('check').classList.contains('ok')) return show('nums'); code.value = CODE; tiles(); verdict(); };
+  $('fillcode').onclick = () => { if (!fresh() && !$('check').classList.contains('ok')) { if (passAt) unsend(); return show('drop'); } if ($('check').classList.contains('ok')) return show('nums'); code.value = CODE; tiles(); verdict(); };
 
   // ---------- numbers ----------
   $('bars').innerHTML = [[142, 'looked at your place'], [59, 'headed your way'], [31, 'used your deal']].map(([n, t]) => `<div><strong>${n}</strong><p><i data-w="${n / 1.42}%"></i><span>${t}</span></p></div>`).join('');
   function drawDrops() { $('drops').innerHTML = [...mySends.map((s) => ({ ...s, now: 1 })), { t: 'Half off any appetizer', came: 24 }].slice(0, 2).map((s) => `<div class="${s.now ? 'new' : ''}"><b>${esc(s.t)}<small>${s.now ? 'Just now, buzzed 1,240 phones' : 'Last week, buzzed 980 phones'}</small></b><p><strong>${s.came}</strong>came in</p></div>`).join(''); }
 
   // ---------- moving around ----------
-  document.querySelectorAll('.home').forEach((b) => { b.setAttribute('aria-label', 'Start over'); b.onclick = () => { if (!$('dash').hidden) { $('dash').hidden = true; City.stop(); go(0, true); } else { $('pick').hidden = false; $('q').value = ''; draw(); } }; });
+  document.querySelectorAll('.home').forEach((b) => { b.setAttribute('aria-label', 'Start over'); b.onclick = () => { if (!$('dash').hidden) { $('dash').hidden = true; City.stop(); go(0, true); } else pick(); }; });
+  function pick() { $('pick').hidden = false; $('q').value = ''; draw(); }
   $('dots').innerHTML = slides.map((s, i) => `<button aria-label="${s.getAttribute('aria-label')}" data-i="${i}"><i></i></button>`).join('');
-  function mark(i) { at = i; [...$('dots').children].forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); $('prev').disabled = i === 0; $('next').disabled = i === slides.length - 1; }
+  function mark(i) { at = i; [...$('dots').children].forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); $('next').disabled = i === slides.length - 1; }
   function go(i, jump) { if (i >= slides.length) return dash(); i = Math.max(0, i); deck.scrollTo({ left: i * deck.clientWidth, behavior: jump ? 'instant' : 'smooth' }); mark(i); }
   let settle; deck.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(() => { const i = Math.round(deck.scrollLeft / deck.clientWidth); if (i !== at) mark(i); }, 90); });
   $('dots').onclick = (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
-  $('prev').onclick = () => go(at - 1); $('next').onclick = () => go(at + 1);
+  $('prev').onclick = () => (at ? go(at - 1) : pick()); $('next').onclick = () => go(at + 1);
   addEventListener('keydown', (e) => { if (e.target.matches('input') || !$('pick').hidden || !$('dash').hidden) return; if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); });
   addEventListener('resize', () => go(Math.min(at, slides.length - 1), true));
 
@@ -668,7 +671,7 @@ h1 { font: 400 clamp(46px, min(8.2vw, 14.5vh), 128px)/1 var(--shout); text-trans
   chips(); draw(); tick();
   // #place-id opens that place; #place-id--drop (or list, check, nums, claim) opens its dashboard there. Handy for checking.
   Promise.all(['10px Anton', '700 10px Sora'].map((f) => document.fonts.load(f))).catch(() => 0).then(() => { const [id, t] = decodeURIComponent(location.hash.slice(1)).split('--'); const p = PLACES.find((x) => x.id === id); if (p) { open(p); if (t) dash(t); } });
-  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=8d5ca2b9a3').catch(() => 0);
+  if ('serviceWorker' in navigator && /(^|\.)bopsyapp\.com$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js?v=a14fe66089').catch(() => 0);
 }
 </script>
 </body>
