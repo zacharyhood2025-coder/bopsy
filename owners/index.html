@@ -119,10 +119,9 @@
   .sect > h2 .lit { color: var(--red); text-shadow: var(--glow-red); }
   .sect > p.sub { color: var(--muted); margin-top: 8px; font-size: 15px; }
   .steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
-  .steps li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; padding: 16px; border-radius: 20px; border: 1px solid var(--line);
+  .steps li { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; padding: 16px; border-radius: 20px; border: 1px solid var(--line);
     background: linear-gradient(160deg, #241A18, var(--raised) 60%); position: relative; overflow: hidden; }
   .steps li::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,90,78,.5), transparent); }
-  .steps .num { font: 400 48px/.9 var(--shout); color: var(--red); text-shadow: var(--glow-red), 0 0 26px rgba(255,90,78,.4); text-align: center; }
   .steps b { display: block; font-size: 17px; line-height: 1.3; }
   .steps span { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
   .steps .mini { display: inline-flex; gap: 4px; margin-top: 10px; font: 400 22px/1 var(--shout); letter-spacing: 4px; color: var(--gold-light);
@@ -182,12 +181,11 @@
   .meter .bar { height: 8px; border-radius: 8px; background: var(--raised2); overflow: hidden; margin-top: 12px; }
   .meter .fill { height: 100%; background: linear-gradient(90deg, #B8352C, var(--red)); box-shadow: 0 0 10px var(--red); border-radius: 8px; }
   .card .until { color: var(--gold-light); font-size: 14px; margin-top: 8px; }
-  .card .actions { margin-top: 14px; }
+  .card .actions { margin-top: 14px; } .actions .btn { padding: 0 8px; white-space: nowrap; }
   .empty { padding: 20px; border-radius: 20px; border: 1.5px dashed var(--line); color: var(--muted); }
   .empty b { color: var(--text); display: block; font-size: 17px; margin-bottom: 4px; }
   .how { margin-top: 26px; display: grid; gap: 8px; }
-  .how div { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; font-size: 14px; color: var(--muted); }
-  .how div i { font: 400 26px/1 var(--shout); font-style: normal; color: var(--red); text-shadow: var(--glow-red); text-align: center; }
+  .how div { font-size: 14px; color: var(--muted); }
   .how div b { color: var(--text); font-weight: 600; }
   .past { background: var(--raised); border: 1px solid var(--line); border-radius: 20px; padding: 2px 16px; }
 
@@ -332,12 +330,17 @@
   @keyframes r { to { transform: rotate(360deg); } }
   .loading { padding: 48px 0; display: flex; justify-content: center; color: var(--red); }
   .loading .spin { border-color: var(--raised2); border-top-color: var(--red); }
+  .foot-note a, .inote a, .mailto { padding: 14px 0; }
+  /* Unsaved listing changes: Save stays in reach above the tabs. */
+  #f-list.dirty .savebar { position: sticky; z-index: 5; bottom: calc(var(--bottom) + var(--bar)); margin: 0 -20px; padding: 2px 20px 12px; background: rgba(20,14,13,.96); border-top: 1px solid var(--line); }
+  .taglist { margin-top: 0; border: 1px solid var(--line); }
   .links { margin-top: 28px; display: grid; gap: 10px; }
 
   /* Your listing */
-  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 0 -8px; }
   .days .chip { padding: 0; min-height: 44px; border-radius: 12px; font-size: 14px; }
   .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .times label { min-width: 0; }
   .times label span { display: block; font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; color: var(--muted); }
   input[type=time] { color-scheme: dark; width: 100%; min-height: 54px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line);
     background: rgba(31,23,21,.85); font-size: 17px; -webkit-appearance: none; appearance: none; outline: none; }
@@ -353,9 +356,9 @@
   button.irow, details.iplan summary { width: 100%; text-align: left; touch-action: manipulation; } button.irow:active, details.iplan summary:active { background: var(--raised2); }
   .irow .two { flex: 1; min-width: 0; padding: 11px 0; } .irow .two b { display: block; font-size: 17px; font-weight: 400; } .irow .two span { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 1px; }
   .irow .go { flex: none; width: 8px; height: 14px; color: var(--muted); } .irow .tick { flex: none; width: 18px; height: 18px; color: var(--red); visibility: hidden; } .irow[aria-checked=true] .tick { visibility: visible; }
-  .itext .eye { flex: none; min-width: 44px; } .irow .iv { color: var(--muted); font-size: 16px; text-align: right; overflow-wrap: anywhere; min-width: 0; max-width: 62%; }
+  .itext .eye { flex: none; min-width: 44px; } .irow .iv { color: var(--muted); font-size: 16px; text-align: right; overflow-wrap: anywhere; min-width: 0; max-width: 62%; margin-left: auto; }
   .lsign { margin: 26px 18px 0; } .lsign + .big-t { margin-top: 8px; }
-  .hid { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  input[type].hid { position: absolute; top: 0; left: 0; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
   .hbtns { display: flex; align-items: center; gap: 8px; } .acct { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); color: var(--gold); touch-action: manipulation; } .acct svg { width: 24px; height: 24px; } .acct:active { background: var(--raised2); }
   .okmark { margin: 9vh auto 0; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; color: var(--red-light); border: 3px solid var(--red); box-shadow: 0 0 34px rgba(255,90,78,.38); } .okmark svg { width: 48px; height: 48px; }
   .irow.switch .two { flex: 1; } #ac .btn { margin-top: 14px; }
@@ -550,7 +553,7 @@
   .lp-grid { display: grid; gap: 12px; }
 
   /* Signed-out: what people see (examples) */
-  .examples { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 18px -20px 0; padding: 2px 20px 8px; scroll-snap-type: x mandatory; }
+  .examples { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 18px -20px 0; padding: 2px 20px 8px; scroll-snap-type: x mandatory; scroll-padding: 0 20px; }
   .examples::-webkit-scrollbar { display: none; }
   .examples > figure { flex: none; width: min(76vw, 280px); margin: 0; scroll-snap-align: start; }
   .examples figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
@@ -563,8 +566,7 @@
     main { padding-top: calc(var(--top) + 48px); }
     .hero { padding-top: 0; }
     .steps { grid-template-columns: repeat(3, 1fr); }
-    .steps li { grid-template-columns: 1fr; }
-    .steps .num { text-align: left; }
+    .examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: visible; margin: 18px 0 0; padding: 0; } .examples > figure { width: auto; min-width: 0; } .swipe { display: none; }
     .plans { grid-template-columns: 1fr 1fr; }
     .lp-grid, .pv-pair { grid-template-columns: 1fr 1fr; align-items: start; }
     /* Drops use the whole iPad: the city goes wide, words on its left, the button under the place. */
@@ -749,7 +751,7 @@
     const offers = [
       { id: 'd1', title: 'Free chips and queso with any entree', terms: 'Dine in. One per table.', starts_at: new Date(now - 2 * 3600e3).toISOString(),
         ends_at: new Date(now + 5 * DAY).toISOString(), daily_cap: 25, total_cap: null, active: true, event_id: 'demo-week', used_today: 9, used_total: 31 },
-      { id: 'd2', title: 'Half off any appetizer, Sunday only', terms: 'Dine in.', starts_at: new Date(now + 3 * DAY).toISOString(),
+      { id: 'd2', title: 'Half off any appetizer', terms: 'Dine in.', starts_at: new Date(now + 3 * DAY).toISOString(),
         ends_at: new Date(now + 3 * DAY + 8 * 3600e3).toISOString(), daily_cap: 15, total_cap: 15, active: true, event_id: null, used_today: 0, used_total: 0 },
     ];
     const wait = (x) => new Promise((r) => setTimeout(() => r(x), 250));
@@ -859,6 +861,7 @@
   function renderSignIn(step, email, err) {
     document.body.classList.add('out'); $tabs.hidden = true;
     if (step !== 'email' || err) return renderLogin({ email, err });
+    notOver(); window.scrollTo({ top: 0, behavior: 'instant' });
     $app.innerHTML = `
       <section class="hero">
         <p class="kicker">bopsy for restaurants</p>
@@ -873,16 +876,16 @@
 
       <section class="sect" aria-labelledby="h-how">
         <h2 id="h-how">How it <span class="lit">works</span></h2>
-        <ol class="steps">
-          <li><span class="num">1</span><div><b>Claim your place</b><span>A quick check that you work there, through your place's own website email or phone. Then your listing is yours to run, and your word beats ours.</span></div></li>
-          <li><span class="num">2</span><div><b>Post a food offer</b><span>Like "Free queso with any entree". Takes under a minute. It puts a ticket on your map pin and a card on your page.</span></div></li>
-          <li><span class="num">3</span><div><b>Watch people use it</b><span>Guests show a moving pass with a 4-letter code. Staff just look, or check it here.</span><span class="mini" aria-hidden="true">K7QM</span></div></li>
-        </ol>
+        <ul class="steps">
+          <li><div><b>Claim your place</b><span>A quick check that you work there, through your place's own website email or phone. Then you decide what your page says.</span></div></li>
+          <li><div><b>Post a food offer</b><span>Like "Free queso with any entree". Takes under a minute. It puts a ticket on your map pin and a card on your page.</span></div></li>
+          <li><div><b>Watch people use it</b><span>Guests show a moving pass with a 4-letter code. Staff just look, or check it here.</span><span class="mini" aria-hidden="true">K7QM</span></div></li>
+        </ul>
       </section>
 
       <section class="sect" aria-labelledby="h-see">
         <h2 id="h-see">What people <span class="lit">see</span></h2>
-        <p class="sub">Examples, so you know what you're getting. Swipe.</p>
+        <p class="sub">Examples, so you know what you're getting.<span class="swipe"> Swipe.</span></p>
         <div class="examples">
           <figure><span class="ex-tag">Example</span>${billCard({ name: 'Jasper\'s', deal: 'Free chips & queso', time: 'Till 6pm', hood: 'Midtown · 0.8 mi' })}
             <figcaption><b>Your happy hour on Spots.</b> The big card people swipe through.</figcaption></figure>
@@ -900,7 +903,7 @@
             <div class="ph"><b>Free</b><em>Always</em></div>
             <ul>
               <li><div><b>Your listing.</b> <span>People find you when they're picking a spot.</span></div></li>
-              <li><div><b>Claiming it.</b> <span>Your word replaces ours.</span></div></li>
+              <li><div><b>Claiming it.</b> <span>You decide what your page says.</span></div></li>
               <li><div><b>Fixing hours and deals.</b> <span>Nobody shows up for a deal that ended.</span></div></li>
               <li><div><b>Photos.</b> <span>People scroll fast. A real photo of your place is what makes them stop. Upload one and it's up after a quick check.</span></div></li>
               <li><div><b>Food offers.</b> <span>A reason to pick you tonight.</span></div></li>
@@ -939,7 +942,7 @@
   }
   function renderLogin(c) {
     c = { step: 'in', email: localStorage.getItem('bopsy-owner-email') || '', ...c };
-    document.body.classList.add('out'); $tabs.hidden = true; if (sheetEl) closeSheet();
+    document.body.classList.add('out'); $tabs.hidden = true; if (sheetEl) closeSheet(true); setDirty(false);
     const go = (x) => renderLogin({ step: c.step, email: document.getElementById('l-email')?.value.trim().toLowerCase() ?? c.email, reset: c.reset, ...x });
     const mailRow = (more) => `<label class="irow itext"><span class="il">Email</span><input type="email" id="l-email" name="email" inputmode="email" autocomplete="${more}" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@yourplace.com" enterkeyhint="${c.step === 'in' ? 'next' : 'send'}" value="${esc(c.email || '')}" required></label>`;
     const err = `<p class="err claim-err" id="err" role="alert">${esc(c.err || '')}</p>`;
@@ -1038,7 +1041,7 @@
         S.hasPw = true; toast('Password saved'); out();
       };
     }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); over();
   }
   async function sendCode(email, reset) {
     if (DEMO) return;
@@ -1052,6 +1055,7 @@
   const loadListings = () => (window.BOPSY_LISTINGS ? Promise.resolve() : new Promise((ok) => { const s = document.createElement('script'); s.src = 'listings.js'; s.onload = s.onerror = ok; document.head.append(s); }));
   const daysLine = (d) => { d = d.slice().sort(); const run = d.length > 2 && d.every((x, i) => !i || x === d[i - 1] + 1);
     return d.length === 7 ? 'Every day' : run ? `${DAY_NAMES[d[0]]} to ${DAY_NAMES[d[d.length - 1]]}` : d.map((x) => (d.length > 2 ? DAY_NAMES[x].slice(0, 3) : DAY_NAMES[x])).join(', '); };
+  const bindOpen = () => { document.getElementById('r-in').onclick = () => { history.replaceState(null, '', location.pathname + (DEMO ? '?demo' : '') + '#listing'); DEMO ? start(S.email || 'you@yourplace.com') : boot(true); }; };
   async function renderRight(token) {
     document.body.classList.add('out'); $tabs.hidden = true;
     $app.innerHTML = '<div class="loading"><div class="spin"></div></div>';
@@ -1061,11 +1065,11 @@
     const L = window.BOPSY_LISTINGS || {}, done = new Set();
     list = list.map((r) => ({ id: r.venue_id, d: r.data || L[r.venue_id] })).filter((r) => r.d && (r.d.windows || []).length);
     if (!list.length) { $app.innerHTML = `${bigNav('Still right?')}<h1 class="big-t">Nothing to check</h1><p class="big-s">This link is old, or your place has no happy hour on Bopsy yet.</p><button class="btn huge inext" id="r-in">Open my page</button>`;
-      document.getElementById('r-in').onclick = () => { location.href = location.pathname + '#listing'; }; return; }
+      bindOpen(); return; }
     const draw = () => {
       const r = list.find((x) => !done.has(x.id));
       if (!r) { $app.innerHTML = `${bigNav('Still right?')}<div class="okmark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25l8 8 16-18"/></svg></div>
-          <h1 class="big-t" style="text-align:center">All set, thanks</h1><p class="big-s" style="text-align:center">We'll check again in about a month.</p>`; return; }
+          <h1 class="big-t" style="text-align:center">All set, thanks</h1><p class="big-s" style="text-align:center">We'll check again in about a month.</p><button class="btn quiet inext" id="r-in">Open my page</button>`; bindOpen(); return; }
       const wins = r.d.windows, main = (r.d.items || []).filter(Boolean);
       $app.innerHTML = `${bigNav(list.length > 1 ? `${done.size + 1} of ${list.length}` : 'Still right?')}<h1 class="big-t">${esc(placeName(r.id))}</h1>
         <p class="big-s">This is what Bopsy shows people. Is it still right?</p>
@@ -1093,7 +1097,7 @@
     document.getElementById('s-go').onclick = async (e) => {
       const b = e.currentTarget; busy(b, true);
       try { if (!(await api.mailStop(token, kind))) throw new Error('This link is old. Sign in and turn them off in Account.');
-        $app.innerHTML = `${bigNav('Emails')}<h1 class="big-t">Stopped</h1><p class="big-s">No more ${what} emails.</p>`; }
+        $app.innerHTML = `${bigNav('Emails')}<h1 class="big-t">Stopped</h1><p class="big-s">No more ${what} emails.</p><button class="btn quiet inext" id="r-in">Open my page</button>`; bindOpen(); }
       catch (x) { busy(b, false); document.getElementById('err').textContent = x.message; }
     };
   }
@@ -1125,8 +1129,8 @@
       const el = document.getElementById(id);
       el.onchange = async () => { el.disabled = true; try { await api.mailMine({ [k]: el.checked }); } catch (e) { el.checked = !el.checked; toast(e.message); } el.disabled = false; };
     }
-    document.getElementById('ac-pw').onclick = () => { closeSheet(); renderLogin({ step: 'pw', email: S.email, change: true }); };
-    document.getElementById('ac-out').onclick = () => { closeSheet(); signOut(); };
+    document.getElementById('ac-pw').onclick = () => { if (!leaveOk()) return; setDirty(false); closeSheet(true); renderLogin({ step: 'pw', email: S.email, change: true }); };
+    document.getElementById('ac-out').onclick = () => { if (!leaveOk()) return; setDirty(false); closeSheet(true); signOut(); };
     box.querySelectorAll('[data-off]').forEach((b) => (b.onclick = async () => {
       if (!confirm(`Remove ${b.dataset.off}? They can't open this place any more.`)) return;
       b.disabled = true;
@@ -1159,7 +1163,7 @@
     if (!S.venues.length) {
       $app.innerHTML = `<h1 class="sign small">bopsy for owners</h1>
         <p style="margin-top:24px">You're signed in as <b>${esc(email)}</b>, but no place is linked to this email yet.</p>
-        <p class="muted" style="margin-top:10px">Write to <a href="mailto:${SUPPORT}">${SUPPORT}</a> with your place's name and we'll link it.</p>
+        <p class="muted" style="margin-top:10px">Write to <a class="mailto" href="mailto:${SUPPORT}">${SUPPORT}</a> with your place's name and we'll link it.</p>
         <button class="btn quiet" style="margin-top:24px" id="out">Sign out</button>`;
       document.getElementById('out').onclick = signOut; return;
     }
@@ -1173,14 +1177,15 @@
     show(location.hash.replace('#', '') || 'offers');
   }
   function fatal(msg) {
-    $app.innerHTML = `<h1 class="sign small">bopsy for owners</h1><p class="err" style="margin-top:24px">${esc(msg)}</p>
-      <button class="btn quiet" style="margin-top:20px" id="retry">Try again</button>`;
+    $app.innerHTML = `${S.venue ? header() : '<h1 class="sign small">bopsy for owners</h1>'}<p class="err" role="alert" style="margin-top:24px">${esc(msg)}</p>
+      <button class="btn" style="margin-top:20px" id="retry">Try again</button>`;
+    if (S.venue) bindHeader();
     document.getElementById('retry').onclick = () => (DEMO ? start(S.email) : boot());
   }
   async function signOut() {
     if (sb) await sb.auth.signOut();
     localStorage.removeItem('bopsy-owner-venue');
-    location.hash = ''; renderLogin({});
+    S.venue = null; history.replaceState(null, '', location.pathname + location.search); renderLogin({});
   }
 
   function header() {
@@ -1192,6 +1197,7 @@
       <p class="place">${esc(DEMO ? 'Your restaurant' : placeName(S.venue))}</p>
       ${DEMO ? '<p class="demo-note">Demo with sample numbers. Nothing here is real.</p>' : ''}`;
   }
+  const TICK = '<svg class="tick" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9.5 4 4 8-9"/></svg>';
   function bindHeader() {
     const a = document.getElementById('acct'); if (a) a.onclick = openAccount;
     const p = document.getElementById('pick');
@@ -1199,25 +1205,50 @@
     p.onclick = () => {
       openSheet(`<div class="head"><span></span><button id="x">Done</button></div>
         <h2 class="sheet-title">Your <span class="lit">places</span></h2>
-        <div class="chips" style="flex-direction:column">${S.venues.map((v) => `<button class="chip" style="text-align:left;min-height:54px" aria-pressed="${v.venue_id === S.venue}" data-v="${esc(v.venue_id)}">${esc(placeName(v.venue_id))}</button>`).join('')}</div>`);
+        <div class="ilist" role="radiogroup" aria-label="Your places">${S.venues.map((v) => `<button type="button" class="irow" role="radio" aria-checked="${v.venue_id === S.venue}" data-v="${esc(v.venue_id)}"><span class="two"><b>${esc(placeName(v.venue_id))}</b></span>${TICK}</button>`).join('')}</div>`);
       document.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => {
+        if (!leaveOk()) return;
         S.venue = b.dataset.v; localStorage.setItem('bopsy-owner-venue', S.venue); S.offers = S.stats = null; closeSheet(); show(S.tab);
       }));
       document.getElementById('x').onclick = closeSheet;
     };
   }
 
-  function show(tab) {
+  // Unsaved listing changes: ask before anything throws them away.
+  const stay = (e) => e.preventDefault();
+  function setDirty(on) { S.dirty = on; (on ? addEventListener : removeEventListener)('beforeunload', stay); }
+  const leaveOk = () => !S.dirty || confirm('Leave without saving your changes?');
+  // The phone's own Back: closes what's open, steps back in claim and sign-in, then goes to the last tab.
+  // One extra history entry ({ over: 1 }) stands for whatever is open; closing it on the page takes the entry away.
+  let skipPop = false;
+  const over = () => { if (!history.state?.over) history.pushState({ over: 1 }, ''); };
+  const notOver = () => { if (history.state?.over) { skipPop = true; history.back(); } };
+  addEventListener('popstate', () => {
+    if (skipPop) { skipPop = false; return; }
+    if (sheetHeld) { over(); return; }
+    if (momentEnd) momentEnd();
+    if (sheetEl) { closeSheet(); return; }
+    if (document.body.classList.contains('out')) {
+      const b = document.getElementById('c-back'), to = b && b.style.visibility !== 'hidden' ? b : document.getElementById('c-home');
+      if (to) to.click(); return;
+    }
+    const tab = location.hash.slice(1) || 'offers';
+    if ($tabs.hidden || tab === S.tab) return;
+    if (leaveOk()) show(tab, true); else history.pushState(null, '', '#' + S.tab);
+  });
+
+  function show(tab, back) {
     if (tab === 'admin') { location.replace('../admin/'); return; }
     $tabs.hidden = false;
     if (!['offers', 'check', 'numbers', 'listing'].includes(tab)) tab = 'offers';
     stopDrops();
-    S.tab = tab; history.replaceState(null, '', '#' + tab);
+    const moved = !back && location.hash && S.turn && !history.state?.over && location.hash !== '#' + tab;
+    S.tab = tab; S.turn = (S.turn || 0) + 1; setDirty(false); history[moved ? 'pushState' : 'replaceState'](null, '', '#' + tab);
     $tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     window.scrollTo(0, 0);
     ({ offers: viewOffers, check: viewCheck, numbers: viewNumbers, listing: viewListing })[tab]();
   }
-  $tabs.querySelectorAll('button').forEach((b) => (b.onclick = () => show(b.dataset.tab)));
+  $tabs.querySelectorAll('button').forEach((b) => (b.onclick = () => { if (leaveOk()) show(b.dataset.tab); }));
 
   // ---------- Offers
   function status(o) {
@@ -1228,11 +1259,13 @@
     return { key: 'on', text: 'On now in the app' };
   }
   async function viewOffers() {
+    if (S.tab !== 'offers') return;
+    const turn = S.turn;
     $app.innerHTML = header() + '<div class="loading"><div class="spin"></div></div>'; bindHeader();
     let drops = null;
     try { [S.offers, S.events, drops] = await Promise.all([api.offers(S.venue), EVENTS_ON ? api.events(S.venue) : Promise.resolve([]), api.dropStats(S.venue).catch(() => null)]); }
-    catch (e) { return fatal(e.message); }
-    if (S.tab !== 'offers') return;
+    catch (e) { return S.turn === turn ? fatal(e.message) : undefined; }
+    if (S.turn !== turn) return;
     // A Drop is an offer on the server too (owner_offers lists it, unflagged). Those show under the Drops card,
     // so leave out any offer whose title and end match a Drop. They don't count toward the 3 at once.
     if (Array.isArray(drops)) { D.stats = drops; D.venue = S.venue; }
@@ -1258,9 +1291,9 @@
         <div class="empty"><b>No offers running yet</b>Here's how one looks to people in the app:</div>
         <div style="margin-top:12px">${appCard({ title: 'Free queso with any entree', terms: 'Dine in. One per table.', when: 'Until 11:59pm' })}</div>
         <div class="how">
-          <div><i>1</i><span><b>You post it here.</b> It's on your place in the app right away.</span></div>
-          <div><i>2</i><span><b>A guest taps Use it now</b> when they order. They get a moving pass with 4 letters.</span></div>
-          <div><i>3</i><span><b>Your staff looks at the pass,</b> or types the letters on Check a pass.</span></div>
+          <div><span><b>You post it here.</b> It's on your place in the app right away.</span></div>
+          <div><span><b>A guest taps Use it now</b> when they order. They get a moving pass with 4 letters.</span></div>
+          <div><span><b>Your staff looks at the pass,</b> or types the letters on Check a pass.</span></div>
         </div>`}
       ${past.length ? `<h2 class="title" style="font-size:20px">ended</h2><div class="past">${past.slice(0, 8).map(pastRow).join('')}</div>` : ''}
     `;
@@ -1287,12 +1320,12 @@
       <span class="tag ${st.key === 'on' ? 'on' : ''}">${esc(st.text)}</span>
       <h3>${esc(o.title)}</h3>
       ${o.terms ? `<p class="terms">${esc(o.terms)}</p>` : ''}
-      <div class="meter">
+      ${o.used_today > 0 || o.used_total > 0 ? `<div class="meter">
         <div class="top2">${o.used_today > 0 ? `<span class="big">${o.used_today}<small>${cap ? `of ${cap} ` : ''}used today</small></span>`
-          : `<span class="tag ${st.key === 'on' ? 'on' : ''}">${st.key === 'on' ? 'Live now' : ''}</span>`}${o.used_total > 0 ? `<span class="all"><b>${o.used_total}</b>in all</span>` : ''}</div>
+          : '<span></span>'}${o.used_total > 0 ? `<span class="all"><b>${o.used_total}</b>in total</span>` : ''}</div>
         ${cap && o.used_today > 0 ? `<div class="bar"><div class="fill" style="width:${pct}%"></div></div>` : ''}
-      </div>
-      <p class="until">Until ${esc(when(new Date(o.ends_at)))}${o.total_cap ? `, ${o.total_cap} in all` : ''}</p>
+      </div>` : ''}
+      <p class="until">Until ${esc(when(new Date(o.ends_at)))}${o.total_cap ? `, ${o.total_cap} in total` : ''}</p>
       <div class="row actions">
         <button class="btn quiet slim" data-edit="${esc(o.id)}">Change</button>
         <button class="btn quiet slim" data-pause="${esc(o.id)}">${o.active ? 'Pause' : 'Turn on'}</button>
@@ -1480,7 +1513,7 @@
       <h2 class="title" style="font-size:20px">past drops</h2>
       <div class="past pastdrops">${past.map((x) => `<div class="stat"><div><div class="what">${esc(x.title)}</div>
         <div class="sub">${esc(dayWord(new Date(x.starts_at || x.starts)))} · Reached ${Number(x.sent || 0).toLocaleString()}</div></div>
-        ${x.used > 0 ? `<div class="n">${Number(x.used).toLocaleString()}<div class="sub" style="font-family:var(--body)">came in</div></div>` : ''}</div>`).join('')}</div>` : '');
+        ${x.used > 0 ? `<div class="n">${Number(x.used).toLocaleString()}<div class="sub" style="font-family:var(--body)">came in with it</div></div>` : ''}</div>`).join('')}</div>` : '');
     const go = document.getElementById('drop-new'); go.onclick = () => dropSheet(); if (had) go.focus({ preventScroll: true });
     placeCity();
     if (live) {
@@ -1655,7 +1688,7 @@
   function offerSheet(o) {
     const now = new Date(), ev = S.events[0];
     const f = {
-      title: o?.title || '', terms: o ? o.terms || '' : FINE[0],
+      title: o ? o.title : S.draft?.venue === S.venue ? S.draft.title : '', terms: o ? o.terms || '' : FINE[0],
       startNow: !o || new Date(o.starts_at) <= now, starts: o ? new Date(o.starts_at) : now,
       ends: o ? new Date(o.ends_at) : null, endPick: o ? 'pick' : 'week',
       dailyCap: o ? o.daily_cap : 25, totalCap: o?.total_cap || null, eventId: o ? o.event_id : (ev?.id || null),
@@ -1692,9 +1725,9 @@
 
         <div class="ilist">
           ${count('o-daily', 'How many a day', [10, 15, 25, 50, 100], f.dailyCap, 500)}
-          ${count('o-total', 'Most in all', [25, 50, 100, 250, 500], f.totalCap, 5000)}
+          ${count('o-total', 'Most in total', [25, 50, 100, 250, 500], f.totalCap, 5000)}
           ${ev ? `<label class="irow switch"><span class="il">Part of ${esc(ev.title)}</span><input type="checkbox" id="o-event" ${f.eventId ? 'checked' : ''}></label>` : ''}</div>
-        <p class="inote">When they run out for the day, the app says "All gone for today". It starts over at midnight Central. "Most in all" stops the offer after that many, whatever the day.${ev ? ` Offers in ${esc(ev.title)} show in its list.` : ''}</p>
+        <p class="inote">When they run out for the day, the app says "All gone for today". It starts over at midnight Central. "Most in total" stops the offer after that many, whatever the day.${ev ? ` Offers in ${esc(ev.title)} show in its list.` : ''}</p>
         </div><div>
         <p class="ihead">How it looks in the app</p>
         <div id="o-preview">${appCard({ title: '', terms: '', when: '' })}</div>
@@ -1710,6 +1743,7 @@
     const draw = () => {
       ['o-fine', 'o-start', 'o-end', 'o-daily', 'o-total'].forEach(say);
       $('o-count').textContent = $('o-title').value.length;
+      if (!o) S.draft = { venue: S.venue, title: $('o-title').value }; // kept if they cancel, until it's posted
       f.startNow = $('o-start').value === 'now'; f.endPick = $('o-end').value;
       const s = starts(), e = f.endPick === 'pick' ? ($('o-ends').value ? new Date($('o-ends').value) : null) : endOptions.find(([k]) => k === f.endPick)[2]();
       f.ends = e;
@@ -1755,6 +1789,7 @@
       try {
         await api.save(S.venue, { id: o?.id, title, terms: fineText('o').trim(), starts: from, ends: f.ends,
           dailyCap: isNaN(daily) ? null : daily, totalCap: isNaN(total) ? null : total, eventId: $('o-event')?.checked ? ev.id : null });
+        if (!o) S.draft = null;
         closeSheet(); toast(o ? 'Saved' : 'It\'s on Bopsy'); viewOffers();
       } catch (e) { busy(b, false); err.textContent = e.message; }
     };
@@ -1770,11 +1805,12 @@
     sheetEl.innerHTML = `<div class="scroll"><div class="in">${html}</div></div>`;
     const foot = sheetEl.querySelector('.foot'); if (foot) sheetEl.appendChild(foot);
     const h = sheetEl.querySelector('h2'); if (h) { h.id = h.id || 'sheet-h'; sheetEl.setAttribute('aria-labelledby', h.id); }
-    document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden'; $app.inert = $tabs.inert = true; restCity();
+    document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden'; $app.inert = $tabs.inert = true; restCity(); over();
   }
-  function closeSheet() {
+  // keep (true): another page with its own Back follows, so leave the history entry for it.
+  function closeSheet(keep) {
     if (!sheetEl) return;
-    sheetEl.remove(); sheetEl = null; document.body.style.overflow = ''; $app.inert = $tabs.inert = false;
+    sheetEl.remove(); sheetEl = null; if (keep !== true) notOver(); document.body.style.overflow = ''; $app.inert = $tabs.inert = false;
     const from = sheetFrom?.isConnected ? sheetFrom : sheetFrom?.id && document.getElementById(sheetFrom.id);
     sheetFrom = null; from?.focus?.({ preventScroll: true }); restCity();
   }
@@ -1805,11 +1841,13 @@
     i.focus();
     i.addEventListener('input', () => {
       i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      document.getElementById('result').innerHTML = '';
       if (i.value.length === 4) document.getElementById('f-check').requestSubmit();
     });
     document.getElementById('f-check').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const code = i.value; if (code.length !== 4) return;
+      const code = i.value;
+      if (code.length !== 4) { document.getElementById('result').innerHTML = '<p class="err">Type all 4 letters from the pass.</p>'; i.focus(); return; }
       const b = document.getElementById('go'); busy(b, true);
       const out = document.getElementById('result');
       try {
@@ -1839,8 +1877,9 @@
   // ---------- Numbers
   async function viewNumbers() {
     $app.innerHTML = header() + '<div class="loading"><div class="spin"></div></div>'; bindHeader();
-    try { S.stats = await api.stats(S.venue); } catch (e) { return fatal(e.message); }
-    if (S.tab !== 'numbers') return;
+    const turn = S.turn;
+    try { S.stats = await api.stats(S.venue); } catch (e) { return S.turn === turn ? fatal(e.message) : undefined; }
+    if (S.turn !== turn) return;
     const by = Object.fromEntries(S.stats.map((r) => [r.kind, r]));
     const z = { today: 0, week: 0, last_week: 0 };
     const rides = ['waymo', 'uber', 'lyft'].reduce((a, k) => ({ today: a.today + (by[k]?.today || 0), week: a.week + (by[k]?.week || 0), last_week: a.last_week + (by[k]?.last_week || 0) }), z);
@@ -1853,14 +1892,14 @@
     const up = (r) => {
       if (!r.last_week) return '';
       const p = Math.round(((r.week - r.last_week) / r.last_week) * 100);
-      return p > 0 ? `<span class="chg up">Up ${p}%</span>` : '';
+      return p > 0 ? `<span class="chg up">Up ${p}% from the week before</span>` : '';
     };
-    const line = (label, r) => `<div class="stat"><div><div class="what">${label}</div>${up(r) ? `<div class="sub">${up(r)}</div>` : ''}</div><div class="n">${r.week.toLocaleString()}</div></div>`;
+    const line = (label, r, how) => `<div class="stat"><div><div class="what">${label}</div><div class="sub">${how}</div>${up(r) ? `<div class="sub">${up(r)}</div>` : ''}</div><div class="n">${r.week.toLocaleString()}</div></div>`;
     $app.innerHTML = header() + `
       <h2 class="title">last 7 days</h2>
-      <div class="kpis"><div class="kpi wide lit"><div class="sl">People who looked at your place</div><span class="sn">${look.week.toLocaleString()}</span>${up(look)}</div></div>
-      ${way.week > 0 || used.week > 0 ? `<div class="past" style="margin-top:12px">${way.week > 0 ? line('Headed your way', way) : ''}${used.week > 0 ? line('Used your offer', used) : ''}</div>` : ''}
-      <p class="note">Counted from the Bopsy app, one per phone per visit.</p>`;
+      <div class="kpis"><div class="kpi wide lit"><div class="sl">Times people opened your page</div><span class="sn">${look.week.toLocaleString()}</span>${up(look)}</div></div>
+      ${way.week > 0 || used.week > 0 ? `<div class="past" style="margin-top:12px">${way.week > 0 ? line('Headed your way', way, 'Tapped directions, Uber, Lyft or Waymo') : ''}${used.week > 0 ? line('Used your offer', used, 'Tapped Use it now') : ''}</div>` : ''}
+      <p class="note">Counted from the Bopsy app. A phone counts once each visit.</p>`;
     bindHeader();
   }
 
@@ -1880,7 +1919,17 @@
       own: !!(w.items && w.items.length), headline: w.headline || '', items: (w.items || []).slice(), tags: (w.tags || []).slice(),
     }));
     if (!hours.length) hours.push({ days: [1, 2, 3, 4, 5], start: 900, end: 1080, untilClose: false, own: false, headline: '', items: [], tags: [] });
-    return { ...base, hours };
+    return firstOwn({ ...base, hours });
+  }
+  // Happy hour 1 always uses the main deals. If the first one has its own (the old first was removed), make those the
+  // main deals, and give any hour that was sharing the old ones its own copy, so nothing saved is ever out of sight.
+  function firstOwn(f) {
+    const h = f.hours[0]; if (!h?.own) return f;
+    const old = { headline: f.headline, items: f.items, tags: f.tags };
+    f.hours.slice(1).forEach((x) => { if (!x.own) Object.assign(x, { own: true, headline: old.headline, items: old.items.slice(), tags: old.tags.slice() }); });
+    f.headline = h.headline || f.headline; f.items = h.items; f.tags = h.tags.length ? h.tags : f.tags;
+    Object.assign(h, { own: false, headline: '', items: [], tags: [] });
+    return f;
   }
   function fromForm(f) {
     return {
@@ -2000,11 +2049,12 @@
   async function viewListing() {
     $app.innerHTML = header() + '<div class="loading"><div class="spin"></div></div>'; bindHeader();
     let edit = null;
-    try { edit = await api.listing(S.venue); } catch (e) { return fatal(e.message); }
-    if (S.tab !== 'listing') return;
+    const turn = S.turn;
+    try { edit = await api.listing(S.venue); } catch (e) { return S.turn === turn ? fatal(e.message) : undefined; }
+    if (S.turn !== turn) return;
     // What the app shows now, from our own list (listings.js), unless they've changed it already.
     if (!edit) await loadListings();
-    if (S.tab !== 'listing') return;
+    if (S.turn !== turn) return;
     const L = window.BOPSY_LISTINGS;
     // Never open a blank form over a real listing: saving it would wipe their hours.
     if (!edit && !L) return fatal('Your happy hours didn\'t load. Check your signal and try again.');
@@ -2015,8 +2065,8 @@
         <h2 class="title">your happy hours</h2>
         <p class="lede">This is what Bopsy shows for your place. Keep it right so nobody shows up for a deal that ended. Saved changes are in the app within a few minutes.</p>
         ${edit ? `<p class="small" style="margin-top:8px;color:var(--gold-light)">Last changed ${esc(ago(new Date(edit.updated_at)))} by ${esc(edit.email)}</p>`
-          : `<p class="muted small" style="margin-top:8px">Right now it's what we read on your website.</p>`}
-        <form id="f-list" novalidate>
+          : `<p class="muted small" style="margin-top:8px">We got this from your website. Fix anything that's wrong.</p>`}
+        <form id="f-list" class="${S.dirty ? 'dirty' : ''}" novalidate>
           ${f.hours.map((h, i) => `
             <div class="card" style="margin-top:16px" data-h="${i}">
               <div class="hh-head"><b>${f.hours.length > 1 ? `Happy hour ${i + 1}` : 'Happy hour'}</b>
@@ -2039,9 +2089,9 @@
           <div class="preview-wrap" style="margin-top:24px"><p class="preview-lab"><span>How it looks in the app</span><span>Live preview</span></p>
             <div class="lp-grid" id="lp"></div>
             <p class="muted small" style="margin-top:8px">First: the big card people swipe through on Spots. Then: the top of your page when they tap it.${DEMO ? ' Demo.' : ''}</p></div>
-          <p class="rule">Show only prices and times you really serve. Bopsy shows them as you write them, to people 21 and over.</p>
-          <p class="err" id="l-err"></p>
-          <button class="btn" style="margin-top:14px" id="l-save">Save changes</button>
+          <p class="rule">Show only prices and times you really serve. Bopsy shows them just as you write them.</p>
+          <div class="savebar"><p class="err" id="l-err" role="alert"></p>
+          <button class="btn" style="margin-top:10px" id="l-save">Save changes</button></div>
         </form>
 
         <h2 class="title" style="font-size:22px">your photo</h2>
@@ -2072,8 +2122,8 @@
           <input type="text" data-headline="${key}" maxlength="80" value="${esc(o.headline)}" placeholder="$5 margaritas, half off wings">
           <small>Shown first in every list in the app.</small>
         </label>
-        <div class="field" style="margin-top:18px"><span class="lab">Deals on</span>
-          <div class="chips">${TAGS.map(([t, l]) => `<button type="button" class="chip" data-tag="${key}:${t}" aria-pressed="${o.tags.includes(t)}">${l}</button>`).join('')}</div>
+        <div class="field" style="margin-top:18px"><span class="lab">What the deals are on</span>
+          <div class="ilist taglist">${TAGS.map(([t, l]) => `<label class="irow switch"><span class="il">${l}</span><input type="checkbox" role="switch" data-tag="${key}:${t}" ${o.tags.includes(t) ? 'checked' : ''}></label>`).join('')}</div>
         </div>`;
     }
     // Read everything typed back into f (so re-rendering never loses text).
@@ -2124,6 +2174,11 @@
       mountPhoto();
       lp();
       const fl = document.getElementById('f-list');
+      const touched = () => { setDirty(true); fl.classList.add('dirty'); };
+      const grow = (x) => { x.style.height = 'auto'; x.style.height = `${x.scrollHeight + 4}px`; }; // every deal in view
+      fl.querySelectorAll('textarea').forEach((x) => { grow(x); x.addEventListener('input', () => grow(x)); });
+      fl.addEventListener('input', touched); fl.addEventListener('change', touched);
+      fl.addEventListener('click', (e) => { if (e.target.closest('[data-day]')) touched(); });
       fl.addEventListener('input', lp); fl.addEventListener('change', lp); fl.addEventListener('click', () => setTimeout(lp, 0));
       $app.querySelectorAll('[data-h]').forEach((card) => {
         const h = f.hours[+card.dataset.h];
@@ -2131,24 +2186,24 @@
           const d = +b.dataset.day; h.days = h.days.includes(d) ? h.days.filter((x) => x !== d) : [...h.days, d];
           b.setAttribute('aria-pressed', String(h.days.includes(d)));
         }));
-        card.querySelector('[data-close]').onchange = (e) => { collect(); h.untilClose = e.target.checked; render(); };
+        card.querySelector('[data-close]').onchange = (e) => { setDirty(true); collect(); h.untilClose = e.target.checked; render(); };
         const same = card.querySelector('[data-same]');
         if (same) same.onchange = (e) => {
+          setDirty(true);
           collect(); h.own = !e.target.checked;
           if (h.own && !h.items.length) { h.items = f.items.slice(); h.headline = f.headline; h.tags = f.tags.slice(); }
           render();
         };
         const rm = card.querySelector('[data-rm]');
-        if (rm) rm.onclick = () => { collect(); f.hours.splice(+rm.dataset.rm, 1); render(); };
+        if (rm) rm.onclick = () => { collect(); f.hours.splice(+rm.dataset.rm, 1); firstOwn(f); setDirty(true); render(); };
       });
-      $app.querySelectorAll('[data-tag]').forEach((b) => (b.onclick = () => {
+      $app.querySelectorAll('[data-tag]').forEach((b) => (b.onchange = () => {
         const [key, t] = b.dataset.tag.split(':');
         const o = key === 'main' ? f : f.hours[+key.slice(1)];
         o.tags = o.tags.includes(t) ? o.tags.filter((x) => x !== t) : [...o.tags, t];
-        b.setAttribute('aria-pressed', String(o.tags.includes(t)));
       }));
       document.getElementById('add-hh').onclick = () => {
-        collect();
+        collect(); setDirty(true);
         const last = f.hours[f.hours.length - 1];
         f.hours.push({ days: [], start: last ? last.start : 900, end: last ? last.end : 1080, untilClose: false, own: false, headline: '', items: [], tags: [] });
         render();
@@ -2160,6 +2215,8 @@
         const d = fromForm(f);
         const bad = d.windows.findIndex((w) => !w.days.length);
         if (bad >= 0) { err.textContent = `Pick the days for ${f.hours.length > 1 ? `happy hour ${bad + 1}` : 'your happy hour'}.`; return; }
+        const same = f.hours.findIndex((h) => h.start === h.end);
+        if (same >= 0) { err.textContent = `${f.hours.length > 1 ? `Happy hour ${same + 1}` : 'Your happy hour'} starts and ends at the same time.`; return; }
         if (!d.items.length) { err.textContent = 'Add at least one deal.'; return; }
         if (d.headline.length < 3) { err.textContent = 'Write the deal in one line.'; return; }
         if (!d.tags.length) { err.textContent = 'Pick what the deals are on.'; return; }
@@ -2167,7 +2224,7 @@
         try {
           const at = await api.saveListing(S.venue, d);
           edit = { data: d, updated_at: at, email: S.email };
-          toast('Saved. It\'s in the app in a few minutes.'); render();
+          toast('Saved. It\'s in the app in a few minutes.'); if (S.turn === turn) { setDirty(false); render(); }
         } catch (x) { busy(b, false); err.textContent = x.message; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       });
       document.getElementById('f-req').addEventListener('submit', async (e) => {
@@ -2200,7 +2257,7 @@
         <div class="ilist iplans">${PLANS.map(([n, d, line]) => `<details class="iplan" name="plan"><summary><span class="il">${n}</span><span class="iv">${d} / month</span><svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg></summary><p>${line}</p></details>`).join('')}</div>
         <p class="inote">For when paid plans start. Always optional. Your listing stays free, and there's no fee per guest.</p>`;
   function renderClaim(c) {
-    document.body.classList.add('out'); $tabs.hidden = true; window.scrollTo(0, 0);
+    document.body.classList.add('out'); $tabs.hidden = true; window.scrollTo({ top: 0, behavior: 'instant' }); over();
     let keep = () => {}; // puts what's typed into c, so Back never loses it
     const nav = (title) => `<div class="inav"><button type="button" class="linkbtn" id="c-back">Back</button><h2 style="align-self:center">${title}</h2><span></span></div>`;
     // Your role: the phone's own menu.
@@ -2292,7 +2349,9 @@
     } else if (c.step === 'added') {
       $app.innerHTML = `${nav('Add your place')}<h1 class="big-t">Got it</h1>
         <p class="big-s">We'll look up <b>${esc(c.place)}</b>'s happy hour on its own website or menu and email <b>${esc(c.email)}</b> when it's on Bopsy. Then come back here and claim it.</p>
+        <button class="btn huge inext" id="c-home">Done</button>
         <p class="inote">Questions? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`;
+      document.getElementById('c-home').onclick = () => renderSignIn('email', '');
     } else if (c.step === 'who') {
       const v = VENUES[c.venue], last4 = v[2], domain = v[3];
       const how = (m, on, title, line) => `<button type="button" class="irow" role="radio" data-m="${m}" aria-checked="${c.method === m}" tabindex="${c.method === m ? 0 : -1}" ${on ? '' : 'disabled'}><span class="two"><b>${title}</b><span>${line}</span></span>
