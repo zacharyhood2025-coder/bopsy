@@ -54,6 +54,7 @@
   .muted { color: var(--muted); }
   .small { font-size: 14px; }
   .meta { color: var(--muted); font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
+  .meta a { display: inline-block; padding: 13px 0; margin: -13px 0; }
 
   /* Signs: Comfortaa lowercase neon, like the app's little signs */
   .sign {
@@ -134,7 +135,7 @@
   /* Period pills */
   .seg.small { position: static; margin: 4px 0 16px; padding: 0; gap: 8px; background: none; box-shadow: none; clip-path: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
   .seg.small button {
-    flex: 1; font: 600 14px/1 var(--body); text-transform: none; letter-spacing: 0; min-height: 40px; justify-content: center;
+    flex: 1; font: 600 14px/1 var(--body); text-transform: none; letter-spacing: 0; min-height: 44px; justify-content: center;
     border-radius: 20px; background: var(--raised); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); text-shadow: none;
   }
   .seg.small button[aria-selected=true] { color: var(--red); background: rgba(255,90,78,.1); box-shadow: inset 0 0 0 1.5px var(--red), 0 0 16px rgba(255,90,78,.25); }
@@ -191,6 +192,7 @@
   .todo > * { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 54px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--text); text-align: left; }
   .todo > *:last-child { border-bottom: 0; }
   .todo button b { font: 400 18px/1 var(--shout); color: var(--night); background: var(--gold); border-radius: 12px; padding: 5px 12px; letter-spacing: .4px; box-shadow: 0 0 12px rgba(242,179,61,.35); }
+  .todo button b.zero { color: var(--muted); background: var(--raised2); box-shadow: none; }
   .todo.flat b { font: 400 24px/1 var(--shout); color: var(--text); background: none; letter-spacing: .4px; }
   .zips { margin-top: 10px; color: var(--muted); font-size: 14px; }
   .zips summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--gold); font-weight: 600; }
@@ -223,7 +225,7 @@
   .hud .br { right: 12px; bottom: 12px; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 6px; }
   .readout { position: absolute; left: 14px; top: 12px; padding: 10px 44px 16px 12px; pointer-events: none; background: radial-gradient(100% 100% at 0 0, rgba(10,7,6,.85), rgba(10,7,6,0) 75%); }
   .big-now { margin: 0; display: flex; flex-direction: column; }
-  .big-now b { font-size: 76px; }
+  .big-now b { font-size: 76px; width: max-content; }
   .big-now > span { margin-top: 8px; display: flex; align-items: center; gap: 8px; font: 700 14px/1 var(--sign); color: var(--red-light); }
   .clock, .cities-on { position: absolute; margin: 0; font-size: 12px; color: rgba(255,192,188,.7); font-variant-numeric: tabular-nums; pointer-events: none; letter-spacing: .04em; }
   .clock { right: 26px; top: 24px; } .cities-on { left: 26px; bottom: 22px; text-transform: uppercase; }
@@ -279,21 +281,22 @@
   main.admin > .top { padding: 0 18px; flex: none; }
   main.admin > .seg { position: static; flex: none; margin: 2px 0 2px; padding: 2px 18px 6px; background: none; box-shadow: none; clip-path: none;
     -webkit-backdrop-filter: none; backdrop-filter: none; }
-  main.admin > .seg { gap: 8px; }
-  main.admin > .seg button { font-size: clamp(18px, calc((100vw - 84px) * .066), 30px); }
-  main.admin > .seg .dot { min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; margin-left: 2px; margin-top: 5px; }
+  /* All six words fit a phone with no scrolling; the count sits on the word's top corner so none is cut off. */
+  main.admin > .seg { gap: 4px; padding-right: 24px; }
+  main.admin > .seg button { position: relative; font-size: clamp(14px, calc((100vw - 42px) * .0505), 30px); }
+  main.admin > .seg .dot { position: absolute; left: calc(100% - 7px); top: 0; min-width: 16px; height: 16px; padding: 0 4px; margin: 0; font-size: 10px; line-height: 16px; text-align: center; }
   .pager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .pager::-webkit-scrollbar { display: none; }
   .page { flex: 0 0 100%; width: 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-x: hidden; overflow-y: auto;
     overscroll-behavior-y: contain; padding: 4px 18px 28px; }
   .page > .seg.small:first-child { margin-top: 2px; }
   .page > h2.title:first-child, .page > .holo:first-child { margin-top: 4px; }
-  .foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 4px; }
-  .hint { display: flex; gap: 14px; font: 600 12px/1 var(--body); color: var(--gold); letter-spacing: .06em; text-transform: uppercase; }
-  .hint button { min-height: 28px; padding: 0 6px; color: var(--gold); }
+  .foot { flex: none; position: relative; display: flex; justify-content: center; padding-top: 2px; }
+  .hint { position: absolute; inset: 2px 14px 0; display: flex; justify-content: space-between; pointer-events: none; font: 600 12px/1 var(--body); color: var(--gold); letter-spacing: .06em; text-transform: uppercase; }
+  .hint button { min-height: 44px; min-width: 44px; padding: 0 6px; color: var(--gold); pointer-events: auto; }
   .hint button[hidden] { display: inline-flex !important; visibility: hidden; }
   .dots { display: flex; justify-content: center; }
-  .dots button { width: 26px; height: 22px; display: grid; place-items: center; }
+  .dots button { width: 24px; height: 44px; display: grid; place-items: center; }
   .dots button::before { content: ''; width: 6px; height: 6px; border-radius: 3px; background: rgba(247,241,238,.28); transition: width .2s, background .2s; }
   .dots button[aria-current=true]::before { width: 22px; background: var(--red); box-shadow: 0 0 8px var(--red); }
   .holo .maplibregl-cooperative-gesture-screen { display: none !important; }
@@ -349,8 +352,8 @@
   @media (min-width: 700px) {
     main.admin { padding-left: 0; padding-right: 0; }
     main.admin > .top, .page { padding-left: 28px; padding-right: 28px; }
-    main.admin > .seg { margin: 2px 0; padding: 2px 28px 6px; gap: 26px; }
-    main.admin > .seg button { font-size: 36px; }
+    main.admin > .seg { margin: 2px 0; padding: 2px 36px 6px 28px; gap: 10px; justify-content: space-between; }
+    main.admin > .seg button { font-size: 34px; }
     .grid4 { grid-template-columns: repeat(4, 1fr); }
     .grid4 .kpi .sn { font-size: 64px; }
     .kpi.hero .sn { font-size: 112px; }
@@ -406,7 +409,16 @@
     const h = Math.round(m / 60); if (h < 48) return `${h} hour${h === 1 ? '' : 's'} ago`;
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
-  function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status'); document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+  const OUT = /signed out|sign in again/i;
+  // A big number that doesn't fit its card gets smaller instead of being cut off.
+  function fit(root) {
+    (root || $app).querySelectorAll('.kpi .sn, .big-now b').forEach((el) => {
+      el.style.fontSize = '';
+      const w = el.closest('.big-now') ? 170 : el.clientWidth, need = el.closest('.big-now') ? el.offsetWidth : el.scrollWidth;
+      if (w && need > w) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * (w / need) * .97) + 'px';
+    });
+  }
+  function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status'); document.body.appendChild(t); setTimeout(() => t.remove(), Math.max(2200, msg.length * 90)); }
   function busy(btn, on) {
     if (!btn) return;
     if (on) { btn.dataset.label = btn.innerHTML; btn.innerHTML = '<div class="spin"></div>'; btn.disabled = true; }
@@ -419,8 +431,14 @@
   });
   async function rpc(name, args) {
     const { data, error } = await sb.rpc(name, args || {});
-    if (error) throw new Error(/JWT|token|session/i.test(error.message) ? 'You were signed out. Sign in again.' : error.message);
-    return data;
+    if (!error) return data;
+    const m = error.message || '';
+    console.warn(name, m);
+    if (/JWT|token|session/i.test(m)) throw new Error('You were signed out. Sign in again.');
+    if (/fetch|network|load failed/i.test(m)) throw new Error('No connection. Try again.');
+    if (/admins only/i.test(m)) throw new Error("This account can't do that.");
+    // P0001 messages are written for people; "function" ones are checked by the pages below. Anything else is server talk.
+    throw new Error(error.code === 'P0001' || /function|schema cache/i.test(m) ? m : 'Something went wrong. Try again.');
   }
   async function fn(name, body) {
     const { data } = await sb.auth.getSession();
@@ -569,7 +587,7 @@
       document.getElementById('done').onclick = () => render();
     });
   }
-  async function signOut() { await sb.auth.signOut(); renderSignIn.email = false; renderSignIn(); }
+  async function signOut(why) { await sb.auth.signOut({ scope: why ? 'local' : 'global' }).catch(() => {}); cache = {}; sheets = {}; renderSignIn.email = false; renderSignIn(why); }
 
   // ---------- the page: layout A "swipe the tabs" (Zach, Dec 21: "I like scrolling left to right more than I do down...
   // make it user friendly and easy to maneuver"). Every section is one full-screen page in a sideways pager (CSS
@@ -586,11 +604,18 @@
   async function start() {
     document.body.classList.remove('out');
     $app.innerHTML = LOADING;
-    const ok = await rpc('am_admin').catch(() => false);
+    let ok;
+    try { ok = await rpc('am_admin'); }
+    catch (e) { // no connection isn't the same as "not on the team"
+      if (OUT.test(e.message)) return signOut(e.message);
+      $app.innerHTML = `<h1 class="sign small">bopsy admin</h1><p class="err" style="margin-top:24px">${esc(e.message)}</p>
+        <button class="btn" style="margin-top:20px" id="retry">Try again</button><button class="linkbtn" style="margin-top:10px" id="out">Sign out</button>`;
+      document.getElementById('retry').onclick = start; document.getElementById('out').onclick = () => signOut(); return;
+    }
     if (!ok) {
       $app.innerHTML = `<h1 class="sign small">bopsy admin</h1><p style="margin-top:24px">This page is for Bopsy's team. This account can't open it.</p>
         <button class="btn quiet" style="margin-top:20px" id="out">Sign out</button>`;
-      document.getElementById('out').onclick = signOut; return;
+      document.getElementById('out').onclick = () => signOut(); return;
     }
     if (localStorage.getItem('bopsy-admin-setpw')) { localStorage.removeItem('bopsy-admin-setpw'); return renderSetPassword(null, true); }
     render();
@@ -608,7 +633,7 @@
       <div class="foot"><p class="hint" id="hint"><button data-step="-1"></button><button data-step="1"></button></p>
         <div class="dots" id="dots">${SECTIONS.map(([k, label]) => `<button data-dot="${k}" aria-label="${label}"></button>`).join('')}</div></div>
       <div class="sheet-bg" id="sheetbg" hidden></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheett" hidden></div>`;
-    document.getElementById('out').onclick = signOut;
+    document.getElementById('out').onclick = () => signOut();
     document.getElementById('setpw').onclick = () => renderSetPassword();
     $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => go(b.dataset.tab)));
     $app.querySelectorAll('[data-dot]').forEach((b) => (b.onclick = () => go(b.dataset.dot)));
@@ -659,13 +684,38 @@
     paintCounts();
   }
   function paintCounts() {
-    const c = cache.counts || {};
-    $app.querySelectorAll('[data-count]').forEach((s) => { const v = c[s.dataset.count]; s.hidden = !v; s.textContent = v ? String(v) : ''; });
+    const c = counts();
+    $app.querySelectorAll('[data-count]').forEach((s) => {
+      const v = c[s.dataset.count]; s.hidden = !v; s.textContent = v ? (v > 99 ? '99+' : String(v)) : '';
+      s.parentNode.setAttribute('aria-label', LABEL[s.dataset.count] + (v ? `, ${v} waiting` : ''));
+    });
+    paintTodo();
+  }
+  // What's waiting on us, page by page. Owners is claims + messages + places to add.
+  function counts() {
+    const o = cache.owners;
+    return { ...(cache.counts || {}), ...(o ? { places: o.claims + o.messages + o.asks } : {}) };
+  }
+  // The To do card on Numbers: everything waiting on every page, and it says so while a page is still loading or failed.
+  function paintTodo() {
+    const card = document.getElementById('todocard'); if (!card) return;
+    const c = counts(), o = cache.owners || {}, bad = { ...(cache.bad || {}) }, parts = ['nights', 'photos', 'places', 'ideas'];
+    if (cache.nightsPart) bad.nights = true;
+    const total = parts.reduce((t, k) => t + (c[k] || 0), 0);
+    const failed = parts.filter((k) => bad[k]), unknown = parts.filter((k) => c[k] == null && !bad[k]);
+    const sn = card.querySelector('.sn'); sn.textContent = n(total); sn.className = 'sn ' + (total ? 'gold' : 'mid');
+    card.querySelector('.sh').textContent = failed.length ? `Couldn't check ${failed.map((k) => LABEL[k]).join(', ')}` : unknown.length ? 'Still checking' : total ? 'Things waiting on you' : 'All caught up';
+    card.setAttribute('aria-label', `To do: ${n(total)}`);
+    const row = (k, label, v) => `<button data-go="${k}"><span>${label}</span><b${v ? '' : ' class="zero"'}>${bad[k] ? '?' : v == null ? '…' : n(v)}</b></button>`;
+    sheets.todo = { title: 'to do', html: `<div class="todo">
+        ${row('nights', 'Reports and held posts', c.nights)}${row('photos', 'Restaurant photos to check', c.photos)}
+        ${row('places', 'Restaurant claims to approve', o.claims)}${row('places', 'Messages from restaurants', o.messages)}${row('places', 'Restaurants asking to be added', o.asks)}
+        ${row('ideas', 'Game ideas to read', c.ideas)}</div>` };
   }
 
   // Each page loads on its own: the one you're on first, then the rest in the background so a swipe lands on numbers.
   const VIEWS = { live: (p, f) => viewLive(p, f), numbers: (p, f) => viewNumbers(p, f), nights: (p, f) => viewNights(p, f), photos: (p, f) => viewPhotos(p, f), places: (p, f) => viewOwners(p, f), ideas: (p, f) => viewIdeas(p, f) };
-  async function loadPage(k) {
+  async function loadPage(k, quiet) {
     const $p = pageEl(k); if (!$p) return;
     const my = (loadSeq[k] = (loadSeq[k] || 0) + 1);
     const fresh = () => my === loadSeq[k] && pageEl(k) === $p;
@@ -674,11 +724,15 @@
     const top = $p.scrollTop;
     try {
       await VIEWS[k]($p, fresh);
-      if (fresh()) { loaded[k] = true; $p.scrollTop = top; }
+      if (fresh()) { loaded[k] = true; if (cache.bad) delete cache.bad[k]; $p.scrollTop = top; fit($p); }
     } catch (e) {
       if (!fresh()) return;
-      $p.innerHTML = `<p class="err" style="margin-top:24px">${esc(e.message)}</p><button class="btn quiet slim" style="margin-top:16px" id="retry">Try again</button>`;
-      $p.querySelector('#retry').onclick = () => loadPage(k);
+      if (quiet && loaded[k]) return; // keep what's on the page
+      const out = OUT.test(e.message);
+      (cache.bad = cache.bad || {})[k] = true;
+      loaded[k] = false;
+      $p.innerHTML = `<p class="err" style="margin-top:24px">${esc(e.message)}</p><button class="btn quiet slim" style="margin-top:16px" id="retry">${out ? 'Sign in' : 'Try again'}</button>`;
+      $p.querySelector('#retry').onclick = () => (out ? signOut(e.message) : loadPage(k));
     } finally { if (fresh()) loading[k] = false; }
     paintCounts();
   }
@@ -690,8 +744,17 @@
       for (const k of ['numbers', ...KEYS]) if (pageEl(k) && !loaded[k] && !loading[k]) await loadPage(k);
     } else await loadPage(tab);
   }
+  // Saved to the Home Screen there's no reload button: coming back after 5 minutes loads everything again.
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || Date.now() - hiddenAt < 300000 || !document.getElementById('pager')) return;
+    hiddenAt = 0;
+    for (const k of [tab, ...KEYS.filter((x) => x !== tab)]) if (pageEl(k) && !loading[k]) await loadPage(k, true);
+  });
   window.addEventListener('resize', () => {
     const pager = document.getElementById('pager'); if (!pager) return;
+    fit();
     pager.scrollLeft = KEYS.indexOf(tab) * pager.clientWidth;
     paintNav(true);
   });
@@ -717,7 +780,7 @@
     el.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { closeSheet(); go(b.dataset.go); }));
     const all = document.getElementById('allp');
     if (all) all.onclick = () => { el.querySelectorAll('.plist .more').forEach((r) => (r.hidden = false)); all.remove(); };
-    el.scrollTop = 0;
+    el.scrollTop = 0; fit(el);
     document.getElementById('sheetx').focus({ preventScroll: true });
   }
   function closeSheet() {
@@ -793,7 +856,7 @@
     let d;
     try { d = await rpc('admin_live', { p_days: period }); }
     catch (e) {
-      if (/admin_live|function|schema cache/i.test(e.message)) throw new Error('Live counts need one server update first. Ask Claude to push "app_pings".');
+      if (/admin_live|function|schema cache/i.test(e.message)) throw new Error('Live counts aren\'t switched on yet.');
       throw e;
     }
     const dayLabel = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
@@ -810,26 +873,26 @@
           <p class="big-now"><b id="nowc">${n(d.now)}</b><span><span class="pulse"></span>on Bopsy now</span></p>
         </div>
         <p class="clock" id="clk"></p>
-        <p class="cities-on" id="cityc">${liveCities(d).length ? `${liveCities(d).length} ${liveCities(d).length === 1 ? 'city' : 'cities'} lit` : 'Waiting for a signal'}</p>
+        <p class="cities-on" id="cityc">${liveCities(d).length ? `${liveCities(d).length} ${liveCities(d).length === 1 ? 'city' : 'cities'} on now` : 'No cities right now'}</p>
       </div>
       <div class="signal" id="livelist">${liveList(d)}</div>
 
       <nav class="seg small" aria-label="Time" style="margin-top:18px">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
       <div class="big">
         <div class="kpi"><p class="sl">New installs</p><p class="sn">${n(d.new.period)}</p><p class="sh">${n(d.new.all)} in all</p></div>
-        <div class="kpi"><p class="sl">People who opened Bopsy</p><p class="sn">${n(d.opens.period)}</p><p class="sh">${period === 1 ? 'Each phone counts once a day' : 'Each phone counts once a day, added up'}</p></div>
+        <div class="kpi"><p class="sl">Phones that opened it</p><p class="sn">${n(d.opens.period)}</p><p class="sh">${period === 1 ? 'Each phone counts once' : 'Once a day each: one phone on 3 days counts as 3'}</p></div>
       </div>
 
       <h2 class="title">every day</h2>
-      <div class="chart" role="img" aria-label="People who opened Bopsy each day, and new installs">
+      <div class="chart" role="img" aria-label="Phones that opened Bopsy each day, last 30 days">
         ${d.days.map((x) => `<div class="bar" title="${esc(dayLabel(x.day))}: ${x.open} opened, ${x.new} new"><span class="v" style="height:${(x.open / max) * 100}%"></span></div>`).join('')}
       </div>
-      <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>People who opened Bopsy</span><span>Today</span></div>
+      <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>Phones that opened it, last 30 days</span><span>Today</span></div>
 
       <h2 class="title">cities</h2>
       ${(d.cities || []).length ? `<div class="plist">${d.cities.map((c) => `<div class="prow"><div class="pl"><b>${esc(c.city)}</b><span>${esc(c.region)}</span></div>
           <div class="pn"><b>${n(c.open)}</b><span>opened ${word}</span></div><p class="pm">${n(c.new)} new install${c.new === 1 ? '' : 's'}</p></div>`).join('')}</div>`
-        : '<p class="muted">Nothing counted yet. Counting starts with build 48.</p>'}
+        : '<p class="muted">Nothing counted yet for this time.</p>'}
 
       <p class="muted small" style="margin-top:28px">City only, never anyone's exact spot: the app sends the city it's in about once a minute while open, with a random ID that's new every time it opens. Live means the last 2 minutes. Apple's own download count is in
         <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>; here an install counts when it's first opened.</p>`;
@@ -901,9 +964,9 @@
       if (tab !== 'live' || document.hidden) return;
       try {
         const x = await rpc('admin_live', { p_days: period });
-        const c = document.getElementById('nowc'); if (c) c.textContent = n(x.now);
+        const c = document.getElementById('nowc'); if (c) { c.textContent = n(x.now); fit($p); }
         const l = document.getElementById('livelist'); if (l) l.innerHTML = liveList(x);
-        const k = document.getElementById('cityc'); if (k) { const m2 = liveCities(x).length; k.textContent = m2 ? `${m2} ${m2 === 1 ? 'city' : 'cities'} lit` : 'Waiting for a signal'; }
+        const k = document.getElementById('cityc'); if (k) { const m2 = liveCities(x).length; k.textContent = m2 ? `${m2} ${m2 === 1 ? 'city' : 'cities'} on now` : 'No cities right now'; }
         if (map && map.getSource('live')) { map.getSource('live').setData(liveDots(x)); map.getSource('pillars').setData(livePillars(x)); }
       } catch { /* try again next time */ }
     }, 30000);
@@ -932,12 +995,13 @@
   function vs(now, before, short) {
     if (!before) return '';
     const p = Math.round(((now - before) / before) * 100);
-    if (short) return p === 0 ? '<p class="chg muted">same as last week</p>' : `<p class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%${short === 2 ? '' : ' vs last week'}</p>`;
+    if (short) return p === 0 ? '<p class="chg muted">same as week before</p>' : `<p class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%${short === 2 ? '' : ' vs week before'}</p>`;
     return p === 0 ? '<p class="chg muted">same as the week before</p>' : `<p class="chg ${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% vs the week before</p>`;
   }
   // Today / 7 days / All time is shared by Live and Numbers: both pages reload, the one you're on first.
   function setPeriod(v) {
     period = Number(v); localStorage.setItem('bopsy-admin-period', String(period));
+    $app.querySelectorAll('[data-period]').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.period) === period)));
     const other = tab === 'live' ? 'numbers' : 'live';
     loadPage(tab).then(() => loadPage(other));
   }
@@ -945,11 +1009,13 @@
   // (Directions, Rides, Offers used, To do), and the long lists behind three buttons that open a bottom sheet.
   // Rides opens Waymo, Uber and Lyft each big (Zach: "when you click rides u can see how many rides for each service").
   async function viewNumbers($p, fresh) {
-    const [d, asks] = await Promise.all([numbers(), rpc('admin_place_requests').catch(() => [])]);
+    const [d, asks] = await Promise.all([numbers(), rpc('admin_place_requests').catch(() => null)]);
     if (!fresh()) return;
     // New "Add my place" asks count with the owners' to-dos.
-    const newPlaces = asks.filter((x) => x.status === 'new').length;
-    cache.counts = { ...(cache.counts || {}), photos: d.photos.waiting || 0, places: (d.owners.claims_waiting || 0) + (d.owners.messages || 0) + newPlaces };
+    // Once the Photos and Owners pages have loaded, their own lists are the count.
+    if (!loaded.photos) cache.counts = { ...(cache.counts || {}), photos: d.photos.waiting || 0 };
+    if (!loaded.places && asks) cache.owners = { claims: d.owners.claims_waiting || 0, messages: d.owners.messages || 0, asks: asks.filter((x) => x.status === 'new').length };
+    cache.photosWaiting = d.photos.waiting || 0;
     const key = PKEY[period];
     const k = Object.fromEntries(d.kinds.map((x) => [x.kind, x]));
     const get = (kind, f = key) => Number((k[kind] || {})[f] || 0);
@@ -961,7 +1027,6 @@
     const pct = (x) => (rides ? Math.round((x / rides) * 100) : 0);
     const waymoPct = pct(waymo), uberPct = pct(uber), lyftPct = rides ? 100 - waymoPct - uberPct : 0;
     const rbar = rides ? `<div class="rbar" aria-hidden="true"><span class="w" style="width:${waymoPct}%"></span><span class="u" style="width:${uberPct}%"></span><span class="l" style="width:${lyftPct}%"></span></div>` : '';
-    const todo = (d.photos.waiting || 0) + (d.owners.claims_waiting || 0) + (d.owners.messages || 0) + newPlaces;
     const dayLabel = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
     const max = Math.max(1, ...d.days.map((x) => x.views));
     const placesNote = d.old && period !== 7 ? '<p class="muted small" style="margin-bottom:10px">Places and towns show the last 7 days until the server update is on.</p>' : '';
@@ -977,40 +1042,40 @@
     const dv = (x) => (x && typeof x === 'object' ? Number(x[key] ?? x.all ?? 0) : Number(x || 0));
     const dropTowns = Array.isArray(dr.cities) ? dr.cities : [];
     const dropsCard = hasDrops ? `
-      <div class="kpi drops tap" role="button" tabindex="0" data-sheet="drops" aria-haspopup="dialog" aria-expanded="false" aria-label="Drops: ${n(dv(dr.reached))} people reached">
-        <div><p class="sl">Drops · ${esc(word)}</p><p class="sh">${n(dv(dr.sent))} sent · ${n(dv(dr.opened))} opened · ${n(dv(dr.used))} used${dr.live ? ` · ${n(dr.live)} live now` : ''}</p></div>
-        <div style="text-align:right"><p class="sn">${n(dv(dr.reached))}</p><span class="go" aria-hidden="true">reached ›</span></div>
+      <div class="kpi drops tap" role="button" tabindex="0" data-sheet="drops" aria-haspopup="dialog" aria-expanded="false" aria-label="Drops: ${n(dv(dr.reached))} alerts sent">
+        <div><p class="sl">Drops (flash deals) · ${esc(word)}</p><p class="sh">${n(dv(dr.sent))} ${dv(dr.sent) === 1 ? 'deal' : 'deals'} · ${n(dv(dr.opened))} opened · ${n(dv(dr.used))} used${dr.live ? ` · ${n(dr.live)} live now` : ''}</p></div>
+        <div style="text-align:right"><p class="sn">${n(dv(dr.reached))}</p><span class="go" aria-hidden="true">alerts sent ›</span></div>
       </div>` : '';
     const html = `
       <nav class="seg small" aria-label="Time">${PERIODS.map(([v, label]) => `<button data-period="${v}" aria-selected="${v === period}">${label}</button>`).join('')}</nav>
 
       <div class="kpi hero">
-        <p class="sl">Place opens · ${esc(word)}</p>
-        <p class="sn">${n(get('view'))}</p>${wk ? vs(get('view'), get('view', 'last_week')) : '<p class="sh">People opening a place\'s page</p>'}
-        <div class="chart" role="img" aria-label="Place opens each day for the last 30 days">
+        <p class="sl">Restaurant pages opened · ${esc(word)}</p>
+        <p class="sn">${n(get('view'))}</p>${wk ? vs(get('view'), get('view', 'last_week')) : '<p class="sh">Every time someone opens a place in the app</p>'}
+        <div class="chart" role="img" aria-label="Restaurant pages opened each day, last 30 days">
           ${d.days.map((x) => `<div class="bar" title="${esc(dayLabel(x.day))}: ${x.views} opens"><span class="v" style="height:${(x.views / max) * 100}%"></span></div>`).join('')}
         </div>
-        <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>Every day, last 30</span><span>Today</span></div>
+        <div class="chart-foot"><span>${esc(dayLabel(d.days[0].day))}</span><span>Each day, last 30 days</span><span>Today</span></div>
       </div>
 
       <div class="grid4">
+        <div class="kpi tap" id="todocard" role="button" tabindex="0" data-sheet="todo" aria-haspopup="dialog" aria-expanded="false">
+          <span class="go" aria-hidden="true">Open ›</span>
+          <p class="sl">To do</p><p class="sn mid"></p><p class="sh"></p>
+        </div>
         <div class="kpi"><p class="sl">Directions</p><p class="sn">${n(get('directions'))}</p>${wk ? vs(get('directions'), get('directions', 'last_week'), 1) : '<p class="sh">Taps on Get directions</p>'}</div>
         <div class="kpi rides tap" role="button" tabindex="0" data-sheet="rides" aria-haspopup="dialog" aria-expanded="false" aria-label="Rides: ${n(rides)}. Show Waymo, Uber and Lyft">
           <span class="go" aria-hidden="true">By app ›</span>
           <p class="sl">Rides</p><p class="sn">${n(rides)}</p>${wk ? vs(rides, ridesBefore, 1) : '<p class="sh">Waymo, Uber, Lyft</p>'}${rbar}
         </div>
-        <div class="kpi"><p class="sl">Offers used</p><p class="sn">${n(used)}</p>${wk ? vs(used, d.offers.used_last_week, 1) : ''}<p class="sh">${n(get('offer_view'))} seen · ${n(d.offers.live)} live now</p></div>
-        <div class="kpi tap" role="button" tabindex="0" data-sheet="todo" aria-haspopup="dialog" aria-expanded="false" aria-label="To do: ${n(todo)}">
-          <span class="go" aria-hidden="true">Open ›</span>
-          <p class="sl">To do</p><p class="sn${todo ? ' gold' : ' mid'}">${n(todo)}</p><p class="sh">${todo ? `${n(d.photos.waiting)} photos · ${n((d.owners.claims_waiting || 0) + (d.owners.messages || 0) + newPlaces)} owners` : 'All caught up'}</p>
-        </div>
+        <div class="kpi"><p class="sl">Offers used</p><p class="sn">${n(used)}</p>${wk ? vs(used, d.offers.used_last_week, 1) : ''}<p class="sh">${n(get('offer_view'))} looked at · ${n(d.offers.live)} live now</p></div>
       </div>
 
       ${dropsCard}
       <div class="morerow">
         <button data-sheet="places" aria-haspopup="dialog">Top places</button>
         <button data-sheet="towns" aria-haspopup="dialog">Towns</button>
-        <button data-sheet="other" aria-haspopup="dialog">Other</button>
+        <button data-sheet="other" aria-haspopup="dialog">More</button>
       </div>`;
 
     sheets = {
@@ -1026,41 +1091,36 @@
       drops: { title: `drops · ${word}`, html: `
         <div class="drops4">
           <div class="kpi"><p class="sl">Drops sent</p><p class="sn">${n(dv(dr.sent))}</p>${wk ? vs(dv(dr.sent), Number(dr.sent?.last_week || 0), 2) : ''}<p class="sh">Flash deals restaurants sent</p></div>
-          <div class="kpi"><p class="sl">People reached</p><p class="sn" style="animation-delay:-2.3s">${n(dv(dr.reached))}</p>${wk ? vs(dv(dr.reached), Number(dr.reached?.last_week || 0), 2) : ''}<p class="sh">Notifications that went out</p></div>
+          <div class="kpi"><p class="sl">Alerts sent</p><p class="sn" style="animation-delay:-2.3s">${n(dv(dr.reached))}</p>${wk ? vs(dv(dr.reached), Number(dr.reached?.last_week || 0), 2) : ''}<p class="sh">Notifications to phones</p></div>
           <div class="kpi"><p class="sl">Opened</p><p class="sn" style="animation-delay:-4.1s">${n(dv(dr.opened))}</p>${wk ? vs(dv(dr.opened), Number(dr.opened?.last_week || 0), 2) : ''}<p class="sh">Tapped the notification</p></div>
           <div class="kpi"><p class="sl">Used</p><p class="sn" style="animation-delay:-5.5s">${n(dv(dr.used))}</p>${wk ? vs(dv(dr.used), Number(dr.used?.last_week || 0), 2) : ''}<p class="sh">Used the deal's pass</p></div>
         </div>
         ${dropTowns.length ? `<div class="plist" style="margin-top:12px">${dropTowns.map((c) => `<div class="prow"><div class="pl"><b>${esc(town(c.city))}</b></div>
-            <div class="pn"><b>${n(dv(c.reached))}</b><span>reached</span></div>
-            <p class="pm">${n(dv(c.sent))} sent · ${n(dv(c.opened))} opened · ${n(dv(c.used))} used${c.alerts_on != null ? ` · ${n(c.alerts_on)} with alerts on` : ''}</p></div>`).join('')}</div>` : ''}
+            <div class="pn"><b>${n(dv(c.reached))}</b><span>alerts sent</span></div>
+            <p class="pm">${n(dv(c.sent))} ${dv(c.sent) === 1 ? 'deal' : 'deals'} · ${n(dv(c.opened))} opened · ${n(dv(c.used))} used${c.alerts_on != null ? ` · ${n(c.alerts_on)} with alerts on` : ''}</p></div>`).join('')}</div>` : ''}
         <div class="todo flat" style="margin-top:12px">
-          <div><span>Live right now</span><b>${n(dr.live)}</b></div>
+          <div><span>Drops live right now</span><b>${n(dr.live)}</b></div>
           <div><span>People with deal alerts on</span><b>${n(dr.alerts_on)}</b></div>
         </div>
-        <p class="muted small" style="margin-top:14px">Only people who turned on Deal alerts get Drops. Counted on the server${period === 7 ? ', last 7 days' : ''}.</p>` },
-      todo: { title: 'to do', html: `
-        <div class="todo">
-          <button data-go="photos"><span>Photos to check</span><b>${n(d.photos.waiting)}</b></button>
-          <button data-go="places"><span>Restaurant claims to approve</span><b>${n(d.owners.claims_waiting)}</b></button>
-          <button data-go="places"><span>Messages from restaurants</span><b>${n(d.owners.messages)}</b></button>
-        </div>` },
+        <p class="muted small" style="margin-top:14px">Only people who turned on Deal alerts get Drops. </p>` },
       places: { title: 'top places', html: `${placesNote}
         ${places.length ? `<div class="plist">${places.map((p, i) => `<div${i >= 10 ? ' class="more" hidden' : ''}>${placeRow(p.name || placeName(p.venue_id), [VENUES[p.venue_id] && VENUES[p.venue_id][1], town(p.city)].filter(Boolean).join(', '), p)}</div>`).join('')}</div>
           ${places.length > 10 ? `<button class="linkbtn" id="allp">Show all ${places.length} places</button>` : ''}` : '<p class="muted">Nothing yet for this time.</p>'}` },
       towns: { title: 'towns', html: `${placesNote}
         ${(d.cities || []).length ? `<div class="plist">${d.cities.map((c) => placeRow(town(c.city), '', { ...c, rides: c.trips })).join('')}</div>` : '<p class="muted">Nothing yet for this time.</p>'}` },
-      other: { title: 'other', html: `
+      other: { title: 'more numbers', html: `
         <div class="todo flat">
-          <div><span>Offer cards opened</span><b>${n(get('offer_view'))}</b></div>
+          <div><span>Offers looked at, ${esc(word)}</span><b>${n(get('offer_view'))}</b></div>
           <div><span>Photos live in the app</span><b>${n(d.photos.live)}</b></div>
           <div><span>Restaurants with access</span><b>${n(d.owners.owners)}</b></div>
           <div><span>People who asked for their town</span><b>${n(d.town_asks)}</b></div>
         </div>
         ${d.towns.length ? `<details class="zips"><summary>Zip codes asking (${d.towns.length})</summary>${d.towns.map((t) => `<div><span>${esc(t.zip)}</span><b>${n(t.asks)}</b></div>`).join('')}</details>` : ''}
-        <p class="muted small" style="margin-top:18px">Counted from the app, Nashville time. Bopsy doesn't track people, so downloads and active users are in
+        <p class="muted small" style="margin-top:18px">Counted from the app, Nashville time. Installs and phones are on the Live page. Apple's own download count is in
           <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a>.</p>` },
     };
     $p.innerHTML = html;
+    paintCounts();
     $p.querySelectorAll('[data-period]').forEach((b) => (b.onclick = () => setPeriod(b.dataset.period)));
     $p.querySelectorAll('[data-sheet]').forEach((b) => {
       const open = () => { if (b.getAttribute('aria-expanded') === 'true') closeSheet(); else openSheet(b.dataset.sheet, b); };
@@ -1097,7 +1157,7 @@
         ${post.caption ? `<p class="cap">“${esc(post.caption)}”</p>` : ''}
         ${photos.length ? `<div class="strip">${photos.map((ph) => urls[ph.path]
           ? `<a href="${esc(urls[ph.path])}" target="_blank" rel="noopener"><img src="${esc(urls[ph.path])}" alt="Photo in this night out" loading="lazy"></a>`
-          : '<div class="nophoto">No file</div>').join('')}</div>` : '<p class="meta">No photos.</p>'}
+          : '<div class="nophoto">Couldn\'t load</div>').join('')}</div>` : '<p class="meta">No photos.</p>'}
         ${extra || ''}
       </div>`;
   }
@@ -1120,15 +1180,16 @@
       ${done.length ? `<h2 class="qh">Done</h2>${done.map(row).join('')}` : ''}`;
     $p.querySelectorAll('[data-idone]').forEach((b) => (b.onclick = async () => {
       b.disabled = true;
-      try { await rpc('admin_game_idea_done', { p_id: Number(b.dataset.idone), p_done: b.dataset.v === '1' }); } catch (e) { alert(e.message); }
+      try { await rpc('admin_game_idea_done', { p_id: Number(b.dataset.idone), p_done: b.dataset.v === '1' }); } catch (e) { b.disabled = false; return toast(e.message); }
       loadPage('ideas');
     }));
   }
 
   async function viewNights($p, fresh) {
     const again = () => loadPage('nights');
-    const [q, chatReports, people, commentReports] = await Promise.all([rpc('social_admin_queue'), rpc('chat_admin_reports').catch(() => []), rpc('admin_person_reports').catch(() => []), rpc('admin_comment_reports').catch(() => [])]);
-    const openPeople = people.filter((x) => !x.done);
+    const [q, chatReports, people, commentReports] = await Promise.all([rpc('social_admin_queue'), ...['chat_admin_reports', 'admin_person_reports', 'admin_comment_reports'].map((f) => rpc(f).catch((e) => { if (OUT.test(e.message)) throw e; return null; }))]);
+    // A list that failed to load says so; it never looks like "no reports".
+    const openPeople = people && people.filter((x) => !x.done);
     const reports = q.reports || [], photos = q.photos || [], captions = q.captions || [], paused = q.paused || [];
     const urls = await signed([
       ...reports.flatMap((r) => (r.post.photos || []).map((p) => p.path)),
@@ -1136,21 +1197,26 @@
       ...photos.map((p) => p.path),
     ]);
     const urgent = reports.filter((r) => !r.hidden).length;
-    cache.counts = { ...(cache.counts || {}), nights: reports.length + photos.length + captions.length + chatReports.length + commentReports.length + openPeople.length };
-    const html = `<p class="muted small" style="margin:6px 0 18px">Every photo and caption is checked automatically. Clean ones go live on their own, so this only shows what needs you.</p>
-
-      <h2 class="qh">Reported${urgent ? ` <span class="badge red">${urgent} still showing</span>` : ''}</h2>
-      <p class="muted small">Look within 24 hours. A post comes down for everyone at 3 reports; until then only the people who reported it stop seeing it.</p>
-      ${reports.length ? reports.map((r) => `<div class="admin-row">
+    cache.counts = { ...(cache.counts || {}), nights: reports.length + photos.length + captions.length + [chatReports, commentReports, openPeople].reduce((t, l) => t + (l ? l.length : 0), 0) };
+    cache.nightsPart = !(chatReports && commentReports && openPeople);
+    const reasons = (l) => esc([...new Set(l || [])].join(', '));
+    // Apple's reviewer sees this one post; removing it would leave them nothing to try.
+    const SAMPLE = 'c9ffbd4b-6714-46d6-86ab-5fa893edaf6f';
+    const strike = (attr, id, post) => (post === SAMPLE ? '<p class="meta">Our sample post for Apple\'s reviewer. Keep it, so it has no Remove button.</p>' : `<button class="btn slim" ${attr}="${id}">Remove + strike</button>`);
+    // Only the lists with something in them show. null: that list didn't load.
+    const broken = (title) => `<h2 class="qh">${title}</h2><p class="err">Couldn't load these, so there may be some waiting.</p><button class="btn quiet slim" style="margin-top:12px" data-again>Try again</button>`;
+    const parts = [
+      reports.length ? `<h2 class="qh">Reported posts${urgent ? ` <span class="badge red">${urgent} still showing</span>` : ''}</h2>
+      <p class="muted small">Look within 24 hours. At 3 reports a post hides for everyone; until then only the people who reported it stop seeing it. A strike counts against the poster: 3 and they can't post.</p>
+      ${reports.map((r) => `<div class="admin-row">
           ${r.hidden ? '<span class="badge">Hidden for everyone</span>' : '<span class="badge red">Still showing</span>'}
-          <p class="meta">Reasons: ${esc((r.reasons || []).join(', '))}${r.counted < (r.reasons || []).length ? ` (${r.counted} counted)` : ''}</p>
+          <p class="meta">Reasons: ${reasons(r.reasons)}${r.counted < (r.reasons || []).length ? ` (${r.counted} of ${r.reasons.length} reports count)` : ''}</p>
           ${nightCard(r.post, urls, `<div class="row wrap" style="margin-top:12px">
             <button class="btn quiet slim" data-rkeep="${r.post.id}">Keep it</button>
-            <button class="btn slim" data-rdel="${r.post.id}">Remove + strike</button></div>`)}
-        </div>`).join('') : '<p class="muted none">No reports.</p>'}
-
-      <h2 class="qh">Held by the checker</h2>
-      <p class="muted small">Already hidden from everyone but the poster. Keep lets it show; Remove deletes it and gives a strike.</p>
+            ${strike('data-rdel', r.post.id, r.post.id)}</div>`)}
+        </div>`).join('')}` : '',
+      photos.length || captions.length ? `<h2 class="qh">Held by the automatic check</h2>
+      <p class="muted small">Hidden from everyone but the poster. Tap a blurred photo to see it. Keep lets it show; Remove deletes it.</p>
       ${photos.length ? photos.map((p) => `<div class="admin-row">
           <span class="badge${p.status === 'held' ? ' red' : ''}">${p.status === 'held' ? 'Flagged: ' + esc(checkLine(p.scores)) : 'Not checked yet'}</span>
           <p style="margin-top:8px"><b>${esc(p.by && p.by.name || 'Someone')}</b> <span class="muted">at</span> <b>${esc(placeName(p.venue))}</b></p>
@@ -1158,35 +1224,32 @@
           ${urls[p.path] ? `<a href="${esc(urls[p.path])}" target="_blank" rel="noopener"><img class="shot blurred" src="${esc(urls[p.path])}" alt="Held photo, tap to see" loading="lazy"></a>` : '<p class="meta">Couldn\'t load the photo.</p>'}
           <div class="row wrap" style="margin-top:12px">
             <button class="btn quiet slim" data-hkeep="${p.id}">Keep it</button>
-            <button class="btn slim" data-hdel="${p.id}">Remove + strike</button>
+            ${strike('data-hdel', p.id, p.post)}
           </div>
         </div>`).join('') : ''}
       ${captions.length ? captions.map((c) => `<div class="admin-row">
           <span class="badge red">Caption flagged</span>
           ${nightCard(c.post, urls, `<div class="row wrap" style="margin-top:12px">
             <button class="btn quiet slim" data-rkeep="${c.post.id}">Keep it</button>
-            <button class="btn slim" data-rdel="${c.post.id}">Remove + strike</button></div>`)}
-        </div>`).join('') : ''}
-      ${photos.length || captions.length ? '' : '<p class="muted none">Nothing held.</p>'}
-
-      <h2 class="qh">Reported chat messages</h2>
+            ${strike('data-rdel', c.post.id, c.post.id)}</div>`)}
+        </div>`).join('') : ''}` : '',
+      !chatReports ? broken('Reported chat messages') : chatReports.length ? `<h2 class="qh">Reported chat messages</h2>
       <p class="muted small">Already hidden in the chat. Look within 24 hours. Keep shows it again; Remove deletes what it said.</p>
-      ${chatReports.length ? chatReports.map((m) => `<div class="admin-row">
-          <span class="badge red">${esc((m.reasons || []).join(', '))}</span>
+      ${chatReports.map((m) => `<div class="admin-row">
+          <span class="badge red">${reasons(m.reasons)}</span>
           <p style="margin-top:8px"><b>${esc(m.by || 'Someone')}</b> <span class="muted">in</span> <b>${esc(m.chat)}</b></p>
           <p class="meta">${esc(ago(new Date(m.at)))}</p>
           ${(m.before || []).map((b) => `<p class="meta">${esc(b.by || '')}: ${esc(b.body || '')}</p>`).join('')}
-          <p class="cap">“${esc(m.kind === 'text' ? (m.body || '') : m.kind === 'place' ? 'Sent a place: ' + placeName(m.ref) : 'Sent a game')}”</p>
+          <p class="cap">“${esc(m.kind === 'text' ? (m.body || '') : m.kind === 'place' ? 'Sent a place: ' + placeName(m.ref) : m.kind === 'post' ? 'Shared a night out' : 'Sent a game')}”</p>
           <div class="row wrap" style="margin-top:12px">
             <button class="btn quiet slim" data-ckeep="${m.id}">Keep it</button>
             <button class="btn slim" data-cdel="${m.id}">Remove</button>
           </div>
-        </div>`).join('') : '<p class="muted none">No reports.</p>'}
-
-      <h2 class="qh">Reported comments</h2>
+        </div>`).join('')}` : '',
+      !commentReports ? broken('Reported comments') : commentReports.length ? `<h2 class="qh">Reported comments</h2>
       <p class="muted small">Already hidden for everyone. Look within 24 hours. Keep shows it again; Remove deletes it.</p>
-      ${commentReports.length ? commentReports.map((m) => `<div class="admin-row">
-          <span class="badge red">${esc((m.reasons || []).join(', '))}</span>
+      ${commentReports.map((m) => `<div class="admin-row">
+          <span class="badge red">${reasons(m.reasons)}</span>
           <p style="margin-top:8px"><b>${esc(m.by || 'Someone')}</b>${m.username ? ` <span class="muted">@${esc(m.username)}</span>` : ''} <span class="muted">on a night out at</span> <b>${esc(placeName(m.venue))}</b></p>
           <p class="meta">${esc(ago(new Date(m.at)))}</p>
           ${m.body ? `<p class="cap">“${esc(m.body)}”</p>` : ''}
@@ -1195,26 +1258,28 @@
             <button class="btn quiet slim" data-mkeep="${m.id}">Keep it</button>
             <button class="btn slim" data-mdel="${m.id}">Remove</button>
           </div>
-        </div>`).join('') : '<p class="muted none">No reports.</p>'}
-
-      <h2 class="qh">Reported people${openPeople.length ? ` <span class="badge red">${openPeople.length} open</span>` : ''}</h2>
-      <p class="muted small">From Report on someone's profile. Look within 24 hours. Done just clears it here; remove their posts above or turn posting off if needed.</p>
-      ${openPeople.length ? openPeople.map((x) => `<div class="admin-row">
+        </div>`).join('')}` : '',
+      !openPeople ? broken('Reported people') : openPeople.length ? `<h2 class="qh">Reported people</h2>
+      <p class="muted small">Someone tapped Report on their profile. Look within 24 hours. Done only clears it from this list; it does nothing to the person.</p>
+      ${openPeople.map((x) => `<div class="admin-row">
           <span class="badge red">${esc(x.reason)}</span>
           <p style="margin-top:8px"><b>${esc(x.person_name || 'Someone')}</b>${x.person_username ? ` <span class="muted">@${esc(x.person_username)}</span>` : ''}${x.open_reports > 1 ? ` <span class="muted">${x.open_reports} open reports</span>` : ''}</p>
           <p class="meta">Reported by ${esc(x.reporter_name || 'someone')}, ${esc(ago(new Date(x.created_at)))}</p>
           <div class="row wrap" style="margin-top:12px"><button class="btn quiet slim" data-pdone="${x.id}">Done</button></div>
-        </div>`).join('') : '<p class="muted none">No reports.</p>'}
-
-      <h2 class="qh">Posting paused</h2>
-      <p class="muted small">After 3 removals someone can't post until you turn it back on.</p>
-      ${paused.length ? paused.map((u) => `<div class="admin-row row" style="justify-content:space-between;align-items:center">
+        </div>`).join('')}` : '',
+    ];
+    const html = `<p class="muted small" style="margin:6px 0 18px">Posts, chats, comments and people someone reported, and anything the automatic check held back. Everything else goes live on its own.</p>
+      ${parts.some(Boolean) ? parts.join('') : '<h2 class="qh">All caught up</h2><p class="muted none">Nothing is reported or held.</p>'}
+      ${paused.length ? `<h2 class="qh">Posting paused</h2>
+      <p class="muted small">They had 3 posts removed, so they can't post until you turn it back on.</p>
+      ${paused.map((u) => `<div class="admin-row row" style="justify-content:space-between;align-items:center">
           <span><b>${esc(u.name)}</b> <span class="muted">${u.strikes} strikes</span></span>
           <button class="btn quiet slim" data-unpause="${u.id}">Turn posting on</button>
-        </div>`).join('') : '<p class="muted none">Nobody.</p>'}`;
+        </div>`).join('')}` : ''}`;
     if (!fresh()) return;
     $p.innerHTML = html;
     paintCounts();
+    $p.querySelectorAll('[data-again]').forEach((b) => (b.onclick = () => { busy(b, true); again(); }));
     $p.querySelectorAll('img.blurred').forEach((img) => img.closest('a').addEventListener('click', (e) => {
       if (img.classList.contains('blurred')) { e.preventDefault(); img.classList.remove('blurred'); }
     }));
@@ -1225,13 +1290,13 @@
       catch (e) { busy(b, false); toast(e.message); }
     }));
     act('data-rkeep', null, (id) => rpc('social_admin_post', { p_post: id, p_keep: true }), 'Kept. It shows again.');
-    act('data-rdel', 'Remove this night out and its photos? The poster gets a strike.', async (id) => dropFiles(await rpc('social_admin_post', { p_post: id, p_keep: false })), 'Removed');
+    act('data-rdel', 'Remove this post and its photos for good? The poster gets a strike. 3 strikes and they can\'t post.', async (id) => dropFiles(await rpc('social_admin_post', { p_post: id, p_keep: false })), 'Removed');
     act('data-hkeep', null, (id) => rpc('social_admin_photo', { p_id: Number(id), p_keep: true }), 'Kept. It shows now.');
-    act('data-hdel', 'Remove this photo? The poster gets a strike.', async (id) => dropFiles([await rpc('social_admin_photo', { p_id: Number(id), p_keep: false })]), 'Removed');
+    act('data-hdel', 'Remove this photo for good? The poster gets a strike. 3 strikes and they can\'t post.', async (id) => dropFiles([await rpc('social_admin_photo', { p_id: Number(id), p_keep: false })]), 'Removed');
     act('data-ckeep', null, (id) => rpc('chat_admin_message', { p_message: Number(id), p_keep: true }), 'Kept. It shows again.');
-    act('data-cdel', 'Remove this message?', (id) => rpc('chat_admin_message', { p_message: Number(id), p_keep: false }), 'Removed');
+    act('data-cdel', 'Remove this message for good?', (id) => rpc('chat_admin_message', { p_message: Number(id), p_keep: false }), 'Removed');
     act('data-mkeep', null, (id) => rpc('admin_comment', { p_id: Number(id), p_keep: true }), 'Kept. It shows again.');
-    act('data-mdel', 'Remove this comment?', (id) => rpc('admin_comment', { p_id: Number(id), p_keep: false }), 'Removed');
+    act('data-mdel', 'Remove this comment for good?', (id) => rpc('admin_comment', { p_id: Number(id), p_keep: false }), 'Removed');
     act('data-pdone', null, (id) => rpc('admin_person_report_done', { p_id: id }), 'Marked done');
     act('data-unpause', null, (id) => rpc('social_admin_unpause', { p_user: id }), 'Posting is back on');
   }
@@ -1240,8 +1305,11 @@
   async function viewPhotos($p, fresh) {
     const again = () => loadPage('photos');
     const photos = (await fn('photo-admin', { action: 'list' })).photos || [];
-    cache.counts = { ...(cache.counts || {}), photos: photos.length };
-    const html = `<p class="muted small" style="margin:6px 0 18px">Photos people sent from the app, and photos owners sent from the owners' page. Nothing shows in the app until you tap Keep. Each place has one photo.</p>
+    // The server sends 60 at a time.
+    const waiting = photos.length < 60 ? photos.length : Math.max(60, cache.photosWaiting || 0);
+    cache.counts = { ...(cache.counts || {}), photos: waiting };
+    const html = `<p class="muted small" style="margin:6px 0 18px">Restaurant photos sent by people in the app or by owners. New ones don't show in the app until you tap Keep. Each place has one photo.</p>
+      ${photos.length === 60 ? '<p class="meta">Showing 60. More come up as you clear these.</p>' : ''}
       ${photos.length ? photos.map((p) => `<div class="admin-row">
           ${p.from_owner ? '<span class="badge owner">From the owner</span> ' : ''}${p.reports ? `<span class="badge red">Reported ${p.reports} time${p.reports === 1 ? '' : 's'}</span>` : (p.from_owner ? '' : '<span class="badge">New</span>')}
           <p style="margin-top:8px"><b>${esc(p.place || placeName(p.venue_id))}</b></p>
@@ -1254,17 +1322,23 @@
             <button class="btn quiet slim" data-pdel="${p.id}">Remove</button>
           </div>
           <button class="linkbtn red" data-pblock="${p.id}">${p.from_owner ? 'Remove + stop this owner sending photos' : 'Remove + block this person'}</button>
-        </div>`).join('') : '<p class="muted" style="margin-top:20px">No photos waiting.</p>'}`;
+        </div>`).join('') : '<h2 class="qh">All caught up</h2><p class="muted none">No photos waiting.</p>'}`;
     if (!fresh()) return;
     $p.innerHTML = html;
     paintCounts();
     const act = (sel, action, ask, done) => $p.querySelectorAll(`[${sel}]`).forEach((b) => (b.onclick = async () => {
-      if (ask && !confirm(ask)) return;
+      const q = typeof ask === 'function' ? ask(b.getAttribute(sel)) : ask;
+      if (q && !confirm(q)) return;
       busy(b, true);
       try { await fn('photo-admin', { action, photo_id: b.getAttribute(sel) }); toast(done); again(); }
       catch (e) { busy(b, false); toast(e.message); }
     }));
-    act('data-pkeep', 'keep', null, 'Live in the app');
+    // Keep also deletes the place's photo showing now and its other waiting ones, so ask when there are any.
+    act('data-pkeep', 'keep', (id) => {
+      const p = photos.find((x) => x.id === id), others = photos.filter((x) => x.venue_id === p.venue_id && x.id !== id).length;
+      const gone = [p.live_url ? 'the photo showing now' : '', others ? `${others} other photo${others === 1 ? '' : 's'} waiting for this place` : ''].filter(Boolean);
+      return gone.length ? `Use this photo for ${p.place || placeName(p.venue_id)}? It deletes ${gone.join(' and ')}.` : null;
+    }, 'Live in the app');
     act('data-pdel', 'remove', 'Remove this photo? It\'s deleted.', 'Removed');
     act('data-pblock', 'block', 'Remove it and block this person? Every photo they sent is deleted and they can\'t send more.', 'Removed and blocked');
   }
@@ -1279,25 +1353,32 @@
     const summary = (d) => `${(d.windows || []).map((w) => `${w.days.map((x) => DAYS[x]).join(' ')} ${clockMin(w.start)} to ${w.untilClose ? 'close' : clockMin(w.end)}`).join('; ')}. ${d.headline || ''}`;
     const newAsks = asks.filter((a) => a.status === 'new');
     const open = notes.filter((m) => !m.done).length;
+    const toCheck = claims.filter((c) => c.status === 'verified').length;
+    cache.owners = { claims: toCheck, messages: open, asks: newAsks.length };
     const HOW = { phone: 'phone check', email: 'work email', person: 'set up in person' };
-    const html = `
-      <button class="btn" id="setup" style="margin-top:18px">Set up a restaurant</button>
-      <p class="muted small" style="margin-top:8px">For when you're standing there. No code needed.</p>
-      ${letIn.length ? `<h2 class="title">just joined</h2>${letIn.map((c) => `<div class="admin-row">
-          <p><b>${esc(c.place)}</b></p>
+    // What's waiting comes first; a list with nothing in it isn't shown.
+    const lists = [
+      [toCheck, claims.length, () => `<h2 class="title">claims${toCheck ? ` <span class="badge red">${toCheck} to check</span>` : ''}</h2>
+      <p class="muted small">People asking to run their restaurant's page.</p>
+      ${claims.map((c) => `<div class="admin-row">
+          <span class="badge ${c.status === 'verified' ? '' : 'gray'}">${c.status === 'verified' ? `Checked by ${c.method === 'phone' ? 'phone' : 'email'}` : 'Didn\'t finish the check, nothing to do'}</span>
+          <p style="margin-top:8px"><b>${esc(c.place)}</b></p>
           <p class="meta">${esc(c.name)}, ${esc(ROLES[c.role] || c.role)}, ${esc(c.email)}</p>
-          <p class="meta">${esc(HOW[c.method] || c.method)}, ${esc(ago(new Date(c.decided_at)))}</p>
-          <button class="linkbtn red" data-uncl="${c.id}">Wrong person, undo</button></div>`).join('')}` : ''}
-      <h2 class="title">messages${open ? ` <span class="badge red">${open} new</span>` : ''}</h2>
-      ${notes.length ? notes.map((m) => `<div class="admin-row">
+          <p class="meta">${esc(ago(new Date(c.created_at)))}</p>
+          ${runs(c.venue_id).length ? `<p class="meta" style="color:var(--red-light)">Already run by ${esc(runs(c.venue_id).join(', '))}. Approving adds a second person who can change everything.</p>` : ''}
+          ${c.status === 'verified' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-ok="${c.id}">Approve</button><button class="btn quiet slim" data-no="${c.id}">Turn down</button></div>` : ''}
+        </div>`).join('')}`],
+      [open, notes.length, () => `<h2 class="title">messages${open ? ` <span class="badge red">${open} new</span>` : ''}</h2>
+      ${notes.map((m) => `<div class="admin-row">
           ${m.done ? '<span class="badge gray">Done</span>' : ''}
           <p style="margin-top:${m.done ? 8 : 0}px"><b>${esc(m.place || m.venue_id)}</b></p>
           <p style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.message)}</p>
           <p class="meta"><a href="mailto:${esc(m.email)}">${esc(m.email)}</a>, ${esc(ago(new Date(m.created_at)))}</p>
           ${m.done ? '' : `<button class="btn quiet slim" style="margin-top:12px" data-mdone="${m.id}">Done</button>`}
-        </div>`).join('') : '<p class="muted">No messages yet.</p>'}
-      <h2 class="title">places to add${newAsks.length ? ` <span class="badge red">${newAsks.length} new</span>` : ''}</h2>
-      ${asks.length ? asks.slice(0, 40).map((a) => `<div class="admin-row">
+        </div>`).join('')}`],
+      [newAsks.length, asks.length, () => `<h2 class="title">places to add${newAsks.length ? ` <span class="badge red">${newAsks.length} new</span>` : ''}</h2>
+      <p class="muted small">Restaurants asking to be on Bopsy.</p>
+      ${asks.slice(0, 40).map((a) => `<div class="admin-row">
           ${a.status === 'new' ? '' : `<span class="badge gray">${a.status === 'added' ? 'Added' : 'Not adding'}</span>`}
           <p style="margin-top:${a.status === 'new' ? 0 : 8}px"><b>${esc(a.place)}</b></p>
           ${a.location ? `<p class="meta">${esc(a.location)}</p>` : ''}
@@ -1305,24 +1386,28 @@
           ${a.note ? `<p class="meta">"${esc(a.note)}"</p>` : ''}
           <p class="meta">${esc(a.name)}, ${esc(ROLES[a.role] || a.role)}, <a href="mailto:${esc(a.email)}">${esc(a.email)}</a></p>
           <p class="meta">${esc(ago(new Date(a.created_at)))}</p>
-          ${a.status === 'new' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-padd="${a.id}">It's in the app</button><button class="btn quiet slim" data-pno="${a.id}">Not adding</button></div>` : ''}
-        </div>`).join('') : '<p class="muted">No requests yet.</p>'}
-      <h2 class="title">claims</h2>
-      ${claims.length ? claims.map((c) => `<div class="admin-row">
-          <span class="badge ${c.status === 'verified' ? '' : 'gray'}">${c.status === 'verified' ? `Checked by ${c.method === 'phone' ? 'phone' : 'email'}` : 'Didn\'t finish the check'}</span>
-          <p style="margin-top:8px"><b>${esc(c.place)}</b></p>
+          ${a.status === 'new' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-padd="${a.id}">Mark as added</button><button class="btn quiet slim" data-pno="${a.id}">Not adding</button></div>` : ''}
+        </div>`).join('')}`],
+    ];
+    const show = (l) => l.map(([, , h]) => h()).join('');
+    const html = `
+      <button class="btn" id="setup" style="margin-top:6px">Set up a restaurant</button>
+      <p class="muted small" style="margin-top:8px">For when you're there with them. They get in right away, no code.</p>
+      ${show(lists.filter(([w]) => w)) || '<h2 class="qh">All caught up</h2><p class="muted none">No claims, messages or places to add.</p>'}
+      ${letIn.length ? `<h2 class="title">just joined</h2>${letIn.map((c) => `<div class="admin-row">
+          <p><b>${esc(c.place)}</b></p>
           <p class="meta">${esc(c.name)}, ${esc(ROLES[c.role] || c.role)}, ${esc(c.email)}</p>
-          <p class="meta">${esc(ago(new Date(c.created_at)))}</p>
-          ${runs(c.venue_id).length ? `<p class="meta" style="color:var(--red-light)">Already run by ${esc(runs(c.venue_id).join(', '))}. Approving adds a second person who can change everything.</p>` : ''}
-          ${c.status === 'verified' ? `<div class="row" style="margin-top:12px"><button class="btn slim" data-ok="${c.id}">Approve</button><button class="btn quiet slim" data-no="${c.id}">Turn down</button></div>` : ''}
-        </div>`).join('') : '<p class="muted">No claims waiting.</p>'}
-      <h2 class="title">their edits</h2>
+          <p class="meta">${esc(HOW[c.method] || c.method)}, ${esc(ago(new Date(c.decided_at)))}</p>
+          <button class="linkbtn red" data-uncl="${c.id}">Wrong person, undo</button></div>`).join('')}` : ''}
+      ${show(lists.filter(([w, all]) => !w && all))}
+      <h2 class="title">changes owners made</h2>
+      ${edits.length ? '<p class="muted small">Already live in the app.</p>' : ''}
       ${edits.length ? edits.slice(0, 30).map((e) => `<div class="admin-row">
           <p><b>${esc(e.place || e.venue_id)}</b> ${e.undone_at ? '<span class="badge gray">Undone</span>' : ''}</p>
           <p class="meta">${esc(summary(e.data || {}))}</p>
           <p class="meta">${esc(e.email)}, ${esc(ago(new Date(e.created_at)))}</p>
           ${e.undone_at ? '' : `<button class="linkbtn red" data-undo="${e.id}">Undo this edit</button>`}
-        </div>`).join('') : '<p class="muted">No owner edits yet.</p>'}
+        </div>`).join('') : '<p class="muted">None yet.</p>'}
       <h2 class="title">who has access</h2>
       ${owners.map((o) => `<div class="admin-row"><p><b>${esc(o.place || o.venue_id)}</b></p><p class="meta">${esc(o.email)}, since ${esc(new Date(o.added_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}${o.added_by ? `, added by ${esc(o.added_by)}` : ''}</p>${o.checked_at && !o.added_by ? `<p class="meta">Said it's still right ${esc(new Date(o.checked_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</p>` : ''}
         <button class="linkbtn red" data-rmo="${esc(o.email)}|${esc(o.venue_id)}">Remove access</button></div>`).join('') || '<p class="muted">Nobody yet.</p>'}`;
@@ -1330,12 +1415,14 @@
     $p.innerHTML = html;
     paintCounts();
     $p.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = async () => {
+      const c = claims.find((x) => x.id === b.dataset.ok);
+      if (!confirm(`Let ${c.email} run ${c.place}? They can change its page right away, and we email them.`)) return;
       busy(b, true);
       try { const r = await fn('admin-approve', { claim_id: b.dataset.ok }); toast(r.emailed ? 'Approved and emailed' : 'Approved. Email them yourself.'); again(); }
       catch (e) { busy(b, false); toast(e.message); }
     }));
     $p.querySelectorAll('[data-no]').forEach((b) => (b.onclick = async () => {
-      const note = prompt('Why? (only you see this)'); if (note === null) return;
+      const note = prompt('Turn this claim down? We don\'t email them. Write why, if you want (only the team sees it).'); if (note === null) return;
       busy(b, true); try { await rpc('admin_reject', { p_claim: b.dataset.no, p_note: note || null }); again(); } catch (e) { busy(b, false); toast(e.message); }
     }));
     $p.querySelectorAll('[data-padd],[data-pno]').forEach((b) => (b.onclick = async () => {
